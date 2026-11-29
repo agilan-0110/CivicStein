@@ -1,3 +1,6 @@
+# .kiro/ is intentionally tracked — steering, specs and hooks are project artifacts.
+# Do not add .kiro/ or any of its subdirectories to this file.
+
 # Environment and secrets
 .env
 .env.*

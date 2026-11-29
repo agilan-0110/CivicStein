@@ -97,6 +97,12 @@ Settings
   DATABASE_URL: str              # required; must start with postgresql+asyncpg://
   TEST_DATABASE_URL: str = ""    # optional; used only by pytest
 
+  # Database pool — configurable to support Supabase session pooler
+  DB_POOL_SIZE: int = 2          # set to 0 for NullPool (transaction-mode pooler)
+  DB_MAX_OVERFLOW: int = 3
+  DB_POOL_TIMEOUT: int = 30
+  DB_POOL_RECYCLE: int = 1800
+
   SUPABASE_URL: str              # required
   SUPABASE_ANON_KEY: str         # required
   SUPABASE_SERVICE_KEY: str      # required; excluded from serialization
@@ -106,6 +112,10 @@ Settings
   ALLOWED_ORIGINS: str = ""      # comma-separated; parsed to list in validator
 
   LOG_LEVEL: str = ""            # overrides APP_ENV-derived level when set
+
+  # AI provider credentials — optional; not required for foundation startup
+  GROQ_API_KEY: str = ""         # validated by AI pipeline module, not here
+  GEMINI_API_KEY: str = ""       # validated by AI pipeline module, not here
 ```
 
 `get_settings()` is decorated with `@lru_cache` so the Settings object is instantiated once per process. Tests can override it using `get_settings.cache_clear()` before patching.
@@ -191,15 +201,26 @@ Three handlers registered in `main.py`:
 **Technology choice:** `sqlalchemy[asyncio]` with `asyncpg` driver. This matches the steering file's requirement for async SQLAlchemy 2.
 
 ```python
-engine = create_async_engine(
-    settings.DATABASE_URL,
-    pool_size=2,
-    max_overflow=3,
-    pool_timeout=30,
-    pool_recycle=1800,
-    echo=settings.DEBUG,
-)
+def _make_engine(settings: Settings) -> AsyncEngine:
+    kwargs: dict = {
+        "echo": settings.DEBUG,
+        "pool_recycle": settings.DB_POOL_RECYCLE,
+        "pool_timeout": settings.DB_POOL_TIMEOUT,
+    }
+    if settings.DB_POOL_SIZE == 0:
+        # Supabase transaction-mode session pooler: use NullPool
+        kwargs["poolclass"] = NullPool
+    else:
+        kwargs["pool_size"] = settings.DB_POOL_SIZE
+        kwargs["max_overflow"] = settings.DB_MAX_OVERFLOW
+    return create_async_engine(settings.DATABASE_URL, **kwargs)
+```
 
+**Supabase session pooler support:** Supabase offers two connection methods:
+- **Direct connection** (port 5432): standard PostgreSQL; use `pool_size=2, max_overflow=3`.
+- **Session pooler** (port 5432, session mode) or **transaction pooler** (port 6543, transaction mode): for transaction mode, server-side prepared statements must be disabled and SQLAlchemy's own pool should be replaced with `NullPool`. Setting `DB_POOL_SIZE=0` activates `NullPool`. The `.env.example` documents when to use each.
+
+```python
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
@@ -213,12 +234,7 @@ class Base(DeclarativeBase):
     pass
 ```
 
-Pool parameters rationale for Render free tier (512 MB RAM, shared CPU):
-- `pool_size=2`: keeps active connections low; Supabase free tier allows 60 connections total.
-- `max_overflow=3`: allows short bursts.
-- `pool_recycle=1800`: drops connections idle for 30 minutes to avoid Supabase's idle connection timeout.
-
-The readiness check in the health router runs `await session.execute(text("SELECT 1"))` inside a `try/except` and returns `503` with `{"status": "unavailable", "database": "unreachable"}` on any exception.
+The readiness check runs `await session.execute(text("SELECT 1"))` inside a `try/except` and returns `503` with `{"status": "unavailable", "database": "unreachable"}` on any exception.
 
 ### 2.6 Security Utilities (`core/security.py`)
 
@@ -262,24 +278,33 @@ The module-level docstring states the architectural boundary explicitly:
 `backend/app/modules/health/router.py` (or inline in `main.py` for the foundation):
 
 ```
-GET /api/v1/health
+GET /api/v1/health   — LIVENESS
   -> 200 {"status": "ok", "version": APP_VERSION, "env": APP_ENV}
-  # never touches the database; always returns 200 if the process is alive
+  # Never queries the database. Returns 200 as long as the Python process is running.
+  # Render uses this to decide whether to restart the container.
 
-GET /api/v1/ready
-  -> 200 {"status": "ready",     "database": "connected"}    # SELECT 1 succeeded
-  -> 503 {"status": "unavailable","database": "unreachable"} # any DB exception
+GET /api/v1/ready    — READINESS
+  -> 200 {"status": "ready",      "database": "connected"}    # SELECT 1 succeeded
+  -> 503 {"status": "unavailable","database": "unreachable"}  # any DB exception
+  # Queries the database on every call. Returns 503 until the DB is reachable.
+  # Render uses this to decide whether to route traffic to the instance.
 ```
 
-Keeping these two endpoints separate follows the Kubernetes liveness/readiness pattern and allows Render to distinguish "process alive" from "ready to serve traffic".
+These are separate endpoints with distinct purposes. The liveness endpoint must never be blocked by a database failure — a process that is alive but whose DB is temporarily unreachable should still report `health: ok` while `ready` reports `unavailable`.
 
 ### 2.9 Alembic Configuration
 
-`alembic.ini` sets `sqlalchemy.url = driver://user:pass@host/db` as a placeholder; the actual URL is injected by `migrations/env.py` from `Settings.DATABASE_URL`.
+`alembic.ini` sets `sqlalchemy.url = driver://user:pass@host/db` as a placeholder; the actual URL is injected by `migrations/env.py` from `Settings`.
 
-`migrations/env.py` uses a synchronous connection for migrations via `run_migrations_online()`. Because SQLAlchemy 2 async engines cannot run Alembic directly, `env.py` creates a **synchronous** engine from the same `DATABASE_URL` after replacing `postgresql+asyncpg` with `postgresql+psycopg2` (or uses the `psycopg2` URL provided separately as `ALEMBIC_DATABASE_URL`). This is the standard pattern for SQLAlchemy 2 async + Alembic.
+`migrations/env.py` uses **Psycopg 3** (`psycopg[binary]`) as the synchronous migration driver. Psycopg 3 is preferred over psycopg2 for its active maintenance, better async support and native binary protocol. The `ALEMBIC_DATABASE_URL` env var uses the `postgresql+psycopg://` scheme. If absent, `env.py` derives it from `DATABASE_URL` by replacing `+asyncpg` with `+psycopg`.
 
-A separate `ALEMBIC_DATABASE_URL` env var (psycopg2 scheme) is documented in `.env.example` to avoid string manipulation in env.py. If absent, env.py falls back to replacing `+asyncpg` with `+psycopg2`.
+```python
+# migrations/env.py — URL derivation
+alembic_url = settings.ALEMBIC_DATABASE_URL or settings.DATABASE_URL.replace(
+    "postgresql+asyncpg://", "postgresql+psycopg://"
+)
+sync_engine = create_engine(alembic_url)
+```
 
 `target_metadata = Base.metadata` enables autogeneration from SQLAlchemy models.
 
@@ -288,7 +313,7 @@ The initial migration `0001_initial.py` contains empty `upgrade()` and `downgrad
 ### 2.10 Dockerfile
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.11.9-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -296,7 +321,7 @@ COPY . .
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
 ```
 
-Render injects `PORT` dynamically. The `${PORT:-8000}` default allows local `docker run` without setting `PORT`.
+A pinned patch version (`3.11.9-slim`) is used rather than `3.11-slim` to ensure reproducible builds. The `${PORT:-8000}` default allows local `docker run` without setting `PORT`.
 
 ### 2.11 render.yaml
 
@@ -422,6 +447,9 @@ The foundation `App.tsx` renders a minimal shell: app name, version, environment
 ### Backend (`.env.example`)
 
 ```bash
+# Copy to .env — never commit .env to version control
+# Generate SECRET_KEY with: python -c "import secrets; print(secrets.token_hex(32))"
+
 # Application
 APP_NAME=CivicStein
 APP_VERSION=0.1.0
@@ -429,31 +457,50 @@ APP_ENV=development          # development | staging | production
 DEBUG=false
 
 # Database — use postgresql+asyncpg:// scheme for the application
-DATABASE_URL=postgresql+asyncpg://user:password@host:5432/dbname
+# Direct connection (port 5432):
+DATABASE_URL=postgresql+asyncpg://user:password@db.project.supabase.co:5432/postgres
+# Session pooler — transaction mode (port 6543): set DB_POOL_SIZE=0 when using this
+# DATABASE_URL=postgresql+asyncpg://user:password@db.project.supabase.co:6543/postgres
 
-# Database — use postgresql+psycopg2:// scheme for Alembic migrations
-ALEMBIC_DATABASE_URL=postgresql+psycopg2://user:password@host:5432/dbname
+# Database pool settings (adjust for session pooler; set DB_POOL_SIZE=0 for transaction-mode pooler)
+DB_POOL_SIZE=2
+DB_MAX_OVERFLOW=3
+DB_POOL_TIMEOUT=30
+DB_POOL_RECYCLE=1800
+
+# Database — use postgresql+psycopg:// scheme for Alembic migrations (Psycopg 3)
+# Falls back to DATABASE_URL with +asyncpg replaced by +psycopg if not set
+ALEMBIC_DATABASE_URL=postgresql+psycopg://user:password@db.project.supabase.co:5432/postgres
 
 # Used by pytest only
 TEST_DATABASE_URL=postgresql+asyncpg://user:password@host:5432/testdbname
 
-# Supabase
-SUPABASE_URL=https://your-project.supabase.co
+# Supabase — obtain from project Settings > API
+SUPABASE_URL=https://your-project-ref.supabase.co
 SUPABASE_ANON_KEY=your-anon-key-here
 SUPABASE_SERVICE_KEY=your-service-role-key-here   # never commit; never log
 
-# Security
-SECRET_KEY=generate-with-python-secrets-token-hex-32   # never commit; never log
+# Security — generate with: python -c "import secrets; print(secrets.token_hex(32))"
+SECRET_KEY=replace-with-generated-hex-string      # never commit; never log
 
 # CORS — comma-separated list of allowed origins (merged with FRONTEND_ORIGIN)
 FRONTEND_ORIGIN=http://localhost:5173
 ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
+
+# AI provider credentials — optional; not required for foundation startup
+# These are validated only when the AI pipeline module is loaded (future spec)
+GROQ_API_KEY=
+GEMINI_API_KEY=
 ```
 
 ### Frontend (`frontend/.env.example`)
 
 ```bash
-# API
+# Copy to .env.local — never commit .env.local
+# Only VITE_-prefixed variables are exposed to the browser build.
+# Never put backend secrets, database URLs or service keys here.
+
+# API base URL — points to backend in development; set to Render URL in production
 VITE_API_BASE_URL=http://localhost:8000/api/v1
 
 # App metadata
@@ -534,12 +581,16 @@ jobs:
 |---|---|---|
 | Standard library `logging` + JSON formatter over `structlog` | One fewer dependency; sufficient for Render log parsing | Slightly more boilerplate; `structlog` can be introduced later if needed |
 | Native `fetch` over `axios` in frontend | Smaller bundle; no extra dep for a PWA | Interceptor pattern is slightly more verbose; swappable |
-| Synchronous psycopg2 engine for Alembic | Alembic does not support async natively in SQLAlchemy 2 | Requires psycopg2 in `requirements.txt` alongside asyncpg |
-| `pool_size=2, max_overflow=3` | Supabase free tier has 60 connection limit; Render free has 1 instance | Burst capacity is limited; acceptable for demo load |
+| Psycopg 3 (`psycopg[binary]`) for Alembic over psycopg2 | Actively maintained; native binary protocol; consistent with Psycopg 3 ecosystem | Requires `psycopg[binary]` in `requirements.txt`; slightly less ubiquitous than psycopg2 in older tutorials |
+| Configurable DB pool with `DB_POOL_SIZE=0` for NullPool | Supabase transaction-mode session pooler requires NullPool; direct connections use pool_size=2 | Slightly more configuration surface; documented clearly in `.env.example` |
+| Separate liveness (`/health`) and readiness (`/ready`) endpoints | Render (and Kubernetes) pattern: liveness confirms process is alive; readiness confirms it can serve traffic | Two endpoints instead of one; both are trivial to implement |
 | `supabase/postgres` Docker image in CI | Gets PostGIS + pgvector without manual setup | Larger image; slightly slower CI spin-up |
 | Empty initial Alembic migration | Confirms toolchain without locking in schema prematurely | Developers must remember to generate real migrations per feature |
+| AI credentials optional at startup | Foundation must start without AI keys; AI pipeline is a separate spec | AI features silently unavailable if keys are absent; pipeline module validates keys on load |
 | `ConfigurationError` on missing Supabase keys | Fails fast with a clear message rather than a cryptic import error | Storage module is not importable in environments without Supabase keys; tests that don't need storage must mock or skip it |
 | `create_app()` factory function | Enables testability (create a fresh app per test) | Slight indirection; standard FastAPI pattern |
+| `.kiro/` tracked by Git | Steering, specs and hooks are genuine project artifacts that must survive clones | `.gitignore` must not accidentally exclude `.kiro/`; verified in Task 1.2 |
+| MIT License committed at root | Zero-cost constraint; all direct dependencies are MIT or Apache 2.0 compatible | License must be verified per dependency when new packages are added |
 
 ---
 

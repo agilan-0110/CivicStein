@@ -15,11 +15,12 @@ This specification establishes the structural and operational skeleton of CivicS
 **Acceptance criteria:**
 1. `backend/app/main.py` creates a FastAPI application instance with title, version and description sourced from configuration.
 2. The application mounts the versioned API prefix `/api/v1`.
-3. A `GET /api/v1/health` endpoint returns HTTP 200 with `{"status": "ok", "version": "<app_version>"}`.
-4. A `GET /api/v1/ready` endpoint returns HTTP 200 when the database connection is reachable, and HTTP 503 when it is not, with `{"status": "ready"|"unavailable", "database": "connected"|"unreachable"}`.
-5. `GET /` at the root redirects to or returns a minimal response so Render's health checker does not receive a 404.
+3. A `GET /api/v1/health` endpoint (liveness) returns HTTP 200 with `{"status": "ok", "version": "<app_version>", "env": "<app_env>"}`. It never queries the database; it confirms only that the process is alive.
+4. A `GET /api/v1/ready` endpoint (readiness) returns HTTP 200 when the database connection is reachable, and HTTP 503 when it is not, with `{"status": "ready"|"unavailable", "database": "connected"|"unreachable"}`. These are separate endpoints with distinct purposes.
+5. `GET /` at the root returns a minimal JSON response so Render's health checker does not receive a 404.
 6. The application starts with `uvicorn` on a port read from the `PORT` environment variable (default 8000), confirming Render's dynamic port injection.
 7. The application does not import any module that is absent from `requirements.txt`.
+8. AI provider credentials (`GROQ_API_KEY`, `GEMINI_API_KEY`, etc.) are not required for the application to start; they are optional at the foundation stage and validated only when the AI pipeline module is loaded.
 
 ### REQ-02 — Core Configuration Module
 
@@ -27,11 +28,12 @@ This specification establishes the structural and operational skeleton of CivicS
 
 **Acceptance criteria:**
 1. `backend/app/core/config.py` defines a Pydantic v2 `BaseSettings` subclass named `Settings`.
-2. `Settings` exposes at minimum: `APP_NAME`, `APP_VERSION`, `APP_ENV` (`development`|`staging`|`production`), `DEBUG`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`, `FRONTEND_ORIGIN`, `SECRET_KEY`, `ALLOWED_ORIGINS` (comma-separated string parsed to a list).
-3. `SUPABASE_SERVICE_KEY` and `SECRET_KEY` are marked sensitive; Pydantic must not include them in `model_dump()` by default (use `exclude` or a custom serializer).
-4. A module-level `get_settings()` function returns a cached singleton via `@lru_cache`.
-5. `.env.example` documents every variable with a placeholder value and a one-line comment; no real secrets appear in that file.
-6. All variables that have no safe default must raise a `ValidationError` on startup if absent.
+2. `Settings` exposes at minimum: `APP_NAME`, `APP_VERSION`, `APP_ENV` (`development`|`staging`|`production`), `DEBUG`, `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`, `FRONTEND_ORIGIN`, `SECRET_KEY`, `ALLOWED_ORIGINS` (comma-separated string parsed to a list). AI provider keys (`GROQ_API_KEY`, `GEMINI_API_KEY`) are optional fields with default `""` and are not validated at startup in this specification.
+3. `Settings` also exposes database pool configuration as optional fields with safe defaults: `DB_POOL_SIZE: int = 2`, `DB_MAX_OVERFLOW: int = 3`, `DB_POOL_TIMEOUT: int = 30`, `DB_POOL_RECYCLE: int = 1800`. This supports Supabase session pooler connections where the pool size may need to be adjusted.
+4. `SUPABASE_SERVICE_KEY` and `SECRET_KEY` are marked sensitive; Pydantic must not include them in `model_dump()` by default (use `exclude` or a custom serializer).
+5. A module-level `get_settings()` function returns a cached singleton via `@lru_cache`.
+6. `.env.example` documents every variable with a placeholder value and a one-line comment; no real secrets appear in that file.
+7. All variables that have no safe default must raise a `ValidationError` on startup if absent.
 
 ### REQ-03 — CORS Configuration
 
@@ -74,7 +76,7 @@ This specification establishes the structural and operational skeleton of CivicS
 
 **Acceptance criteria:**
 1. `backend/app/core/database.py` creates an async SQLAlchemy engine using `asyncpg` from `Settings.DATABASE_URL`.
-2. The engine uses a connection pool sized appropriately for Render's free tier (pool size 2, max overflow 3, pool timeout 30s, pool recycle 1800s).
+2. The engine uses a connection pool with parameters read from `Settings`: `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_POOL_RECYCLE`. This supports both direct Supabase connections and session pooler (port 5432 transaction mode or port 6543 session mode) which may require `DB_POOL_SIZE=0` (NullPool) for transaction-mode poolers.
 3. A `get_db()` async generator yields a session and ensures the session is closed on exit, for use as a FastAPI `Depends`.
 4. `Base` (a `DeclarativeBase` subclass) is importable from this module for all future models.
 5. The readiness endpoint (REQ-01.4) uses `get_db` to run `SELECT 1` and reports connectivity.
@@ -88,7 +90,7 @@ This specification establishes the structural and operational skeleton of CivicS
 **Acceptance criteria:**
 1. `backend/alembic.ini` is initialized with `script_location = migrations`.
 2. `backend/migrations/env.py` reads `DATABASE_URL` from `Settings` (not from `alembic.ini` directly) and targets `Base.metadata` for autogeneration.
-3. `backend/migrations/env.py` runs synchronously by wrapping the async engine with `run_sync` or by using a synchronous `psycopg2`/`psycopg` driver for migrations.
+3. `backend/migrations/env.py` runs synchronously using **Psycopg 3** (`psycopg[binary]`) as the synchronous migration driver. The `ALEMBIC_DATABASE_URL` env var uses the `postgresql+psycopg://` scheme. If absent, `env.py` derives it from `DATABASE_URL` by replacing `+asyncpg` with `+psycopg`.
 4. An initial migration file is generated that creates no application tables (empty migration confirming the toolchain works).
 5. `alembic upgrade head` completes without errors against a live Supabase connection.
 6. Migration files are committed to version control; `alembic.ini` does not contain the real database URL.
@@ -124,8 +126,8 @@ This specification establishes the structural and operational skeleton of CivicS
 **User story:** As a developer, I need frontend environment variables documented and injected at build time, following Vite conventions, without leaking backend secrets.
 
 **Acceptance criteria:**
-1. `frontend/.env.example` documents `VITE_API_BASE_URL`, `VITE_APP_NAME`, `VITE_APP_VERSION`, `VITE_MAPBOX_TOKEN` (placeholder; OpenStreetMap is used instead but token support is scaffolded) and `VITE_ENABLE_DEVTOOLS`.
-2. Only `VITE_`-prefixed variables are used; no backend secrets appear in any frontend file or build output.
+1. `frontend/.env.example` documents `VITE_API_BASE_URL`, `VITE_APP_NAME`, `VITE_APP_VERSION` and `VITE_ENABLE_DEVTOOLS`. The `VITE_MAPBOX_TOKEN` placeholder is removed; OpenStreetMap requires no token and no token scaffold is needed at this stage.
+2. Only `VITE_`-prefixed variables are used; no backend secrets (database URLs, service keys, API keys) appear in any frontend file or build output.
 3. `frontend/src/config.ts` exports typed constants read from `import.meta.env` with safe fallbacks.
 
 ### REQ-11 — Backend pytest Infrastructure
@@ -157,11 +159,12 @@ This specification establishes the structural and operational skeleton of CivicS
 **User story:** As a developer and operator, I need a documented and enforced approach to secrets so that no credential is ever committed to the repository.
 
 **Acceptance criteria:**
-1. `.gitignore` already excludes `.env` and `.env.*` (excluding `.env.example`); this is verified and documented.
+1. `.gitignore` already excludes `.env` and `.env.*` (excluding `.env.example`); this is verified and documented. The `.kiro/` directory and all its subdirectories (steering, specs, hooks) are explicitly tracked by Git — `.gitignore` must not exclude them. A `.kiro/.gitkeep` or the presence of committed files inside `.kiro/` confirms tracking.
 2. `docs/ENVIRONMENT.md` documents every environment variable, its purpose, where to obtain it, whether it is required or optional, and its safe default where one exists.
 3. `backend/app/core/security.py` provides utility functions used across the application: `hash_password`, `verify_password` (Argon2), `generate_secure_token` (cryptographically random, ≥256 bits, URL-safe base64) and `hash_token` (SHA256 hex digest). These are foundational and used starting with the auth feature; they must exist in the foundation to avoid circular imports later.
 4. `backend/app/core/security.py` explicitly documents that `SUPABASE_SERVICE_KEY` and `SECRET_KEY` must never appear in logs, error responses or any client-facing output.
 5. A pre-commit note in `docs/ENVIRONMENT.md` recommends using `git-secrets` or `gitleaks` to prevent accidental commits; installation is not mandatory for the demo.
+6. The workspace root contains a `LICENSE` file with the MIT License text. No paid services, third-party SDKs or dependencies with incompatible licenses are introduced.
 
 ---
 

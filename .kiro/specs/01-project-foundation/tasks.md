@@ -11,7 +11,7 @@ Mark each task `[x]` when complete and verified.
 ## Phase 1 — Repository Skeleton
 
 ### Task 1.1 — Create directory structure
-**Implements:** Design §1
+**Implements:** Design §1, REQ-13.1 (.kiro tracking), REQ-13.6 (MIT License)
 **Files to create:**
 - `backend/app/__init__.py` (empty)
 - `backend/app/core/__init__.py` (empty)
@@ -22,15 +22,28 @@ Mark each task `[x]` when complete and verified.
 - `frontend/src/components/.gitkeep`
 - `frontend/public/icons/.gitkeep`
 - `knowledge/.gitkeep`
+- `LICENSE` (MIT License text at workspace root, if not already present)
 
-**Verification:** `Get-ChildItem backend, frontend -Recurse` shows all directories present.
+The `.kiro/` directory is already populated with steering and spec files, so it is implicitly tracked. No `.gitkeep` needed there, but Task 1.2 must confirm `.gitignore` does not exclude it.
+
+**Verification:** `Get-ChildItem backend, frontend -Recurse` shows all directories present. `Test-Path LICENSE` returns True.
+
+**Status: [x] COMPLETE** — All directories, `__init__.py` files, `.gitkeep` markers and LICENSE verified present (2025-01-01).
 
 ---
 
-### Task 1.2 — Verify and document `.gitignore`
+### Task 1.2 — Verify and update `.gitignore`
 **Implements:** REQ-13.1
-**Action:** Read the existing `.gitignore`. Confirm `.env` and `.env.*` (excluding `.env.example`) are excluded. If any entry is missing, add it. Do not remove existing entries.
-**Verification:** `git check-ignore -v backend/.env` returns a match. `git check-ignore -v backend/.env.example` returns no match.
+**Action:** Read the existing `.gitignore`. Confirm:
+1. `.env` and `.env.*` (excluding `.env.example`) are excluded.
+2. `.kiro/` is **not** excluded — the steering, specs and hooks directories must remain tracked by Git.
+3. Add an explicit comment near the top: `# .kiro/ is intentionally tracked — do not add it here`.
+
+If any exclusion entry is missing, add it. Do not remove existing entries.
+
+**Verification:** `git check-ignore -v backend/.env` returns a match. `git check-ignore -v backend/.env.example` returns no match. `git check-ignore -v .kiro/steering/product.md` returns no match (not ignored).
+
+**Status: [x] COMPLETE** — All three git check-ignore verifications passed. `.gitignore` updated with explicit `.kiro/` tracking comment.
 
 ---
 
@@ -42,23 +55,37 @@ Mark each task `[x]` when complete and verified.
 
 Include pinned compatible versions:
 ```
+# Web framework
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
+
+# Data validation and settings
 pydantic==2.10.3
 pydantic-settings==2.6.1
+
+# Database — async (application) and sync (Alembic migrations)
 sqlalchemy[asyncio]==2.0.36
 asyncpg==0.30.0
-psycopg2-binary==2.9.10
+psycopg[binary]==3.2.3        # Psycopg 3 for Alembic synchronous migrations
 alembic==1.14.0
+
+# Security
 argon2-cffi==23.1.0
+
+# Supabase client (Storage only)
 supabase==2.10.0
+
+# HTTP client (testing and future integrations)
 httpx==0.28.0
+
+# Testing
 pytest==8.3.4
 pytest-asyncio==0.24.0
 pytest-cov==6.0.0
+anyio[trio]==4.7.0            # required by pytest-asyncio
 ```
 
-**Note:** Verify these version combinations are mutually compatible before pinning. Use `pip index versions <package>` to confirm availability. `psycopg2-binary` is for Alembic migrations only (synchronous).
+**Note:** `psycopg[binary]` (Psycopg 3) replaces `psycopg2-binary`. The `[binary]` extra bundles the compiled C extension. Verify availability with `pip index versions psycopg` before pinning. AI provider SDKs (`groq`, `google-generativeai`) are not included here — they are added in the AI pipeline spec.
 
 **Verification:** `pip install -r requirements.txt` in a clean venv completes without conflicts.
 
@@ -68,12 +95,13 @@ pytest-cov==6.0.0
 **Implements:** REQ-02, Design §2.1
 **File:** `backend/app/core/config.py`
 
-- Define `Settings(BaseSettings)` with all fields listed in Design §2.1.
+- Define `Settings(BaseSettings)` with all fields listed in Design §2.1, including `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_POOL_RECYCLE`, `GROQ_API_KEY` and `GEMINI_API_KEY`.
 - `@field_validator("DATABASE_URL")` raises `ValueError` if scheme is not `postgresql+asyncpg://`.
 - `@field_validator("ALLOWED_ORIGINS", mode="before")` parses comma-separated string to `list[str]`; in `development` mode, appends `http://localhost:5173` and `http://localhost:3000` if not present.
 - Custom `__repr__` replaces `SUPABASE_SERVICE_KEY` and `SECRET_KEY` values with `"[REDACTED]"`.
 - `get_settings()` decorated with `@lru_cache`.
 - `model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", case_sensitive=True)`.
+- `GROQ_API_KEY` and `GEMINI_API_KEY` have default `""` and are not validated here.
 
 **Verification:** `python -c "from app.core.config import get_settings; s = get_settings(); print(repr(s))"` runs without error and shows `[REDACTED]` for sensitive fields (with a `.env` present).
 
@@ -117,7 +145,7 @@ pytest-cov==6.0.0
 **Implements:** REQ-06, Design §2.5
 **File:** `backend/app/core/database.py`
 
-- Create async engine with pool parameters from Design §2.5.
+- Create async engine using `_make_engine(settings)` from Design §2.5: uses `NullPool` when `DB_POOL_SIZE == 0` (Supabase transaction-mode session pooler), or configures pool from `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_POOL_RECYCLE` otherwise.
 - Create `AsyncSessionLocal` using `async_sessionmaker`.
 - Implement `get_db()` async generator.
 - Define `Base(DeclarativeBase)`.
@@ -165,16 +193,19 @@ pytest-cov==6.0.0
   - Registers `app_error_handler`, `validation_error_handler`, `unhandled_error_handler`.
   - Uses `@asynccontextmanager lifespan` for startup log and engine dispose on shutdown.
   - Registers `GET /` returning `{"message": "CivicStein API", "version": APP_VERSION}`.
-  - Registers `GET /api/v1/health` and `GET /api/v1/ready` (inline or via a minimal health router).
+  - Registers separate `GET /api/v1/health` (liveness — no DB) and `GET /api/v1/ready` (readiness — queries DB).
 
 - `app = create_app()` at module level.
 
-Health endpoint implementation:
+Liveness endpoint (never touches DB):
 ```python
 @app.get("/api/v1/health")
 async def health():
     return {"status": "ok", "version": settings.APP_VERSION, "env": settings.APP_ENV}
+```
 
+Readiness endpoint (queries DB):
+```python
 @app.get("/api/v1/ready")
 async def ready(db: AsyncSession = Depends(get_db)):
     ok = await check_database_connection(db)
@@ -183,7 +214,7 @@ async def ready(db: AsyncSession = Depends(get_db)):
     raise ServiceUnavailableError(message="Database unreachable", detail={"database": "unreachable"})
 ```
 
-**Verification:** `uvicorn app.main:app --reload` starts; `curl localhost:8000/api/v1/health` returns `{"status":"ok",...}`; `curl localhost:8000/api/v1/ready` returns `{"status":"ready",...}` with a live DB, or `503` without one.
+**Verification:** `uvicorn app.main:app --reload` starts; `curl localhost:8000/api/v1/health` returns `{"status":"ok",...}` (no DB needed); `curl localhost:8000/api/v1/ready` returns `{"status":"ready",...}` with a live DB, or `503` without one.
 
 ---
 
@@ -209,9 +240,10 @@ Create the `.env.example` from Design §4 verbatim. Every variable must have a c
 
 `migrations/env.py`:
 - Imports `Settings` via `get_settings()`.
-- Derives a synchronous URL from `ALEMBIC_DATABASE_URL` if set; falls back to replacing `+asyncpg` with `+psycopg2` in `DATABASE_URL`.
+- Uses `ALEMBIC_DATABASE_URL` if set (must use `postgresql+psycopg://` scheme for Psycopg 3).
+- Falls back to replacing `postgresql+asyncpg://` with `postgresql+psycopg://` in `DATABASE_URL`.
 - Sets `target_metadata = Base.metadata`.
-- Implements `run_migrations_online()` with a synchronous engine.
+- Implements `run_migrations_online()` with a synchronous Psycopg 3 engine (`create_engine`).
 
 `migrations/versions/0001_initial.py`:
 ```python
@@ -461,9 +493,9 @@ Replace Vite's default template with:
 **Implements:** REQ-10.1, REQ-10.2, Design §4
 **File:** `frontend/.env.example`
 
-Create from Design §4. Each variable has a one-line comment. Top comment: "# Copy to .env.local — never commit secrets."
+Create from Design §4 (updated). Variables: `VITE_API_BASE_URL`, `VITE_APP_NAME`, `VITE_APP_VERSION`, `VITE_ENABLE_DEVTOOLS`. No `VITE_MAPBOX_TOKEN` — OpenStreetMap requires no token and none is scaffolded at this stage. Top comment: "# Copy to .env.local — never commit secrets. Never put backend keys or database URLs here."
 
-**Verification:** File contains all `VITE_`-prefixed variables documented in Design §4.
+**Verification:** File contains all `VITE_`-prefixed variables documented in Design §4. No backend secrets or database URLs present.
 
 ---
 
@@ -473,9 +505,9 @@ Create from Design §4. Each variable has a one-line comment. Top comment: "# Co
 **Implements:** Design §2.10
 **File:** `backend/Dockerfile`
 
-Use the Dockerfile from Design §2.10. Use `python:3.11-slim`. CMD uses `${PORT:-8000}`.
+Use the Dockerfile from Design §2.10. Use `python:3.11.9-slim` (pinned patch version). CMD uses `${PORT:-8000}`.
 
-**Verification:** `docker build -t civicstein-api backend/` completes without errors.
+**Verification:** `docker build -t civicstein-api backend/` completes without errors. Image is based on `python:3.11.9-slim`.
 
 ---
 
