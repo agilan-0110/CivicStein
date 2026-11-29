@@ -1,0 +1,169 @@
+"""
+CivicStein FastAPI application entry point.
+
+create_app() builds and returns a configured FastAPI instance.
+app = create_app() at module level for use with uvicorn:
+
+    uvicorn app.main:app --reload
+
+Liveness vs. readiness:
+  GET /api/v1/health  — LIVENESS: confirms the Python process is alive.
+                        Never queries the database. Always returns 200.
+  GET /api/v1/ready   — READINESS: confirms the app can serve traffic.
+                        Queries the database; returns 503 if unreachable.
+"""
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+
+from fastapi import Depends, FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import get_settings
+from app.core.database import check_database_connection, dispose_engine, get_db
+from app.core.exceptions import (
+    AppError,
+    ServiceUnavailableError,
+    app_error_handler,
+    unhandled_error_handler,
+    validation_error_handler,
+)
+from app.core.logging import RequestIDMiddleware, setup_logging
+
+logger = logging.getLogger(__name__)
+
+
+# ------------------------------------------------------------------ #
+# Lifespan
+# ------------------------------------------------------------------ #
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    settings = get_settings()
+    logger.info(
+        "CivicStein starting up",
+        extra={
+            "app_version": settings.APP_VERSION,
+            "app_env": settings.APP_ENV,
+        },
+    )
+    yield
+    logger.info("CivicStein shutting down")
+    await dispose_engine()
+
+
+# ------------------------------------------------------------------ #
+# Application factory
+# ------------------------------------------------------------------ #
+
+
+def create_app() -> FastAPI:
+    """
+    Build and return the configured FastAPI application.
+
+    This factory function enables testability: test suites can call
+    create_app() with a patched get_settings() to obtain an isolated app.
+    """
+    settings = get_settings()
+
+    # Logging must be configured before the app object is created so that
+    # all subsequent imports that grab a logger see the correct handlers.
+    setup_logging(settings.effective_log_level)
+
+    app = FastAPI(
+        title=settings.APP_NAME,
+        version=settings.APP_VERSION,
+        description=(
+            "CivicStein — Connecting failures. Reviving cities. "
+            "AI-powered urban infrastructure intelligence platform."
+        ),
+        docs_url="/docs" if settings.APP_ENV != "production" else None,
+        redoc_url="/redoc" if settings.APP_ENV != "production" else None,
+        lifespan=lifespan,
+        # Registering exception handlers here (rather than via
+        # add_exception_handler) ensures Starlette's ServerErrorMiddleware
+        # and ExceptionMiddleware both see them.
+        exception_handlers={
+            AppError: app_error_handler,  # type: ignore[dict-item]
+            RequestValidationError: validation_error_handler,  # type: ignore[dict-item]
+            Exception: unhandled_error_handler,  # type: ignore[dict-item]
+        },
+    )
+
+    # ------------------------------------------------------------------ #
+    # Middleware (order matters: added last = executes first)
+    # ------------------------------------------------------------------ #
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.allowed_origins_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # Pure ASGI middleware — does not use BaseHTTPMiddleware to avoid
+    # ExceptionGroup wrapping under anyio 4.x.
+    app.add_middleware(RequestIDMiddleware)
+
+    # ------------------------------------------------------------------ #
+    # Exception handlers — registered via constructor above
+    # ------------------------------------------------------------------ #
+
+    # ------------------------------------------------------------------ #
+    # Routes
+    # ------------------------------------------------------------------ #
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> dict:
+        """Root endpoint. Returns a minimal response so Render health checks pass."""
+        return {
+            "message": "CivicStein API",
+            "version": settings.APP_VERSION,
+            "docs": "/docs",
+        }
+
+    @app.get("/api/v1/health", tags=["health"])
+    async def health() -> dict:
+        """
+        Liveness check — confirms the process is alive.
+
+        Never queries the database. Always returns 200 as long as the
+        Python process is running. Use this for Render/Kubernetes liveness probes.
+        """
+        return {
+            "status": "ok",
+            "version": settings.APP_VERSION,
+            "env": settings.APP_ENV,
+        }
+
+    @app.get("/api/v1/ready", tags=["health"])
+    async def ready(db: AsyncSession = Depends(get_db)) -> dict:
+        """
+        Readiness check — confirms the app can serve traffic.
+
+        Runs SELECT 1 against the database. Returns 503 if the database
+        is unreachable. Use this for Render/Kubernetes readiness probes.
+        """
+        ok = await check_database_connection(db)
+        if ok:
+            return {"status": "ready", "database": "connected"}
+        raise ServiceUnavailableError(
+            message="Database is unreachable.",
+            detail={"database": "unreachable"},
+        )
+
+    return app
+
+
+# ------------------------------------------------------------------ #
+# Module-level app instance for uvicorn
+# ------------------------------------------------------------------ #
+
+app = create_app()

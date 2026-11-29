@@ -28,7 +28,7 @@ The `.kiro/` directory is already populated with steering and spec files, so it 
 
 **Verification:** `Get-ChildItem backend, frontend -Recurse` shows all directories present. `Test-Path LICENSE` returns True.
 
-**Status: [x] COMPLETE** — All directories, `__init__.py` files, `.gitkeep` markers and LICENSE verified present (2025-01-01).
+**Status: [x] COMPLETE** — All directories, `__init__.py` files, `.gitkeep` markers and LICENSE verified present (November 29, 2026).
 
 ---
 
@@ -173,11 +173,11 @@ anyio[trio]==4.7.0            # required by pytest-asyncio
 
 - Module-level docstring with the architectural boundary statement from Design §2.7.
 - Module-level `_client: Client | None = None`.
-- `get_supabase_client() -> Client` — initializes on first call; raises `ConfigurationError` if `SUPABASE_URL` or `SUPABASE_SERVICE_KEY` are absent or empty.
-- `get_storage_client()` — returns `get_supabase_client().storage`.
+- `get_supabase_client() -> Client` — initializes on first call; raises `ConfigurationError` only if `SUPABASE_URL` or `SUPABASE_SERVICE_KEY` are absent **and the caller is actually requesting the client**. The module must be importable and the application must start without these credentials; the error is deferred to first use.
+- `get_storage_client()` — returns `get_supabase_client().storage`. Intended for use by evidence upload and other Storage operations in future specs; never called by the health or readiness endpoints.
 - Explicit comment: "SUPABASE_SERVICE_KEY is never logged or included in any response body."
 
-**Verification:** With `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` unset, importing and calling `get_supabase_client()` raises `ConfigurationError` with a clear message.
+**Verification:** With `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` unset, the module imports cleanly and the application starts (health endpoint returns 200). Calling `get_supabase_client()` raises `ConfigurationError` with a clear message only when explicitly invoked.
 
 ---
 

@@ -202,23 +202,33 @@ Three handlers registered in `main.py`:
 
 ```python
 def _make_engine(settings: Settings) -> AsyncEngine:
+    # Base kwargs supported by all pool configurations
     kwargs: dict = {
         "echo": settings.DEBUG,
-        "pool_recycle": settings.DB_POOL_RECYCLE,
-        "pool_timeout": settings.DB_POOL_TIMEOUT,
     }
     if settings.DB_POOL_SIZE == 0:
-        # Supabase transaction-mode session pooler: use NullPool
+        # Transaction-mode pooler (NullPool): do not pass pool_size, max_overflow
+        # or pool_timeout — these are not accepted by NullPool and will raise.
+        # Also disable asyncpg's prepared-statement cache, which is incompatible
+        # with PgBouncer transaction mode.
         kwargs["poolclass"] = NullPool
+        kwargs["connect_args"] = {"statement_cache_size": 0}
     else:
+        # Direct connection or session pooler: use SQLAlchemy's built-in pool.
         kwargs["pool_size"] = settings.DB_POOL_SIZE
         kwargs["max_overflow"] = settings.DB_MAX_OVERFLOW
+        kwargs["pool_timeout"] = settings.DB_POOL_TIMEOUT
+        kwargs["pool_recycle"] = settings.DB_POOL_RECYCLE
     return create_async_engine(settings.DATABASE_URL, **kwargs)
 ```
 
-**Supabase session pooler support:** Supabase offers two connection methods:
-- **Direct connection** (port 5432): standard PostgreSQL; use `pool_size=2, max_overflow=3`.
-- **Session pooler** (port 5432, session mode) or **transaction pooler** (port 6543, transaction mode): for transaction mode, server-side prepared statements must be disabled and SQLAlchemy's own pool should be replaced with `NullPool`. Setting `DB_POOL_SIZE=0` activates `NullPool`. The `.env.example` documents when to use each.
+**Supabase connection options:** Supabase provides three distinct connection methods, each with its own hostname and port as shown in the project's Connect dialog:
+
+- **Direct connection** — the `db.<project-ref>.supabase.co` host on port 5432. Standard PostgreSQL; persistent connections; use `DB_POOL_SIZE=2, DB_MAX_OVERFLOW=3`. Recommended for the initial implementation.
+- **Session pooler** — the `aws-0-<region>.pooler.supabase.com` host on port 5432. PgBouncer in session mode; each client connection maps to a server connection for its lifetime; compatible with prepared statements. Use `DB_POOL_SIZE=2` as with direct connections.
+- **Transaction pooler** — the `aws-0-<region>.pooler.supabase.com` host on port 6543. PgBouncer in transaction mode; connections are returned to the pool between transactions; requires `DB_POOL_SIZE=0` (NullPool) and `statement_cache_size=0` in the asyncpg connect args to disable prepared statements.
+
+The hostname, username and exact port for each mode are obtained from the project's **Connect** dialog in the Supabase dashboard — do not guess or construct them. The direct connection is preferred for the initial implementation; switch to a pooler only when connection limits become a concern.
 
 ```python
 AsyncSessionLocal = async_sessionmaker(engine, expire_on_commit=False)
@@ -263,10 +273,12 @@ def hash_token(token: str) -> str
 def get_supabase_client() -> Client:
     # returns supabase.create_client(SUPABASE_URL, SUPABASE_SERVICE_KEY)
     # cached as a module-level singleton after first call
-    # raises ConfigurationError if SUPABASE_URL or SUPABASE_SERVICE_KEY are absent
+    # raises ConfigurationError only when called — not at import time or app startup
+    # the health endpoint never calls this; the app starts without Supabase credentials
 
 def get_storage_client() -> StorageClient:
     # returns get_supabase_client().storage
+    # used only by evidence upload and other Storage operations (future specs)
 ```
 
 The module-level docstring states the architectural boundary explicitly:
@@ -336,7 +348,9 @@ services:
     envVars:
       - key: APP_ENV
         value: production
-      # All secrets are set in the Render dashboard, not here
+      # All secrets and URLs are set in the Render dashboard, not here.
+      # Set DATABASE_URL, SECRET_KEY, SUPABASE_URL, SUPABASE_ANON_KEY,
+      # SUPABASE_SERVICE_KEY and FRONTEND_ORIGIN in the Render environment tab.
 
   - type: static
     name: civicstein-web
@@ -345,7 +359,9 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
-        value: https://civicstein-api.onrender.com/api/v1
+        # Set this to the actual deployed backend URL in the Render dashboard.
+        # Example: https://<your-service-name>.onrender.com/api/v1
+        value: https://<your-civicstein-api-service>.onrender.com/api/v1
 ```
 
 ---
@@ -456,29 +472,46 @@ APP_VERSION=0.1.0
 APP_ENV=development          # development | staging | production
 DEBUG=false
 
-# Database — use postgresql+asyncpg:// scheme for the application
-# Direct connection (port 5432):
-DATABASE_URL=postgresql+asyncpg://user:password@db.project.supabase.co:5432/postgres
-# Session pooler — transaction mode (port 6543): set DB_POOL_SIZE=0 when using this
-# DATABASE_URL=postgresql+asyncpg://user:password@db.project.supabase.co:6543/postgres
+# Database — use postgresql+asyncpg:// scheme for the application.
+# Obtain the exact hostname, username and port from your Supabase project's
+# Connect dialog (Dashboard > Connect). Do not guess or construct these values.
+#
+# Option 1 — Direct connection (recommended for initial setup):
+#   Host:  db.<project-ref>.supabase.co  Port: 5432
+#   Use DB_POOL_SIZE=2 (default)
+DATABASE_URL=postgresql+asyncpg://postgres.<project-ref>:password@db.<project-ref>.supabase.co:5432/postgres
+#
+# Option 2 — Session pooler (PgBouncer session mode):
+#   Host:  aws-0-<region>.pooler.supabase.com  Port: 5432
+#   Use DB_POOL_SIZE=2 (default); compatible with prepared statements
+# DATABASE_URL=postgresql+asyncpg://postgres.<project-ref>:password@aws-0-<region>.pooler.supabase.com:5432/postgres
+#
+# Option 3 — Transaction pooler (PgBouncer transaction mode):
+#   Host:  aws-0-<region>.pooler.supabase.com  Port: 6543
+#   Use DB_POOL_SIZE=0 (activates NullPool + disables prepared statements)
+# DATABASE_URL=postgresql+asyncpg://postgres.<project-ref>:password@aws-0-<region>.pooler.supabase.com:6543/postgres
 
-# Database pool settings (adjust for session pooler; set DB_POOL_SIZE=0 for transaction-mode pooler)
+# Database pool settings
+# Set DB_POOL_SIZE=0 for transaction-mode pooler only; use 2 for direct/session connections
 DB_POOL_SIZE=2
 DB_MAX_OVERFLOW=3
 DB_POOL_TIMEOUT=30
 DB_POOL_RECYCLE=1800
 
-# Database — use postgresql+psycopg:// scheme for Alembic migrations (Psycopg 3)
-# Falls back to DATABASE_URL with +asyncpg replaced by +psycopg if not set
-ALEMBIC_DATABASE_URL=postgresql+psycopg://user:password@db.project.supabase.co:5432/postgres
+# Database — use postgresql+psycopg:// scheme for Alembic migrations (Psycopg 3).
+# Use the direct connection host (port 5432) — Alembic runs outside the app pool.
+# Falls back to DATABASE_URL with +asyncpg replaced by +psycopg if not set.
+ALEMBIC_DATABASE_URL=postgresql+psycopg://postgres.<project-ref>:password@db.<project-ref>.supabase.co:5432/postgres
 
-# Used by pytest only
-TEST_DATABASE_URL=postgresql+asyncpg://user:password@host:5432/testdbname
+# Used by pytest only — a separate test schema or project to avoid touching production data
+TEST_DATABASE_URL=postgresql+asyncpg://postgres.<project-ref>:password@db.<project-ref>.supabase.co:5432/postgres
 
-# Supabase — obtain from project Settings > API
-SUPABASE_URL=https://your-project-ref.supabase.co
+# Supabase — obtain from project Dashboard > Settings > API
+SUPABASE_URL=https://<project-ref>.supabase.co
 SUPABASE_ANON_KEY=your-anon-key-here
 SUPABASE_SERVICE_KEY=your-service-role-key-here   # never commit; never log
+# SUPABASE_ANON_KEY and SUPABASE_SERVICE_KEY are optional at startup.
+# The health endpoint starts without them; they are required only when Storage is used.
 
 # Security — generate with: python -c "import secrets; print(secrets.token_hex(32))"
 SECRET_KEY=replace-with-generated-hex-string      # never commit; never log
@@ -487,8 +520,8 @@ SECRET_KEY=replace-with-generated-hex-string      # never commit; never log
 FRONTEND_ORIGIN=http://localhost:5173
 ALLOWED_ORIGINS=http://localhost:5173,http://localhost:3000
 
-# AI provider credentials — optional; not required for foundation startup
-# These are validated only when the AI pipeline module is loaded (future spec)
+# AI provider credentials — optional; not required for foundation startup.
+# These are validated only when the AI pipeline module is loaded (future spec).
 GROQ_API_KEY=
 GEMINI_API_KEY=
 ```
@@ -541,7 +574,7 @@ jobs:
           --health-retries 5
     env:
       TEST_DATABASE_URL: postgresql+asyncpg://test:test@localhost:5432/civicstein_test
-      ALEMBIC_DATABASE_URL: postgresql+psycopg2://test:test@localhost:5432/civicstein_test
+      ALEMBIC_DATABASE_URL: postgresql+psycopg://test:test@localhost:5432/civicstein_test
       APP_ENV: development
       SECRET_KEY: ci-test-secret-not-real
       SUPABASE_URL: http://localhost:54321
