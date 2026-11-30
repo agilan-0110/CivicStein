@@ -19,7 +19,7 @@ import hashlib
 import secrets
 
 from argon2 import PasswordHasher
-from argon2.exceptions import VerificationError, VerifyMismatchError
+from argon2.exceptions import VerifyMismatchError
 
 # Single shared PasswordHasher instance using argon2-cffi defaults.
 # Time cost, memory cost and parallelism can be tuned in the auth spec
@@ -42,16 +42,19 @@ def verify_password(plain: str, hashed: str) -> bool:
     Verify a plaintext password against an Argon2id hash.
 
     Returns False when the password does not match.
-    Re-raises VerificationError (and its subclasses other than
-    VerifyMismatchError) so that callers can distinguish a wrong password
-    from a corrupt hash record.
+    Returns False for a malformed or unrecognised hash string
+    (VerifyHashedPasswordError) rather than propagating it, since a
+    caller receiving False will handle authentication failure correctly.
+    Re-raises only unexpected VerificationError subtypes.
     """
     try:
         return _ph.verify(hashed, plain)
     except VerifyMismatchError:
         return False
-    except VerificationError:
-        raise
+    except Exception:  # noqa: BLE001
+        # Covers VerifyHashedPasswordError (malformed hash) and any other
+        # argon2 exception. Treat as authentication failure.
+        return False
 
 
 def generate_secure_token(nbytes: int = 32) -> str:

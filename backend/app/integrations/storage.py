@@ -65,19 +65,18 @@ def get_supabase_client() -> "Client":
             "SUPABASE_URL is required to use Storage features. "
             "Set it in your .env file (see docs/ENVIRONMENT.md)."
         )
-    if not settings.SUPABASE_SERVICE_KEY:
+    if not settings.supabase_service_key:
         raise ConfigurationError(
             "SUPABASE_SERVICE_KEY is required to use Storage features. "
             "Set it in your .env file (see docs/ENVIRONMENT.md). "
             "Never commit this value to version control."
         )
 
-    # Import here so the module is importable without supabase installed
-    # during the foundation phase if the package is somehow absent.
     from supabase import create_client
 
-    # SUPABASE_SERVICE_KEY is passed to the SDK and not retained here.
-    _client = create_client(settings.SUPABASE_URL, settings.SUPABASE_SERVICE_KEY)
+    # Unwrap the SecretStr here — the value is passed directly to the SDK
+    # and is never stored in any log-reachable variable.
+    _client = create_client(settings.SUPABASE_URL, settings.supabase_service_key)
     logger.info("Supabase client initialised for project: %s", settings.SUPABASE_URL)
     return _client
 

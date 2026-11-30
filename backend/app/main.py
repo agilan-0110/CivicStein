@@ -123,11 +123,14 @@ def create_app() -> FastAPI:
     @app.get("/", include_in_schema=False)
     async def root() -> dict:
         """Root endpoint. Returns a minimal response so Render health checks pass."""
-        return {
+        response: dict = {
             "message": "CivicStein API",
             "version": settings.APP_VERSION,
-            "docs": "/docs",
         }
+        # Only advertise docs URL in non-production environments
+        if settings.APP_ENV != "production":
+            response["docs"] = "/docs"
+        return response
 
     @app.get("/api/v1/health", tags=["health"])
     async def health() -> dict:

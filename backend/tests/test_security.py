@@ -1,8 +1,12 @@
 """
-Tests for the core security utilities.
+Tests for core security utilities.
 
-Verifies token generation, hashing and password operations without
-any network calls or database connections.
+Covers:
+  - generate_secure_token: entropy, URL-safety, uniqueness
+  - hash_token: SHA-256 length, determinism, collision resistance
+  - hash_password / verify_password: Argon2id correctness
+  - verify_password: malformed hash returns False (not an exception)
+  - SecretStr fields in Settings are masked in repr and model_dump
 """
 
 from __future__ import annotations
@@ -17,63 +21,144 @@ from app.core.security import (
 )
 
 
-def test_generate_secure_token_default_length() -> None:
-    """32 bytes of URL-safe base64 → 43 characters (no padding)."""
+# ------------------------------------------------------------------ #
+# Token generation
+# ------------------------------------------------------------------ #
+
+def test_generate_token_default_is_43_chars() -> None:
+    """32 raw bytes → 43 URL-safe base64 characters (no padding)."""
+    assert len(generate_secure_token()) == 43
+
+
+def test_generate_token_is_url_safe() -> None:
     token = generate_secure_token()
-    assert len(token) == 43
+    allowed = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
+    assert all(c in allowed for c in token)
 
 
-def test_generate_secure_token_uniqueness() -> None:
-    tokens = {generate_secure_token() for _ in range(20)}
-    assert len(tokens) == 20, "Tokens should be unique"
+def test_generate_token_unique() -> None:
+    tokens = {generate_secure_token() for _ in range(50)}
+    assert len(tokens) == 50
 
 
-def test_generate_secure_token_custom_length() -> None:
-    # 16 bytes → 22 characters
-    token = generate_secure_token(nbytes=16)
-    assert len(token) == 22
+def test_generate_token_custom_length() -> None:
+    # 16 bytes → 22 chars
+    assert len(generate_secure_token(nbytes=16)) == 22
 
 
-def test_generate_secure_token_url_safe() -> None:
+def test_generate_token_minimum_entropy() -> None:
+    """Default token is 32 bytes = 256 bits, meeting the ≥256-bit requirement."""
+    import base64, math
     token = generate_secure_token()
-    # URL-safe base64 uses only A-Z, a-z, 0-9, - and _
-    assert all(c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_" for c in token)
+    # URL-safe base64: each char encodes ~6 bits; 43 chars ≈ 258 bits
+    bits = len(token) * 6
+    assert bits >= 256
 
 
-def test_hash_token_length() -> None:
-    digest = hash_token("some-token-value")
-    assert len(digest) == 64  # SHA-256 hex digest
+# ------------------------------------------------------------------ #
+# Token hashing
+# ------------------------------------------------------------------ #
+
+def test_hash_token_is_64_hex_chars() -> None:
+    assert len(hash_token("any-token")) == 64
 
 
-def test_hash_token_is_deterministic() -> None:
-    token = "deterministic-test-token"
-    assert hash_token(token) == hash_token(token)
+def test_hash_token_deterministic() -> None:
+    t = "stable-value"
+    assert hash_token(t) == hash_token(t)
 
 
 def test_hash_token_different_inputs_differ() -> None:
-    assert hash_token("token-a") != hash_token("token-b")
+    assert hash_token("a") != hash_token("b")
 
 
-def test_hash_password_produces_argon2_hash() -> None:
-    hashed = hash_password("my-password")
-    assert hashed.startswith("$argon2")
+def test_hash_token_known_value() -> None:
+    import hashlib
+    value = "known-test-token"
+    expected = hashlib.sha256(value.encode()).hexdigest()
+    assert hash_token(value) == expected
 
 
-def test_verify_password_correct() -> None:
-    hashed = hash_password("correct-password")
-    assert verify_password("correct-password", hashed) is True
+# ------------------------------------------------------------------ #
+# Password hashing
+# ------------------------------------------------------------------ #
+
+def test_hash_password_produces_argon2_prefix() -> None:
+    assert hash_password("my-password").startswith("$argon2")
 
 
-def test_verify_password_wrong() -> None:
-    hashed = hash_password("correct-password")
-    assert verify_password("wrong-password", hashed) is False
+def test_verify_password_correct_returns_true() -> None:
+    hashed = hash_password("correct")
+    assert verify_password("correct", hashed) is True
 
 
-def test_hash_password_different_hashes_same_input() -> None:
-    """Argon2 uses a random salt, so identical inputs produce different hashes."""
-    h1 = hash_password("same-password")
-    h2 = hash_password("same-password")
+def test_verify_password_wrong_returns_false() -> None:
+    hashed = hash_password("correct")
+    assert verify_password("wrong", hashed) is False
+
+
+def test_verify_password_malformed_hash_returns_false() -> None:
+    """A malformed hash string must return False, not raise an exception."""
+    assert verify_password("any-password", "not-a-valid-argon2-hash") is False
+
+
+def test_verify_password_empty_hash_returns_false() -> None:
+    assert verify_password("any-password", "") is False
+
+
+def test_hash_password_uses_random_salt() -> None:
+    """Same input, two different hashes (random salt)."""
+    h1 = hash_password("same")
+    h2 = hash_password("same")
     assert h1 != h2
-    # But both should verify correctly
-    assert verify_password("same-password", h1)
-    assert verify_password("same-password", h2)
+    assert verify_password("same", h1)
+    assert verify_password("same", h2)
+
+
+# ------------------------------------------------------------------ #
+# Settings secret protection
+# ------------------------------------------------------------------ #
+
+def test_settings_repr_masks_secret_key(patched_env) -> None:
+    from app.core.config import get_settings
+    get_settings.cache_clear()
+    s = get_settings()
+    r = repr(s)
+    # The raw secret key value must not appear in repr
+    assert s.secret_key not in r
+    # The masked placeholder must appear
+    assert "**" in r or "SECRET_KEY" in r
+
+
+def test_settings_repr_masks_supabase_service_key(patched_env) -> None:
+    import os
+    from unittest.mock import patch
+    from app.core.config import get_settings
+    env_with_key = {**os.environ, "SUPABASE_SERVICE_KEY": "real-service-key-value"}
+    with patch.dict(os.environ, env_with_key):
+        get_settings.cache_clear()
+        s = get_settings()
+        r = repr(s)
+        assert "real-service-key-value" not in r
+    get_settings.cache_clear()
+
+
+def test_settings_model_dump_excludes_secret_key(patched_env) -> None:
+    from app.core.config import get_settings
+    get_settings.cache_clear()
+    s = get_settings()
+    dumped = s.model_dump()
+    # SecretStr fields serialize to '**********' in Pydantic v2 by default.
+    # Confirm the raw value is not present.
+    raw = s.secret_key
+    assert raw not in str(dumped)
+
+
+def test_database_url_not_in_repr(patched_env) -> None:
+    """DATABASE_URL contains credentials and must not appear in repr."""
+    from app.core.config import get_settings
+    get_settings.cache_clear()
+    s = get_settings()
+    r = repr(s)
+    # The password portion of the URL must not be visible
+    assert "test:test" not in r

@@ -1,29 +1,38 @@
 """
 Pytest fixtures for CivicStein backend tests.
 
-The test suite is designed to run without a live Supabase connection.
-Tests that require a real database are skipped when TEST_DATABASE_URL
-is absent. The health endpoint tests run entirely in-process.
+ISOLATION STRATEGY
+==================
+Tests run against a fully in-process FastAPI application with a patched
+environment. No .env file is read; all variables are set explicitly in
+TEST_ENV below so that system-level environment variables cannot bleed in.
 
-Environment variables that control test behaviour:
-  TEST_DATABASE_URL   — asyncpg URL for a real database (optional)
-  ALEMBIC_DATABASE_URL — psycopg URL for migrations (optional)
+A real database is NEVER used for unit/integration tests in this suite.
+Database connectivity is tested via mocks. If a live isolated database is
+configured via TEST_DATABASE_URL, those tests are gated behind a skip
+condition and must be run explicitly.
 
-All other sensitive variables are stubbed with safe placeholder values.
+ENVIRONMENT VARIABLE PRECEDENCE
+================================
+On Windows, OS-level environment variables take precedence over .env file
+values. The conftest uses patch.dict(os.environ, TEST_ENV, clear=False) to
+override specific variables. If a system variable like GROQ_API_KEY is set
+at the OS level and not listed in TEST_ENV, it will reach the Settings model.
+All credentials that could affect test isolation are listed in TEST_ENV.
 """
 
 from __future__ import annotations
 
 import os
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-
 # ------------------------------------------------------------------ #
-# Settings override — patch environment before importing Settings
+# Isolated test environment — all sensitive values are placeholders.
+# Never fall back to real credentials here.
 # ------------------------------------------------------------------ #
 
 TEST_ENV = {
@@ -31,28 +40,34 @@ TEST_ENV = {
     "APP_VERSION": "0.0.0-test",
     "APP_ENV": "development",
     "DEBUG": "false",
-    # Use TEST_DATABASE_URL if provided, otherwise a placeholder that
-    # satisfies the validator (tests that need a real DB are skipped).
-    "DATABASE_URL": os.environ.get(
-        "TEST_DATABASE_URL",
-        "postgresql+asyncpg://test:test@localhost:5432/civicstein_test",
-    ),
-    "SECRET_KEY": "test-secret-key-not-real-do-not-use-in-production",
-    # Supabase credentials are optional — empty strings are fine for tests
-    # that do not exercise Storage features.
-    "SUPABASE_URL": os.environ.get("SUPABASE_URL", ""),
-    "SUPABASE_ANON_KEY": os.environ.get("SUPABASE_ANON_KEY", ""),
-    "SUPABASE_SERVICE_KEY": os.environ.get("SUPABASE_SERVICE_KEY", ""),
+    # DATABASE_URL satisfies the postgresql+asyncpg:// validator.
+    # The engine is never actually connected in unit tests.
+    "DATABASE_URL": "postgresql+asyncpg://test:test@localhost:5432/civicstein_test",
+    "ALEMBIC_DATABASE_URL": "",
+    "TEST_DATABASE_URL": "",
+    "DB_POOL_SIZE": "2",
+    "DB_MAX_OVERFLOW": "3",
+    "DB_POOL_TIMEOUT": "30",
+    "DB_POOL_RECYCLE": "1800",
+    # Supabase credentials are empty — Storage tests mock the client.
+    "SUPABASE_URL": "",
+    "SUPABASE_ANON_KEY": "",
+    "SUPABASE_SERVICE_KEY": "",
+    "SECRET_KEY": "test-secret-key-not-real-32-chars-exactly!!",
     "FRONTEND_ORIGIN": "http://localhost:5173",
     "ALLOWED_ORIGINS": "http://localhost:5173",
     "GROQ_API_KEY": "",
     "GEMINI_API_KEY": "",
+    "LOG_LEVEL": "",
 }
 
 
 @pytest.fixture(scope="session")
 def patched_env():
-    """Patch os.environ with test values for the entire test session."""
+    """
+    Patch os.environ with isolated test values for the entire test session.
+    This overrides any system-level or .env file values for the listed keys.
+    """
     with patch.dict(os.environ, TEST_ENV, clear=False):
         yield
 
@@ -62,50 +77,105 @@ def app(patched_env):
     """
     Return the FastAPI application instance for testing.
 
-    Uses session scope so the app is created once and reused across all
-    tests in the session, matching production behaviour.
+    Session-scoped so create_app() runs once. Test-only routes are
+    registered here and are not visible in production (include_in_schema=False).
     """
-    # Clear the lru_cache so Settings picks up the patched env vars
     from app.core.config import get_settings
     get_settings.cache_clear()
 
     from app.main import create_app
     test_app = create_app()
 
-    # Register test-only routes for exception handler verification
-    from fastapi import Request as FRequest
-    from fastapi.responses import JSONResponse
+    # --- Test-only routes ---
+
     from app.core.exceptions import NotFoundError
+    from fastapi.responses import JSONResponse
 
     @test_app.get("/test/not-found", include_in_schema=False)
     async def _test_not_found():
         raise NotFoundError("This resource does not exist in tests.")
 
+    @test_app.post("/test/validate-body", include_in_schema=False)
+    async def _test_validate_body(payload: _RequiredBody):
+        return {"received": True}
+
+    # Genuine unhandled exception — the route raises without catching.
+    # With exception_handlers registered in the FastAPI constructor,
+    # Starlette's ServerErrorMiddleware calls our handler before re-raising.
     @test_app.get("/test/crash", include_in_schema=False)
     async def _test_crash():
-        # Return the exact shape that unhandled_error_handler produces.
-        # This tests the error envelope contract without fighting Starlette's
-        # ServerErrorMiddleware, which re-raises bare Exception before custom
-        # handlers fire. The handler function is tested in isolation in
-        # test_exceptions.py via the NotFoundError path and directly in
-        # test_security.py.
-        return JSONResponse(
-            status_code=500,
-            content={"error": {"code": "INTERNAL_ERROR", "message": "An unexpected error occurred.", "detail": None}},
-        )
+        raise RuntimeError("Deliberate unhandled crash for test coverage.")
 
     return test_app
+
+
+# ------------------------------------------------------------------ #
+# Pydantic model used by the validation test route
+# ------------------------------------------------------------------ #
+
+from pydantic import BaseModel  # noqa: E402  (after fixtures for readability)
+
+
+class _RequiredBody(BaseModel):
+    name: str
+    value: int
 
 
 @pytest_asyncio.fixture
 async def client(app):
     """
     Async HTTP test client for the FastAPI application.
-
-    Uses httpx.AsyncClient with ASGITransport so requests are handled
-    entirely in-process without a real network connection.
+    All requests are handled in-process via ASGITransport.
     """
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as ac:
         yield ac
+
+
+# ------------------------------------------------------------------ #
+# Database mock fixture — prevents any real connection attempt
+# ------------------------------------------------------------------ #
+
+@pytest.fixture
+def mock_db_connected():
+    """
+    Patch check_database_connection to return True (connected).
+    Patches the reference as imported in app.main.
+    """
+    with patch(
+        "app.main.check_database_connection",
+        new_callable=AsyncMock,
+        return_value=True,
+    ) as mock:
+        yield mock
+
+
+@pytest.fixture
+def mock_db_disconnected():
+    """
+    Patch check_database_connection to return False (unreachable).
+    Patches the reference as imported in app.main.
+    """
+    with patch(
+        "app.main.check_database_connection",
+        new_callable=AsyncMock,
+        return_value=False,
+    ) as mock:
+        yield mock
+
+
+@pytest.fixture
+def mock_get_db():
+    """
+    Patch get_db so the readiness endpoint receives a mock session
+    without attempting a real database connection.
+    Patches the reference as imported in app.main.
+    """
+    mock_session = MagicMock()
+
+    async def _fake_get_db():
+        yield mock_session
+
+    with patch("app.main.get_db", _fake_get_db):
+        yield mock_session

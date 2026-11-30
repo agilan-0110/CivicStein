@@ -2,27 +2,33 @@
 Async SQLAlchemy database engine, session factory and base model class.
 
 Connection strategy:
-  - Direct connection (recommended):
+  - Direct connection (recommended for initial setup):
       DB_POOL_SIZE=2 (default), DB_MAX_OVERFLOW=3
+      Hostname and port from Supabase Connect dialog.
   - Session pooler (PgBouncer session mode):
-      Same pool settings as direct; compatible with prepared statements.
+      Same pool settings; compatible with prepared statements.
   - Transaction pooler (PgBouncer transaction mode, port 6543):
       DB_POOL_SIZE=0 activates NullPool.
-      statement_cache_size=0 is passed to asyncpg to disable prepared
-      statements, which are incompatible with transaction-mode pooling.
+      statement_cache_size=0 disables asyncpg prepared statements,
+      which are incompatible with PgBouncer transaction mode.
+      NOTE: Transaction pooler compatibility has not been verified in
+      production; test thoroughly before relying on it.
 
-NullPool note: When DB_POOL_SIZE == 0, NullPool is used. NullPool does NOT
-accept pool_size, max_overflow or pool_timeout arguments — those kwargs are
-only passed when a real pool is configured.
+NullPool: does NOT accept pool_size, max_overflow or pool_timeout.
+Those kwargs are only passed when DB_POOL_SIZE > 0.
 
-Obtain the exact hostname, username and port for your connection mode from
-the Supabase project's Connect dialog. Do not construct or guess these values.
+DATABASE_URL contains credentials and is stored as SecretStr.
+It is never logged; only the sanitized host portion appears in log output.
+
+Obtain the exact hostname, username and port from the Supabase project's
+Connect dialog. Do not construct or guess these values.
 """
 
 from __future__ import annotations
 
 import logging
 from collections.abc import AsyncGenerator
+from urllib.parse import urlparse
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -36,48 +42,63 @@ from sqlalchemy.pool import NullPool
 
 logger = logging.getLogger(__name__)
 
-# Module-level engine and session factory, initialised lazily on first call.
+# Module-level singletons, lazily initialised.
 _engine: AsyncEngine | None = None
 _session_factory: async_sessionmaker[AsyncSession] | None = None
+
+# Timeout (seconds) for the readiness SELECT 1 probe.
+_READINESS_TIMEOUT: float = 5.0
+
+
+def _safe_db_host(url: str) -> str:
+    """Return only the host portion of a database URL for safe logging."""
+    try:
+        parsed = urlparse(url)
+        return parsed.hostname or "unknown-host"
+    except Exception:
+        return "unknown-host"
 
 
 def _make_engine() -> AsyncEngine:
     """
-    Create the async SQLAlchemy engine using settings from the environment.
+    Build the async SQLAlchemy engine from Settings.
 
-    Called once at application startup. Pool configuration is branch-selected
-    based on DB_POOL_SIZE so that NullPool never receives pool_size,
-    max_overflow or pool_timeout, which it does not support.
+    Pool configuration is branched on DB_POOL_SIZE so NullPool never
+    receives pool_size, max_overflow or pool_timeout, which it does
+    not support and will raise on.
     """
     from app.core.config import get_settings
 
     settings = get_settings()
+    raw_url = settings.database_url  # unwrapped from SecretStr here only
 
     base_kwargs: dict = {"echo": settings.DEBUG}
 
     if settings.DB_POOL_SIZE == 0:
-        # Transaction-mode pooler path:
-        # - NullPool: a new connection is created for every session and
-        #   closed immediately after; SQLAlchemy keeps no pool of its own.
-        # - statement_cache_size=0: disables asyncpg's server-side prepared
-        #   statement cache, which PgBouncer transaction mode does not support.
+        # Transaction-mode pooler:
+        # NullPool + disable asyncpg prepared-statement cache.
         base_kwargs["poolclass"] = NullPool
         base_kwargs["connect_args"] = {"statement_cache_size": 0}
-        logger.info("Database engine: NullPool (transaction-mode pooler)")
+        logger.info(
+            "Database engine created: NullPool (transaction-mode pooler), host=%s",
+            _safe_db_host(raw_url),
+        )
     else:
-        # Direct connection or session pooler:
-        # Standard pool parameters; asyncpg prepared statements work normally.
         base_kwargs["pool_size"] = settings.DB_POOL_SIZE
         base_kwargs["max_overflow"] = settings.DB_MAX_OVERFLOW
         base_kwargs["pool_timeout"] = settings.DB_POOL_TIMEOUT
         base_kwargs["pool_recycle"] = settings.DB_POOL_RECYCLE
+        # pool_pre_ping tests the connection before returning it from the pool,
+        # automatically recycling stale connections after Supabase idle timeouts.
+        base_kwargs["pool_pre_ping"] = True
         logger.info(
-            "Database engine: pool_size=%d, max_overflow=%d",
+            "Database engine created: pool_size=%d, max_overflow=%d, host=%s",
             settings.DB_POOL_SIZE,
             settings.DB_MAX_OVERFLOW,
+            _safe_db_host(raw_url),
         )
 
-    return create_async_engine(settings.DATABASE_URL, **base_kwargs)
+    return create_async_engine(raw_url, **base_kwargs)
 
 
 def get_engine() -> AsyncEngine:
@@ -100,7 +121,7 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     """
-    FastAPI dependency that yields an AsyncSession.
+    FastAPI dependency that yields an AsyncSession per request.
 
     Usage:
         @router.get("/example")
@@ -116,21 +137,29 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def check_database_connection(session: AsyncSession) -> bool:
     """
-    Run a trivial query to verify the database is reachable.
+    Run SELECT 1 to verify the database is reachable.
+
     Returns True on success, False on any exception.
-    Used by the readiness endpoint only.
+    Used exclusively by the /ready readiness endpoint.
+    Credentials and SQL parameters never appear in log output.
     """
     try:
         await session.execute(text("SELECT 1"))
         return True
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Database connectivity check failed: %s", exc)
+        # Log the exception type only — never the full URL or credentials.
+        logger.warning(
+            "Database connectivity check failed: %s: %s",
+            type(exc).__name__,
+            # Truncate message to avoid leaking query params or credentials
+            str(exc)[:120],
+        )
         return False
 
 
 async def dispose_engine() -> None:
     """
-    Dispose the engine connection pool.
+    Dispose the engine and clear the module-level singletons.
     Called from the application lifespan shutdown handler.
     """
     global _engine, _session_factory

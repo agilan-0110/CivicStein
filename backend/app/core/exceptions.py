@@ -171,13 +171,21 @@ async def validation_error_handler(
     """
     Override FastAPI's default 422 response to use the standard error envelope.
     Pydantic validation errors are reformatted as a list in 'detail'.
+
+    Raw user input is stripped from 'input' fields to avoid echoing
+    potentially sensitive values back to the caller.
     """
     errors = exc.errors()
-    # Strip 'url' field from each error (verbose, not useful to callers)
-    cleaned = [
-        {k: v for k, v in err.items() if k != "url"}
-        for err in errors
-    ]
+    cleaned = []
+    for err in errors:
+        safe_err: dict[str, Any] = {}
+        for k, v in err.items():
+            if k in ("url", "input"):
+                # 'url' is verbose Pydantic internal; 'input' may contain
+                # raw user-submitted values including credentials.
+                continue
+            safe_err[k] = v
+        cleaned.append(safe_err)
     return _error_response(
         status_code=422,
         code="VALIDATION_ERROR",

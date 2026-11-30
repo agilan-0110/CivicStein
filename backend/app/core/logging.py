@@ -83,9 +83,16 @@ class JsonFormatter(logging.Formatter):
         for k, v in record.__dict__.items():
             if k.startswith("_") or k in skip:
                 continue
-            # Redact any field whose name contains a sensitive keyword
+            # Redact any field whose name contains a sensitive keyword,
+            # or whose value is a dict/object that might contain one.
             if any(sensitive in k.lower() for sensitive in _SENSITIVE_FIELDS):
                 entry[k] = "[REDACTED]"
+            elif isinstance(v, dict):
+                # Shallow-redact dict values whose keys look sensitive
+                entry[k] = {
+                    dk: "[REDACTED]" if any(s in dk.lower() for s in _SENSITIVE_FIELDS) else dv
+                    for dk, dv in v.items()
+                }
             else:
                 entry[k] = v
 
