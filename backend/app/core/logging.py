@@ -31,9 +31,33 @@ from uuid import uuid4
 _REQUEST_ID_VAR: ContextVar[str] = ContextVar("request_id", default="")
 
 # Field names whose values must be redacted from log output.
-_SENSITIVE_FIELDS = frozenset(
-    {"password", "token", "secret", "key", "audio_path", "location"}
+_SENSITIVE_FIELDS = (
+    "password", "token", "secret", "key", "credential", "authorization",
+    "cookie", "audio", "location", "latitude", "longitude", "coordinate",
+    "evidence", "storage_path", "object_path", "signed_url", "email",
+    "phone", "address", "full_name", "first_name", "last_name", "username",
+    "request_body", "request_headers", "request_data", "query_string", "database_url",
 )
+
+
+def _redact(value: Any) -> Any:
+    if isinstance(value, dict):
+        cleaned = {}
+        for key, item in value.items():
+            if not isinstance(key, str):
+                continue
+            normalized = key.casefold().replace("-", "_")
+            sensitive = normalized == "name" or any(
+                field.replace("_", "") in normalized.replace("_", "")
+                for field in _SENSITIVE_FIELDS
+            )
+            cleaned[key] = "[REDACTED]" if sensitive else _redact(item)
+        return cleaned
+    if isinstance(value, (list, tuple)):
+        return [_redact(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return "[REDACTED]"
 
 
 def get_request_id() -> str:
@@ -65,13 +89,12 @@ class JsonFormatter(logging.Formatter):
             ).isoformat(),
             "level": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": "Exception reported" if record.exc_info else record.getMessage(),
             "request_id": get_request_id() or None,
         }
 
-        # Include exception info when present
-        if record.exc_info:
-            entry["exception"] = self.formatException(record.exc_info)
+        if record.exc_info and record.exc_info[0] is not None:
+            entry["exception_type"] = record.exc_info[0].__name__
 
         # Merge any extra fields, redacting sensitive ones
         skip = {
@@ -80,24 +103,13 @@ class JsonFormatter(logging.Formatter):
             "funcName", "created", "msecs", "relativeCreated", "thread",
             "threadName", "processName", "process", "name", "message",
         }
-        for k, v in record.__dict__.items():
-            if k.startswith("_") or k in skip:
-                continue
-            # Redact any field whose name contains a sensitive keyword,
-            # or whose value is a dict/object that might contain one.
-            if any(sensitive in k.lower() for sensitive in _SENSITIVE_FIELDS):
-                entry[k] = "[REDACTED]"
-            elif isinstance(v, dict):
-                # Shallow-redact dict values whose keys look sensitive
-                entry[k] = {
-                    dk: "[REDACTED]" if any(s in dk.lower() for s in _SENSITIVE_FIELDS) else dv
-                    for dk, dv in v.items()
-                }
-            else:
-                entry[k] = v
-
         try:
-            return json.dumps(entry, default=str)
+            extra = {
+                key: value for key, value in record.__dict__.items()
+                if not key.startswith("_") and key not in skip and key not in entry
+            }
+            entry.update(_redact(extra))
+            return json.dumps(entry)
         except Exception:  # pragma: no cover
             return json.dumps({"level": "ERROR", "message": "log serialization failed"})
 
@@ -130,6 +142,9 @@ def setup_logging(level: str = "INFO") -> None:
         uv_logger = logging.getLogger(name)
         uv_logger.handlers = [handler]
         uv_logger.propagate = False
+
+    # Uvicorn access records include the raw URL path and query string.
+    logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
 
     logging.getLogger(__name__).info(
         "Logging initialised", extra={"log_level": level.upper()}
@@ -168,11 +183,14 @@ class RequestIDMiddleware:
             return
 
         request_id = str(uuid4())
-        set_request_id(request_id)
+        token = _REQUEST_ID_VAR.set(request_id)
 
         async def send_with_header(message: dict) -> None:
             if message["type"] == "http.response.start":
-                headers = list(message.get("headers", []))
+                headers = [
+                    (key, value) for key, value in message.get("headers", [])
+                    if key.lower() != b"x-request-id"
+                ]
                 headers.append(
                     (b"x-request-id", request_id.encode())
                 )
@@ -182,4 +200,4 @@ class RequestIDMiddleware:
         try:
             await self.app(scope, receive, send_with_header)
         finally:
-            set_request_id("")
+            _REQUEST_ID_VAR.reset(token)

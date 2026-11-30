@@ -29,6 +29,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from app.core.exceptions import ConfigurationError
+
 if TYPE_CHECKING:
     from supabase import Client
 
@@ -56,7 +58,6 @@ def get_supabase_client() -> "Client":
         return _client
 
     from app.core.config import get_settings
-    from app.core.exceptions import ConfigurationError
 
     settings = get_settings()
 
@@ -74,10 +75,14 @@ def get_supabase_client() -> "Client":
 
     from supabase import create_client
 
-    # Unwrap the SecretStr here — the value is passed directly to the SDK
-    # and is never stored in any log-reachable variable.
-    _client = create_client(settings.SUPABASE_URL, settings.supabase_service_key)
-    logger.info("Supabase client initialised for project: %s", settings.SUPABASE_URL)
+    try:
+        _client = create_client(settings.SUPABASE_URL, settings.supabase_service_key)
+    except Exception:
+        logger.warning("Supabase Storage client initialization failed")
+
+    if _client is None:
+        raise ConfigurationError("Supabase Storage client could not be initialized.")
+    logger.info("Supabase Storage client initialized")
     return _client
 
 
@@ -88,7 +93,13 @@ def get_storage_client():
     This is a FastAPI Depends-compatible function. Only call it from
     endpoints that require Storage operations (evidence upload, etc.).
     """
-    return get_supabase_client().storage
+    client = get_supabase_client()
+    try:
+        return client.storage
+    except Exception:
+        logger.warning("Supabase Storage interface initialization failed")
+
+    raise ConfigurationError("Supabase Storage interface could not be initialized.")
 
 
 def reset_client() -> None:

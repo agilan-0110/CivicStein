@@ -145,11 +145,11 @@ anyio[trio]==4.7.0            # required by pytest-asyncio
 **Implements:** REQ-06, Design §2.5
 **File:** `backend/app/core/database.py`
 
-- Create async engine using `_make_engine(settings)` from Design §2.5: uses `NullPool` when `DB_POOL_SIZE == 0` (Supabase transaction-mode session pooler), or configures pool from `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_POOL_RECYCLE` otherwise.
+- Create async engine using `_make_engine(settings)` from Design §2.5: uses `NullPool` when `DB_POOL_SIZE == 0`, or configures pool from `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_TIMEOUT`, `DB_POOL_RECYCLE` otherwise.
 - Create `AsyncSessionLocal` using `async_sessionmaker`.
 - Implement `get_db()` async generator.
 - Define `Base(DeclarativeBase)`.
-- Implement `check_database_connection(session: AsyncSession) -> bool` that runs `SELECT 1`; returns `True` on success, `False` on any exception (used by the readiness endpoint).
+- Implement `check_database_connection(session: AsyncSession) -> bool` that runs `SELECT 1` with a five-second timeout and returns `False` on failure. The standard pool uses pre-ping and the engine hides SQL parameters. Use the Supabase Session pooler for initial development. Transaction pooler compatibility is unverified.
 
 **Verification:** With a valid `DATABASE_URL`, `python -c "from app.core.database import Base; print(Base.metadata)"` runs without error.
 
@@ -160,7 +160,7 @@ anyio[trio]==4.7.0            # required by pytest-asyncio
 **File:** `backend/app/core/security.py`
 
 - Implement `hash_password`, `verify_password`, `generate_secure_token`, `hash_token` as specified in Design §2.6.
-- `verify_password` returns `False` on `VerifyMismatchError`; re-raises `VerifyHashedPasswordError` and `VerificationError`.
+- `verify_password` returns `False` for mismatched or malformed hashes. `generate_secure_token` requires at least 32 random bytes.
 - Module docstring states: "SUPABASE_SERVICE_KEY and SECRET_KEY must never appear in logs, error responses or any client-facing output."
 
 **Verification:** `python -c "from app.core.security import generate_secure_token, hash_token; t = generate_secure_token(); print(len(t), hash_token(t))"` — token length is 43 characters (32 bytes URL-safe base64), hash is 64-character hex string.
@@ -222,7 +222,7 @@ async def ready(db: AsyncSession = Depends(get_db)):
 **Implements:** REQ-02.5, REQ-13.2, Design §4
 **File:** `backend/.env.example`
 
-Create the `.env.example` from Design §4 verbatim. Every variable must have a comment explaining its purpose and format. Include a warning comment at the top: "# Copy to .env — never commit .env to version control."
+Use Design §4 as the starting point for `.env.example` and document the Session pooler recommendation, migration URL fallback, Windows variable precedence and production settings. Every variable must have a comment explaining its purpose and format. Include a warning comment at the top: "# Copy to .env — never commit .env to version control."
 
 **Verification:** File contains all variables from `Settings`; `grep -c "never commit" backend/.env.example` returns at least 1.
 
@@ -263,7 +263,7 @@ def downgrade() -> None:
     pass
 ```
 
-**Verification:** From `backend/`, `alembic upgrade head` completes with "Running upgrade  -> 0001" and no errors (requires live Supabase or test DB).
+**Verification:** From `backend/`, run `python -m alembic upgrade head --sql` with synthetic URLs. Test the explicit and fallback URLs with percent-encoded passwords. Online verification requires a separate database run.
 
 ---
 
@@ -292,14 +292,11 @@ omit = ["tests/*", "migrations/*"]
 **Implements:** REQ-11.1, Design §5
 **File:** `backend/tests/conftest.py`
 
-- `settings_override` fixture: patches `get_settings` to return a `Settings` instance using `TEST_DATABASE_URL` and dummy values for Supabase keys.
-- `app` fixture: calls `create_app()` with the overridden settings.
-- `client` fixture (async): `AsyncClient(app=app, base_url="http://test")` using `httpx`.
-- `async_db` fixture: creates all tables from `Base.metadata` before the test, drops them after.
+- The session fixture overrides every application environment variable with test values and disables dotenv loading.
+- The app fixture adds test-only routes. The HTTP client uses httpx ASGITransport and backend tests use mock sessions and database calls.
+- The liveness test enters the application lifespan and checks that no database engine is requested.
 
-Use `pytest_asyncio` fixtures or `pytest.fixture` with `asyncio` scope as appropriate for `pytest-asyncio 0.24`.
-
-**Verification:** `pytest --co` shows fixtures are discoverable.
+**Verification:** Run the backend pytest suite from `backend/`.
 
 ---
 
@@ -332,7 +329,7 @@ async def test_request_id_header_present(client):
 **Implements:** REQ-11.3
 **File:** `backend/tests/test_exceptions.py`
 
-Add a test-only route in `conftest.py` that raises `NotFoundError` and another that raises a bare `Exception`, registered only when `APP_ENV == "test"`. Then:
+Add a test-only route in `conftest.py` that raises `NotFoundError` and another that raises a bare `Exception`, registered only on the test fixture app. Use `ASGITransport(app=app, raise_app_exceptions=False)` for the crash route so pytest can assert against the generated 500 response. Then:
 
 ```python
 async def test_not_found_error_returns_404(client):
@@ -351,6 +348,15 @@ async def test_unhandled_exception_returns_500_without_traceback(client):
 ```
 
 **Verification:** `pytest tests/test_exceptions.py -v` — all tests pass.
+
+---
+
+### Phase 2 and Phase 3 verification after the Codex review fixes
+
+- Python 3.10.11 in the existing backend virtual environment ran `python -m pytest -v` with 111 passing tests and zero failures. `python -m pytest --cov=app --cov-report=term-missing` also passed with 93% application coverage.
+- Application lifespan and liveness passed with synthetic settings and without database or Storage access. Readiness success, failure and timeout were exercised with mocks.
+- `python -m alembic upgrade head --sql` generated SQL through revision `0001` with explicit and fallback URLs containing percent-encoded synthetic passwords.
+- Phase 2 implementation and Phase 3 isolated test verification are ready for review. Online migration and real PostgreSQL integration checks remain open. No live Supabase connection was used, and transaction pooler compatibility remains unverified.
 
 ---
 
@@ -575,7 +581,7 @@ Include sections:
 Before marking this spec complete, confirm:
 
 - [ ] All 13 requirements have at least one passing test or manual verification step documented
-- [ ] `backend/tests/` has at least 5 passing tests
+- [x] `backend/tests/` has at least 5 passing tests
 - [ ] `npm run type-check` and `npm run lint` both exit zero
 - [ ] `npm run build` exits zero
 - [ ] No secrets appear in any committed file

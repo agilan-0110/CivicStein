@@ -47,74 +47,72 @@ async def test_not_found_envelope_has_detail_key(client: AsyncClient) -> None:
 
 
 # ------------------------------------------------------------------ #
-# Genuine unhandled exception handler — unit test of the handler function
+# Genuine unhandled exception through the HTTP transport
 # ------------------------------------------------------------------ #
 
-@pytest.mark.asyncio
-async def test_unhandled_error_handler_returns_500() -> None:
-    """
-    Test unhandled_error_handler directly. Starlette's ServerErrorMiddleware
-    re-raises bare Exception before registered exception_handlers fire for
-    base Exception in ASGI transport tests. The handler is therefore tested
-    as a unit to verify its output contract.
-    """
-    from unittest.mock import MagicMock
-    from app.core.exceptions import unhandled_error_handler
+@pytest.mark.parametrize("origin,allowed", [
+    ("http://localhost:5173", True),
+    ("https://untrusted.example.org", False),
+])
+async def test_unhandled_http_500(app, origin, allowed) -> None:
+    from uuid import UUID
+    from httpx import ASGITransport
 
-    mock_request = MagicMock()
-    mock_request.method = "GET"
-    mock_request.url.path = "/test/crash"
+    async with AsyncClient(
+        transport=ASGITransport(app=app, raise_app_exceptions=False),
+        base_url="http://test",
+    ) as client:
+        response = await client.get("/test/crash", headers={"Origin": origin})
 
-    exc = RuntimeError("Deliberate test crash")
-    response = await unhandled_error_handler(mock_request, exc)
     assert response.status_code == 500
+    assert response.json() == {
+        "error": {
+            "code": "INTERNAL_ERROR",
+            "message": "An unexpected error occurred.",
+            "detail": None,
+        }
+    }
+    for value in ("Traceback", "site-packages", "app/core", "synthetic-private-crash-value"):
+        assert value not in response.text
+    assert UUID(response.headers["x-request-id"]).version == 4
+    if allowed:
+        assert response.headers["access-control-allow-origin"] == origin
+        assert response.headers["access-control-allow-credentials"] == "true"
+        assert response.headers["access-control-expose-headers"] == "X-Request-ID"
+    else:
+        assert "access-control-allow-origin" not in response.headers
 
 
-@pytest.mark.asyncio
-async def test_unhandled_error_handler_code_is_internal_error() -> None:
-    import json
-    from unittest.mock import MagicMock
-    from app.core.exceptions import unhandled_error_handler
-
-    mock_request = MagicMock()
-    mock_request.method = "GET"
-    mock_request.url.path = "/test/crash"
-
-    response = await unhandled_error_handler(mock_request, RuntimeError("test"))
-    body = json.loads(response.body)
-    assert body["error"]["code"] == "INTERNAL_ERROR"
-
-
-@pytest.mark.asyncio
-async def test_unhandled_error_handler_no_traceback_in_body() -> None:
-    import json
-    from unittest.mock import MagicMock
-    from app.core.exceptions import unhandled_error_handler
-
-    mock_request = MagicMock()
-    mock_request.method = "GET"
-    mock_request.url.path = "/test/crash"
-
-    response = await unhandled_error_handler(mock_request, RuntimeError("test"))
-    body_text = response.body.decode()
-    assert "Traceback" not in body_text
-    assert "site-packages" not in body_text
-    assert "app/core" not in body_text
+@pytest.mark.parametrize("method,path,status,code", [
+    ("GET", "/missing", 404, "NOT_FOUND"),
+    ("POST", "/test/not-found", 405, "METHOD_NOT_ALLOWED"),
+    ("GET", "/test/auth-required", 401, "UNAUTHORIZED"),
+])
+async def test_framework_http_errors(client, method, path, status, code):
+    origin = "http://localhost:5173"
+    response = await client.request(method, path, headers={"Origin": origin})
+    assert response.status_code == status
+    assert response.json()["error"]["code"] == code
+    assert response.headers["x-request-id"]
+    assert response.headers["access-control-allow-origin"] == origin
+    if status == 405:
+        assert response.headers["allow"] == "GET"
+    if status == 401:
+        assert response.headers["www-authenticate"] == "Bearer"
 
 
-@pytest.mark.asyncio
-async def test_crash_route_raises_through_starlette(client: AsyncClient) -> None:
-    """
-    Confirm /test/crash genuinely raises an unhandled exception through the
-    ASGI stack. Starlette's ServerErrorMiddleware re-raises it past the
-    transport boundary (httpx raises RuntimeError, not returns 500).
-    This documents the known Starlette 0.41 behavior: registered
-    exception_handlers for base Exception are NOT called by ServerErrorMiddleware.
-    The handler itself is verified in the unit tests above.
-    """
-    import pytest
-    with pytest.raises(RuntimeError):
-        await client.get("/test/crash")
+async def test_custom_validation_errors_are_safe_and_serializable(client):
+    private_value = "synthetic-private-name"
+    response = await client.post(
+        "/test/validate-body",
+        json={"name": private_value, "value": 1},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["detail"] == [{"loc": ["body"], "msg": "Invalid value."}]
+    assert private_value not in response.text
+    assert response.headers["x-request-id"]
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"
 
 
 # ------------------------------------------------------------------ #

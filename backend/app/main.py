@@ -23,6 +23,8 @@ from fastapi import Depends, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp
 
 from app.core.config import get_settings
 from app.core.database import check_database_connection, dispose_engine, get_db
@@ -30,6 +32,7 @@ from app.core.exceptions import (
     AppError,
     ServiceUnavailableError,
     app_error_handler,
+    http_error_handler,
     unhandled_error_handler,
     validation_error_handler,
 )
@@ -63,6 +66,21 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 # ------------------------------------------------------------------ #
 
 
+class CivicSteinApp(FastAPI):
+    def build_middleware_stack(self) -> ASGIApp:
+        # These must wrap Starlette's ServerErrorMiddleware so its 500
+        # responses get CORS headers and an active request ID.
+        app = CORSMiddleware(
+            super().build_middleware_stack(),
+            allow_origins=self.state.allowed_origins,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
+            expose_headers=["X-Request-ID"],
+        )
+        return RequestIDMiddleware(app)
+
+
 def create_app() -> FastAPI:
     """
     Build and return the configured FastAPI application.
@@ -76,13 +94,14 @@ def create_app() -> FastAPI:
     # all subsequent imports that grab a logger see the correct handlers.
     setup_logging(settings.effective_log_level)
 
-    app = FastAPI(
+    app = CivicSteinApp(
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
         description=(
             "CivicStein — Connecting failures. Reviving cities. "
             "AI-powered urban infrastructure intelligence platform."
         ),
+        openapi_url="/openapi.json" if settings.APP_ENV != "production" else None,
         docs_url="/docs" if settings.APP_ENV != "production" else None,
         redoc_url="/redoc" if settings.APP_ENV != "production" else None,
         lifespan=lifespan,
@@ -92,29 +111,13 @@ def create_app() -> FastAPI:
         exception_handlers={
             AppError: app_error_handler,  # type: ignore[dict-item]
             RequestValidationError: validation_error_handler,  # type: ignore[dict-item]
+            HTTPException: http_error_handler,  # type: ignore[dict-item]
             Exception: unhandled_error_handler,  # type: ignore[dict-item]
         },
     )
 
     # ------------------------------------------------------------------ #
-    # Middleware (order matters: added last = executes first)
-    # ------------------------------------------------------------------ #
-
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.allowed_origins_list,
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
-    # Pure ASGI middleware — does not use BaseHTTPMiddleware to avoid
-    # ExceptionGroup wrapping under anyio 4.x.
-    app.add_middleware(RequestIDMiddleware)
-
-    # ------------------------------------------------------------------ #
-    # Exception handlers — registered via constructor above
-    # ------------------------------------------------------------------ #
+    app.state.allowed_origins = settings.allowed_origins_list
 
     # ------------------------------------------------------------------ #
     # Routes

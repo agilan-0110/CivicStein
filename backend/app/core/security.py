@@ -66,6 +66,8 @@ def generate_secure_token(nbytes: int = 32) -> str:
 
     32 bytes of raw entropy → ~43 URL-safe base64 characters (no padding).
     """
+    if nbytes < 32:
+        raise ValueError("Secure tokens require at least 32 random bytes.")
     return secrets.token_urlsafe(nbytes)
 
 

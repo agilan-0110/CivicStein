@@ -133,17 +133,18 @@ async def test_root_x_request_id_present(client: AsyncClient) -> None:
 async def test_root_no_docs_in_production() -> None:
     """In production mode, the root endpoint must not advertise /docs."""
     prod_env = {
-        **{k: v for k, v in os.environ.items()},
         "APP_ENV": "production",
         "DATABASE_URL": "postgresql+asyncpg://test:test@localhost:5432/civicstein_test",
-        "SECRET_KEY": "test-secret-key-not-real-32-chars-exactly!!",
+        "SECRET_KEY": "f4b9d3c6e8a2057b0d49f8c3a7b156e2",
+        "FRONTEND_ORIGIN": "https://app.example.org",
+        "ALLOWED_ORIGINS": "",
         "SUPABASE_URL": "",
         "SUPABASE_ANON_KEY": "",
         "SUPABASE_SERVICE_KEY": "",
         "GROQ_API_KEY": "",
         "GEMINI_API_KEY": "",
     }
-    with patch.dict(os.environ, prod_env, clear=True):
+    with patch.dict(os.environ, prod_env):
         from app.core.config import get_settings
         get_settings.cache_clear()
         from app.main import create_app
@@ -156,3 +157,17 @@ async def test_root_no_docs_in_production() -> None:
         response = await c.get("/")
         body = response.json()
         assert "docs" not in body
+
+        for path in ("/docs", "/redoc", "/openapi.json"):
+            assert (await c.get(path)).status_code == 404
+
+
+async def test_lifespan_and_liveness_without_database(app):
+    with patch("app.core.database.get_engine", side_effect=AssertionError("Unexpected DB access")):
+        async with app.router.lifespan_context(app):
+            async with AsyncClient(
+                transport=ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                response = await client.get("/api/v1/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"

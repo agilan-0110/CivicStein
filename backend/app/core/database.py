@@ -1,18 +1,9 @@
 """
 Async SQLAlchemy database engine, session factory and base model class.
 
-Connection strategy:
-  - Direct connection (recommended for initial setup):
-      DB_POOL_SIZE=2 (default), DB_MAX_OVERFLOW=3
-      Hostname and port from Supabase Connect dialog.
-  - Session pooler (PgBouncer session mode):
-      Same pool settings; compatible with prepared statements.
-  - Transaction pooler (PgBouncer transaction mode, port 6543):
-      DB_POOL_SIZE=0 activates NullPool.
-      statement_cache_size=0 disables asyncpg prepared statements,
-      which are incompatible with PgBouncer transaction mode.
-      NOTE: Transaction pooler compatibility has not been verified in
-      production; test thoroughly before relying on it.
+Use the Supabase Session pooler for initial development. Use the connection
+details from the project's Connect dialog. A pool size of zero enables
+NullPool. Transaction pooler compatibility has not been verified.
 
 NullPool: does NOT accept pool_size, max_overflow or pool_timeout.
 Those kwargs are only passed when DB_POOL_SIZE > 0.
@@ -26,6 +17,7 @@ Connect dialog. Do not construct or guess these values.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncGenerator
 from urllib.parse import urlparse
@@ -72,15 +64,17 @@ def _make_engine() -> AsyncEngine:
     settings = get_settings()
     raw_url = settings.database_url  # unwrapped from SecretStr here only
 
-    base_kwargs: dict = {"echo": settings.DEBUG}
+    base_kwargs: dict = {
+        "echo": settings.DEBUG,
+        "hide_parameters": True,
+        "connect_args": {"timeout": 5, "command_timeout": 30},
+    }
 
     if settings.DB_POOL_SIZE == 0:
-        # Transaction-mode pooler:
-        # NullPool + disable asyncpg prepared-statement cache.
         base_kwargs["poolclass"] = NullPool
-        base_kwargs["connect_args"] = {"statement_cache_size": 0}
+        base_kwargs["connect_args"]["statement_cache_size"] = 0
         logger.info(
-            "Database engine created: NullPool (transaction-mode pooler), host=%s",
+            "Database engine created: NullPool, host=%s",
             _safe_db_host(raw_url),
         )
     else:
@@ -144,16 +138,10 @@ async def check_database_connection(session: AsyncSession) -> bool:
     Credentials and SQL parameters never appear in log output.
     """
     try:
-        await session.execute(text("SELECT 1"))
+        await asyncio.wait_for(session.execute(text("SELECT 1")), timeout=_READINESS_TIMEOUT)
         return True
     except Exception as exc:  # noqa: BLE001
-        # Log the exception type only — never the full URL or credentials.
-        logger.warning(
-            "Database connectivity check failed: %s: %s",
-            type(exc).__name__,
-            # Truncate message to avoid leaking query params or credentials
-            str(exc)[:120],
-        )
+        logger.warning("Database connectivity check failed: %s", type(exc).__name__)
         return False
 
 

@@ -11,18 +11,19 @@ All errors returned to clients use this envelope:
         }
     }
 
-Register the three handler functions in main.py via app.add_exception_handler().
+Register the handlers in the FastAPI application factory.
 """
 
 from __future__ import annotations
 
 import logging
-import traceback
+from http import HTTPStatus
 from typing import Any
 
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -143,9 +144,16 @@ class ConfigurationError(AppError):
 # ------------------------------------------------------------------ #
 
 
-def _error_response(status_code: int, code: str, message: str, detail: Any = None) -> JSONResponse:
+def _error_response(
+    status_code: int,
+    code: str,
+    message: str,
+    detail: Any = None,
+    headers: dict[str, str] | None = None,
+) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
+        headers=headers,
         content={"error": {"code": code, "message": message, "detail": detail}},
     )
 
@@ -160,8 +168,8 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     return _error_response(
         status_code=exc.status_code,
         code=exc.code,
-        message=exc.message,
-        detail=exc.detail,
+        message=exc.message if exc.status_code != 500 else "An unexpected error occurred.",
+        detail=exc.detail if exc.status_code != 500 else None,
     )
 
 
@@ -172,20 +180,15 @@ async def validation_error_handler(
     Override FastAPI's default 422 response to use the standard error envelope.
     Pydantic validation errors are reformatted as a list in 'detail'.
 
-    Raw user input is stripped from 'input' fields to avoid echoing
-    potentially sensitive values back to the caller.
+    Each item contains a fixed message and, when known, the request source.
     """
-    errors = exc.errors()
     cleaned = []
-    for err in errors:
-        safe_err: dict[str, Any] = {}
-        for k, v in err.items():
-            if k in ("url", "input"):
-                # 'url' is verbose Pydantic internal; 'input' may contain
-                # raw user-submitted values including credentials.
-                continue
-            safe_err[k] = v
-        cleaned.append(safe_err)
+    for error in exc.errors():
+        location = error.get("loc", ())
+        source = location[0] if location else None
+        # Mapping keys and custom messages can contain submitted values.
+        safe_location = [source] if source in ("body", "path", "query", "header", "cookie") else []
+        cleaned.append({"loc": safe_location, "msg": "Invalid value."})
     return _error_response(
         status_code=422,
         code="VALIDATION_ERROR",
@@ -194,28 +197,23 @@ async def validation_error_handler(
     )
 
 
+async def http_error_handler(request: Request, exc: HTTPException) -> JSONResponse:
+    """Use the standard envelope for framework HTTP errors."""
+    try:
+        status = HTTPStatus(exc.status_code)
+        code, message = status.name, status.phrase
+    except ValueError:
+        code, message = "HTTP_ERROR", "The request failed."
+    if exc.status_code == 500:
+        code, message = "INTERNAL_ERROR", "An unexpected error occurred."
+    return _error_response(exc.status_code, code, message, headers=exc.headers)
+
+
 async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    """
-    Catch-all for unhandled exceptions. Logs the full traceback at ERROR level
-    but returns only a generic message to the client (never leaks stack traces).
-    """
-    from app.core.config import get_settings  # avoid circular import at module level
-    settings = get_settings()
-
-    logger.error(
-        "Unhandled exception on %s %s",
-        request.method,
-        request.url.path,
-        exc_info=exc,
-    )
-
-    detail: Any = None
-    if settings.DEBUG:
-        detail = {"exception_type": type(exc).__name__}
-
+    """Log the exception type with the active request ID."""
+    logger.error("Unhandled HTTP exception", extra={"exception_type": type(exc).__name__})
     return _error_response(
         status_code=500,
         code="INTERNAL_ERROR",
         message="An unexpected error occurred.",
-        detail=detail,
     )

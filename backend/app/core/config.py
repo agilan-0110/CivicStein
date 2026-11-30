@@ -21,10 +21,10 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Any, Literal
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
-from pydantic import SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict, SettingsError
 
 
 class Settings(BaseSettings):
@@ -40,6 +40,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=True,
+        hide_input_in_errors=True,
         # Accept extra env vars without raising; avoids breakage on
         # Windows systems where the environment may have many system vars.
         extra="ignore",
@@ -68,13 +69,13 @@ class Settings(BaseSettings):
 
     # ------------------------------------------------------------------ #
     # Database pool — configurable for Supabase connection modes.
-    # DB_POOL_SIZE=0  → NullPool (transaction-mode pooler)
+    # DB_POOL_SIZE=0  → NullPool
     # DB_POOL_SIZE=2  → standard pool (direct or session pooler, default)
     # ------------------------------------------------------------------ #
-    DB_POOL_SIZE: int = 2
-    DB_MAX_OVERFLOW: int = 3
-    DB_POOL_TIMEOUT: int = 30
-    DB_POOL_RECYCLE: int = 1800
+    DB_POOL_SIZE: int = Field(default=2, ge=0)
+    DB_MAX_OVERFLOW: int = Field(default=3, ge=0)
+    DB_POOL_TIMEOUT: int = Field(default=30, ge=1)
+    DB_POOL_RECYCLE: int = Field(default=1800, ge=-1)
 
     # ------------------------------------------------------------------ #
     # Supabase — optional at startup; required only when Storage is used.
@@ -122,19 +123,25 @@ class Settings(BaseSettings):
             )
         return v
 
-    @field_validator("DB_POOL_SIZE")
+    @field_validator("ALEMBIC_DATABASE_URL")
     @classmethod
-    def validate_pool_size(cls, v: int) -> int:
-        if v < 0:
-            raise ValueError("DB_POOL_SIZE must be 0 (NullPool) or a positive integer.")
-        return v
-
-    @field_validator("DB_POOL_TIMEOUT")
-    @classmethod
-    def validate_pool_timeout(cls, v: int) -> int:
-        if v < 1:
-            raise ValueError("DB_POOL_TIMEOUT must be at least 1 second.")
-        return v
+    def validate_alembic_url(cls, value: SecretStr) -> SecretStr:
+        raw = value.get_secret_value()
+        if not raw:
+            return value
+        try:
+            parsed = urlsplit(raw)
+            if (
+                parsed.scheme == "postgresql+psycopg"
+                and parsed.hostname
+                and (parsed.port is None or 1 <= parsed.port <= 65535)
+                and not parsed.fragment
+                and not any(char.isspace() for char in raw)
+            ):
+                return value
+        except ValueError:
+            pass
+        raise ValueError("ALEMBIC_DATABASE_URL must be a valid postgresql+psycopg:// URL.")
 
     @model_validator(mode="after")
     def build_origins_list(self) -> "Settings":
@@ -145,10 +152,34 @@ class Settings(BaseSettings):
         """
         raw = self.ALLOWED_ORIGINS or ""
         parts = [o.strip() for o in raw.split(",") if o.strip()]
-        parts.append(self.FRONTEND_ORIGIN)
+        parts.append(self.FRONTEND_ORIGIN.strip())
 
         if self.APP_ENV == "development":
             parts.extend(["http://localhost:5173", "http://localhost:3000"])
+
+        if "*" in parts:
+            raise ValueError("Wildcard CORS origins are incompatible with credentials.")
+
+        if self.APP_ENV == "production":
+            secret = self.secret_key
+            folded = secret.lower()
+            if (
+                len(secret) < 32
+                or len(set(secret)) < 12
+                or secret in (secret + secret)[1:-1]  # repeated substring
+                or any(char.isspace() for char in secret)
+                or any(marker in folded for marker in (
+                    "placeholder", "replace", "changeme", "change-me",
+                    "your-secret", "secret-key", "example", "password",
+                    "0123456789abcdef", "abcdefghijklmnopqrstuvwxyz",
+                ))
+            ):
+                raise ValueError("Production SECRET_KEY must be a generated strong secret.")
+            if self.DEBUG:
+                raise ValueError("Production DEBUG must be disabled.")
+            for origin in parts:
+                if not self._is_production_origin(origin):
+                    raise ValueError("Production CORS origins must be explicit HTTPS origins.")
 
         seen: list[str] = []
         for p in parts:
@@ -160,6 +191,23 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------ #
     # Computed properties
     # ------------------------------------------------------------------ #
+
+    @staticmethod
+    def _is_production_origin(origin: str) -> bool:
+        try:
+            parsed = urlsplit(origin)
+            return (
+                parsed.scheme == "https"
+                and bool(parsed.hostname)
+                and parsed.hostname != "localhost"
+                and not parsed.hostname.endswith(".localhost")
+                and parsed.username is None
+                and (parsed.port is None or 1 <= parsed.port <= 65535)
+                and origin == f"https://{parsed.netloc}"
+                and not any(char.isspace() or char in "*\\%" for char in origin)
+            )
+        except ValueError:
+            return False
 
     @property
     def allowed_origins_list(self) -> list[str]:
@@ -190,7 +238,7 @@ class Settings(BaseSettings):
         explicit = self.ALEMBIC_DATABASE_URL.get_secret_value()
         if explicit:
             return explicit
-        return self.database_url.replace("postgresql+asyncpg://", "postgresql+psycopg://")
+        return self.database_url.replace("postgresql+asyncpg://", "postgresql+psycopg://", 1)
 
     @property
     def supabase_service_key(self) -> str:
@@ -218,4 +266,19 @@ def get_settings() -> Settings:
     Set the variable explicitly in the test environment or use
     unittest.mock.patch.dict(os.environ, ...) to control values in tests.
     """
-    return Settings()
+    try:
+        return Settings()
+    except ValidationError as exc:
+        # Pydantic's formatted messages and error dictionaries can contain input.
+        fields = sorted({
+            error["loc"][0]
+            for error in exc.errors(include_input=False, include_context=False)
+            if error["loc"] and error["loc"][0] in Settings.model_fields
+        })
+    except SettingsError:
+        fields = []
+
+    from app.core.exceptions import ConfigurationError
+
+    hint = f" Check these settings: {', '.join(fields)}." if fields else ""
+    raise ConfigurationError(f"Invalid application configuration.{hint}")

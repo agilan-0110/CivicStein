@@ -43,16 +43,24 @@ def test_generate_token_unique() -> None:
 
 def test_generate_token_custom_length() -> None:
     # 16 bytes → 22 chars
-    assert len(generate_secure_token(nbytes=16)) == 22
+    assert len(generate_secure_token(nbytes=48)) == 64
 
 
 def test_generate_token_minimum_entropy() -> None:
     """Default token is 32 bytes = 256 bits, meeting the ≥256-bit requirement."""
-    import base64, math
+    import base64
+
     token = generate_secure_token()
-    # URL-safe base64: each char encodes ~6 bits; 43 chars ≈ 258 bits
-    bits = len(token) * 6
-    assert bits >= 256
+    padded = token + "=" * (-len(token) % 4)
+    assert len(base64.urlsafe_b64decode(padded)) == 32
+
+
+def test_generate_token_rejects_less_than_32_bytes() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="32 random bytes"):
+        generate_secure_token(nbytes=31)
+
 
 
 # ------------------------------------------------------------------ #

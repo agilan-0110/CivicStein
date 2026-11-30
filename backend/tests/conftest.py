@@ -7,18 +7,8 @@ Tests run against a fully in-process FastAPI application with a patched
 environment. No .env file is read; all variables are set explicitly in
 TEST_ENV below so that system-level environment variables cannot bleed in.
 
-A real database is NEVER used for unit/integration tests in this suite.
-Database connectivity is tested via mocks. If a live isolated database is
-configured via TEST_DATABASE_URL, those tests are gated behind a skip
-condition and must be run explicitly.
-
-ENVIRONMENT VARIABLE PRECEDENCE
-================================
-On Windows, OS-level environment variables take precedence over .env file
-values. The conftest uses patch.dict(os.environ, TEST_ENV, clear=False) to
-override specific variables. If a system variable like GROQ_API_KEY is set
-at the OS level and not listed in TEST_ENV, it will reach the Settings model.
-All credentials that could affect test isolation are listed in TEST_ENV.
+Database calls are mocked. The suite ignores inherited application settings
+and disables dotenv loading.
 """
 
 from __future__ import annotations
@@ -28,6 +18,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import pytest_asyncio
+from pydantic import BaseModel, field_validator
 from httpx import ASGITransport, AsyncClient
 
 # ------------------------------------------------------------------ #
@@ -62,14 +53,18 @@ TEST_ENV = {
 }
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="session", autouse=True)
 def patched_env():
-    """
-    Patch os.environ with isolated test values for the entire test session.
-    This overrides any system-level or .env file values for the listed keys.
-    """
-    with patch.dict(os.environ, TEST_ENV, clear=False):
+    from app.core.config import Settings, get_settings
+
+    # Preserve OS variables needed by the Windows asyncio socket runtime.
+    assert TEST_ENV.keys() == Settings.model_fields.keys()
+    with patch.dict(os.environ, TEST_ENV), patch.dict(
+        Settings.model_config, {"env_file": None}
+    ):
+        get_settings.cache_clear()
         yield
+        get_settings.cache_clear()
 
 
 @pytest.fixture(scope="session")
@@ -89,7 +84,6 @@ def app(patched_env):
     # --- Test-only routes ---
 
     from app.core.exceptions import NotFoundError
-    from fastapi.responses import JSONResponse
 
     @test_app.get("/test/not-found", include_in_schema=False)
     async def _test_not_found():
@@ -102,9 +96,15 @@ def app(patched_env):
     # Genuine unhandled exception — the route raises without catching.
     # With exception_handlers registered in the FastAPI constructor,
     # Starlette's ServerErrorMiddleware calls our handler before re-raising.
+    @test_app.get("/test/auth-required", include_in_schema=False)
+    async def _test_auth_required():
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=401, headers={"WWW-Authenticate": "Bearer"})
+
     @test_app.get("/test/crash", include_in_schema=False)
     async def _test_crash():
-        raise RuntimeError("Deliberate unhandled crash for test coverage.")
+        raise RuntimeError("synthetic-private-crash-value")
 
     return test_app
 
@@ -113,12 +113,16 @@ def app(patched_env):
 # Pydantic model used by the validation test route
 # ------------------------------------------------------------------ #
 
-from pydantic import BaseModel  # noqa: E402  (after fixtures for readability)
-
-
 class _RequiredBody(BaseModel):
     name: str
     value: int
+
+    @field_validator("name")
+    @classmethod
+    def validate_name(cls, value):
+        if value.startswith("synthetic-private-"):
+            raise ValueError(f"Name rejected: {value}")
+        return value
 
 
 @pytest_asyncio.fixture
@@ -166,16 +170,14 @@ def mock_db_disconnected():
 
 
 @pytest.fixture
-def mock_get_db():
-    """
-    Patch get_db so the readiness endpoint receives a mock session
-    without attempting a real database connection.
-    Patches the reference as imported in app.main.
-    """
+def mock_get_db(app):
+    """Supply a mock session through FastAPI's dependency override API."""
+    from app.core.database import get_db
+
     mock_session = MagicMock()
 
-    async def _fake_get_db():
+    async def fake_get_db():
         yield mock_session
 
-    with patch("app.main.get_db", _fake_get_db):
+    with patch.dict(app.dependency_overrides, {get_db: fake_get_db}):
         yield mock_session

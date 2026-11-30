@@ -37,12 +37,9 @@ config = context.config
 # Override the sqlalchemy.url placeholder with the real URL from Settings
 settings = get_settings()
 
-alembic_url: str = settings.ALEMBIC_DATABASE_URL or settings.DATABASE_URL.replace(
-    "postgresql+asyncpg://", "postgresql+psycopg://"
-)
 config.set_main_option(
     "sqlalchemy.url",
-    alembic_url.replace("%", "%%")
+    settings.alembic_database_url.replace("%", "%%")
 )
 
 
