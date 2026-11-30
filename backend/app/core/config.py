@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     # Database — application async driver (asyncpg)
     # ------------------------------------------------------------------ #
     DATABASE_URL: str
+    ALEMBIC_DATABASE_URL: str = ""
     # Used by pytest only; empty string means "use DATABASE_URL"
     TEST_DATABASE_URL: str = ""
 

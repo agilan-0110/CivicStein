@@ -40,7 +40,11 @@ settings = get_settings()
 alembic_url: str = settings.ALEMBIC_DATABASE_URL or settings.DATABASE_URL.replace(
     "postgresql+asyncpg://", "postgresql+psycopg://"
 )
-config.set_main_option("sqlalchemy.url", alembic_url)
+config.set_main_option(
+    "sqlalchemy.url",
+    alembic_url.replace("%", "%%")
+)
+
 
 # Point Alembic at all registered models for autogenerate support
 target_metadata = Base.metadata
