@@ -44,7 +44,7 @@ Migration and embeddings first, then scoring and engine, then incidents API, the
   - [x] 6.2 Run regression, live migration, live PostGIS and pgvector checks and the Playwright demo
     - _Requirements: 1.1, 7.1_
 
-- [ ] 7. Phase 3 checkpoint hardening
+- [x] 7. Phase 3 checkpoint hardening
   - [x] 7.1 Tighten auto-grouping eligibility and missing-semantic handling (a, b)
     - Require spatial, semantic and temporal each present and above auto thresholds; add category confidence (≥ 0.7) and margin (≥ 0.2) settings; keyword-only categories never auto-approve; missing semantic is proposal-only when spatial, dependency and temporal meet proposal criteria
     - Add tests for Property 5 and the missing-semantic rule
@@ -61,7 +61,7 @@ Migration and embeddings first, then scoring and engine, then incidents API, the
   - [x] 7.5 Verify scope filters, concurrency and row locks on live PostgreSQL (f)
     - Opt-in `CIVICSTEIN_LIVE_DB=1`; synthetic data in rolled-back transactions or cleaned-up synthetic rows; apply migration `0006` live
     - _Requirements: 3.6, 6.2, 8.3, 8.4_
-  - [-] 7.6 Rerun regression and evaluation, record truthful outcomes
+  - [x] 7.6 Rerun regression and evaluation, record truthful outcomes
     - _Requirements: 8.2, 8.5_
 
 ## Notes
