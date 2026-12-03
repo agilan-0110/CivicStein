@@ -2,7 +2,7 @@ import { ArrowRight, Building2, Loader2, Search, ShieldCheck, Zap } from "lucide
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
-import { InlineAlert, UpcomingTag } from "@/components/States";
+import { InlineAlert } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,19 +126,19 @@ export function CitizenLoginPage() {
         <span className="h-px flex-1 bg-border" />Or continue without an account<span className="h-px flex-1 bg-border" />
       </div>
       <div className="space-y-3">
-        <div aria-disabled="true" className="flex items-center gap-3 rounded-md border p-3 opacity-80">
+        <Link to="/report" className="flex items-center gap-3 rounded-md border p-3 hover:border-primary">
           <Zap className="size-5 shrink-0" aria-hidden="true" />
           <div className="flex-1"><p className="font-semibold">Report an issue as a guest</p><p className="text-xs text-muted-foreground">No account needed</p></div>
-          <UpcomingTag />
-        </div>
-        <div aria-disabled="true" className="flex items-center gap-3 rounded-md border p-3 opacity-80">
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+        <Link to="/track" className="flex items-center gap-3 rounded-md border p-3 hover:border-primary">
           <Search className="size-5 shrink-0" aria-hidden="true" />
           <div className="flex-1"><p className="font-semibold">Track a guest report</p><p className="text-xs text-muted-foreground">Ticket reference plus private tracking credential</p></div>
-          <UpcomingTag />
-        </div>
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
         <p className="flex gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
-          Guest tracking will use a private 256-bit credential that is sent securely and never placed in a URL.
+          Guest tracking uses a private 256-bit credential that is sent securely and never placed in a URL.
           A ticket number alone never grants access.
         </p>
       </div>

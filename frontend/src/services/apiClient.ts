@@ -45,9 +45,13 @@ async function parseError(response: Response): Promise<ApiError> {
 
 async function send(path: string, init: RequestInit = {}, withToken = true): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (init.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  // FormData must keep the browser-generated multipart boundary header.
+  if (init.body !== undefined && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   const token = tokenStore.get();
-  if (withToken && token) headers.set("Authorization", `Bearer ${token}`);
+  // An explicit Authorization header (for example a guest credential) is never overwritten.
+  if (withToken && token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
   return fetch(`${config.apiBaseUrl}${path}`, {
     ...init,
     headers,
@@ -96,3 +100,32 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 }
 
 export const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });
+
+/** Multipart upload with progress (XHR). Sends the bearer token only when asked. */
+export function uploadForm<T>(path: string, form: FormData, options: { withToken: boolean; onProgress?: (fraction: number) => void }): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${config.apiBaseUrl}${path}`);
+    xhr.withCredentials = true;
+    const token = tokenStore.get();
+    if (options.withToken && token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) options.onProgress?.(event.loaded / event.total);
+    };
+    xhr.onerror = () => reject(new ApiError(0, "NETWORK_ERROR", "The upload could not reach the server. Check your connection and retry."));
+    xhr.ontimeout = xhr.onerror;
+    xhr.onload = () => {
+      let body: { error?: { code?: string; message?: string; detail?: unknown } } & Record<string, unknown> = {};
+      try {
+        body = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        // fall through to a generic error
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(body as T);
+      const retry = xhr.getResponseHeader("Retry-After");
+      reject(new ApiError(xhr.status, body.error?.code ?? "HTTP_ERROR", body.error?.message ?? "The upload failed. Try again.",
+        body.error?.detail ?? null, retry ? Number.parseInt(retry, 10) || null : null));
+    };
+    xhr.send(form);
+  });
+}

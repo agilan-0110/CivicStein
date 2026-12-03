@@ -16,7 +16,12 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
 
-EXPECTED_TABLES = {"departments", "users", "auth_sessions", "activation_tokens", "rate_limit_counters", "audit_logs"}
+EXPECTED_TABLES = {
+    "departments", "users", "auth_sessions", "activation_tokens", "rate_limit_counters", "audit_logs",
+    "complaints", "evidence", "complaint_status_history", "ai_analyses", "processing_jobs",
+}
+# Phase 3 tables must not exist yet.
+OUT_OF_SCOPE_TABLES = {"incidents", "incident_complaints", "correlation_candidates", "knowledge_chunks", "graph_nodes"}
 EXPECTED_DEPARTMENTS = ["drainage", "electricity", "roads", "streetlights", "water_supply"]
 
 
@@ -62,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         "revision_is_head": revision == head,
         "five_departments_once": departments == EXPECTED_DEPARTMENTS,
         "expected_tables_present": EXPECTED_TABLES <= tables,
-        "no_out_of_scope_tables": not {"complaints", "evidence", "incidents"} & tables,
+        "no_out_of_scope_tables": not OUT_OF_SCOPE_TABLES & tables,
     }
     print(f"Alembic revision: {revision} (head {head})")
     for name, ok in checks.items():

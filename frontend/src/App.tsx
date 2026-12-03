@@ -12,6 +12,10 @@ import { RegisterPage } from "@/features/auth/RegisterPage";
 import { RequireRole } from "@/features/auth/RequireRole";
 import { CitizenHome } from "@/features/citizen/CitizenHome";
 import { CitizenProfile } from "@/features/citizen/CitizenProfile";
+import { CitizenReportDetail, MyReports } from "@/features/citizen/MyReports";
+import { TrackPage } from "@/features/complaints/TrackPage";
+import { ReportLayout } from "@/features/report/ReportLayout";
+import { ConfirmationPage, DescribeStep, EvidenceStep, LocationStep, ReviewStep } from "@/features/report/steps";
 import { OfficialOverview } from "@/features/department/OfficialOverview";
 import { LandingPage } from "@/features/public/LandingPage";
 import { CitizenLayout } from "@/layouts/CitizenLayout";
@@ -53,6 +57,14 @@ export function App() {
         <Route path="login" element={<CitizenLoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="activate" element={<ActivatePage />} />
+        <Route path="track" element={<TrackPage />} />
+      </Route>
+      <Route path="report" element={<ReportLayout />}>
+        <Route index element={<DescribeStep />} />
+        <Route path="evidence" element={<EvidenceStep />} />
+        <Route path="location" element={<LocationStep />} />
+        <Route path="review" element={<ReviewStep />} />
+        <Route path="submitted" element={<ConfirmationPage />} />
       </Route>
       <Route element={<PortalLayout label="Department portal" />}>
         <Route path="official/login" element={<DepartmentLoginPage />} />
@@ -63,6 +75,8 @@ export function App() {
       <Route path="citizen" element={<RequireRole roles={["citizen"]}><CitizenLayout /></RequireRole>}>
         <Route index element={<CitizenHome />} />
         <Route path="profile" element={<CitizenProfile />} />
+        <Route path="reports" element={<MyReports />} />
+        <Route path="reports/:reference" element={<CitizenReportDetail />} />
       </Route>
       <Route path="official" element={<RequireRole roles={["official", "supervisor"]}><ConsoleLayout section="Command Center" nav={OFFICIAL_NAV} /></RequireRole>}>
         <Route index element={<OfficialOverview />} />

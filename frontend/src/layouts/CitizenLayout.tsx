@@ -9,7 +9,7 @@ import { useArea } from "@/theme/ThemeProvider";
 const NAV = [
   { to: "/citizen", label: "Home", icon: Home, end: true },
   { to: null, label: "Map", icon: Map },
-  { to: null, label: "Reports", icon: FileText },
+  { to: "/citizen/reports", label: "Reports", icon: FileText },
   { to: "/citizen/profile", label: "Profile", icon: UserRound },
 ] as const;
 

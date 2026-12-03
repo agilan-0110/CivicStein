@@ -4,3 +4,6 @@ from app.modules.audit.models import AuditLog  # noqa: F401
 from app.modules.auth.models import ActivationToken, AuthSession, RateLimitCounter  # noqa: F401
 from app.modules.departments.models import Department  # noqa: F401
 from app.modules.users.models import User  # noqa: F401
+from app.modules.complaints.models import Complaint, ComplaintStatusHistory, Evidence  # noqa: F401
+from app.intelligence.models import AIAnalysis  # noqa: F401
+from app.workers.models import ProcessingJob  # noqa: F401

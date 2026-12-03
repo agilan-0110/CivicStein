@@ -1,7 +1,7 @@
 import { ArrowRight, Building2, GitBranch, Network, SearchCheck, ShieldCheck, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { SafetyNotice, UpcomingTag } from "@/components/States";
+import { SafetyNotice } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { DOMAINS } from "@/features/domains";
 
@@ -37,8 +37,9 @@ const PORTAL_LINKS: { to: string; title: string; text: string; icon: LucideIcon 
               <Button asChild size="lg"><Link to="/register">Create a citizen account<ArrowRight /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/login">Citizen login</Link></Button>
             </div>
-            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              Guest reporting without an account <UpcomingTag />
+            <p className="text-sm text-muted-foreground">
+              No account? <Link to="/report" className="font-semibold text-foreground underline-offset-4 hover:underline">Report as a guest</Link> or{" "}
+              <Link to="/track" className="font-semibold text-foreground underline-offset-4 hover:underline">track a guest report</Link>.
             </p>
           </div>
           <div className="rounded-lg border bg-card p-6">

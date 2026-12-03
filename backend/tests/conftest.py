@@ -61,6 +61,18 @@ TEST_ENV = {
     "LOGIN_WINDOW_SECONDS": "900",
     "REGISTRATION_MAX_PER_IP": "10",
     "REGISTRATION_WINDOW_SECONDS": "3600",
+    "EVIDENCE_BUCKET": "test-evidence",
+    "SIGNED_URL_TTL_SECONDS": "300",
+    "GUEST_REPORTS_MAX_PER_IP": "10",
+    "GUEST_REPORTS_WINDOW_SECONDS": "3600",
+    "WORKER_ENABLED": "false",
+    "WORKER_POLL_SECONDS": "3",
+    "JOB_LEASE_SECONDS": "300",
+    "JOB_MAX_ATTEMPTS": "3",
+    "AI_PROVIDER_TIMEOUT_SECONDS": "30",
+    "GROQ_TRANSCRIPTION_MODEL": "whisper-large-v3",
+    "GROQ_TEXT_MODEL": "openai/gpt-oss-20b",
+    "GEMINI_VISION_MODEL": "gemini-3.5-flash-lite",
 }
 
 

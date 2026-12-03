@@ -55,3 +55,21 @@ No Kiro hooks were configured (`.kiro/hooks/` is empty).
   sending the same requests the frontend client sends.
 - Account recovery by email is not implemented (no email service under the zero-cost constraint).
 - Two tabs refreshing at the same instant can trip refresh-token reuse detection and sign the user out.
+
+## Phase 2: citizen reporting and multimodal verification (Specs 03 and 04)
+
+- **Specs:** `.kiro/specs/03-citizen-reporting/` and `.kiro/specs/04-multimodal-verification/`, written in the requirements, design, tasks order and checked with the spec format validator.
+- **Implementation:** done directly by the Kiro agent through the shell (the spec-task executor was unavailable), then `tasks.md` statuses and notes were updated to match.
+- **Property-based tests (Hypothesis):** guest credential isolation, content-based upload validation, reference format and uniqueness, classification output validation, single job claim under concurrency (`backend/tests/test_reporting_properties.py`).
+- **Provider check before choosing models:** `gemini-2.5-flash-lite` is listed by the models endpoint but returns 404 for new projects, so `gemini-3.5-flash-lite` is the default. Groq `whisper-large-v3` and `openai/gpt-oss-20b` were confirmed available.
+- **Bugs found by verification:** the pinned `storage3` SDK cannot parse current bucket metadata, so bucket checks use the REST API directly; a stale OS-level `GROQ_API_KEY` / `GEMINI_API_KEY` made the running API fail every AI call with `provider_auth` while reports were still accepted and moved to `awaiting_review`.
+
+| Check | Result |
+|---|---|
+| Backend `pytest --cov=app` | 218 passed, 0 failed; 82% line coverage |
+| Frontend | type-check, lint, build pass; 33 Vitest tests |
+| Live migration (`verify_migration --live`) | revision 0004 = head; five departments; Phase 2 tables present; no Phase 3 tables |
+| Live provider run, synthetic photo and speech | Supabase private storage round trip OK; transcription OK; vision OK; classification OK; full pipeline `complete` in 5.7 s |
+| Playwright (Edge, fake camera, microphone, GPS) | 13/13: guest report, tracking, signed URLs, guest isolation, no credential in URLs or storage, denied-permission safety exception, citizen report and history, cross-citizen IDOR |
+
+Limitations: the browser run used the API with stale AI keys, so AI showed as unavailable there; the AI results above come from the live pipeline run. Account claiming of guest reports, map-based location picking and PostGIS indexes are not part of this phase.

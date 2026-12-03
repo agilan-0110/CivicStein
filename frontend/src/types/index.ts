@@ -36,6 +36,52 @@ export interface UserList {
   page_size: number;
 }
 
+export type ComplaintStatus = "submitted" | "processing" | "awaiting_review";
+
+export interface DomainCandidate {
+  domain: "roads" | "water_supply" | "drainage" | "streetlights" | "electricity";
+  confidence: number;
+}
+
+export interface ComplaintSummary {
+  reference: string;
+  status: ComplaintStatus;
+  ai_status: string;
+  description: string;
+  preliminary_categories: DomainCandidate[];
+  landmark: string | null;
+  received_at: string;
+}
+
+export interface ComplaintDetail extends ComplaintSummary {
+  submission_type: "citizen" | "guest";
+  description_language: string;
+  latitude: number | null;
+  longitude: number | null;
+  gps_accuracy_m: number | null;
+  location_source: "device" | "manual" | "none";
+  captured_at: string | null;
+  safety_exception_reason: string | null;
+  ai_consent: boolean;
+  verification_flags: Record<string, unknown>;
+  history: { from_status: string | null; to_status: string; actor_type: string; note: string | null; created_at: string }[];
+  evidence: { id: string; kind: "photo" | "audio"; content_type: string; size_bytes: number; captured_at: string | null; possible_duplicate: boolean }[];
+  ai: {
+    transcript: { original_text: string; language: string; english_text: string | null } | null;
+    vision: { description: string; visible_damage: string[]; hazards: string[]; consistency: string; consistency_reason: string } | null;
+    classification: { candidates: DomainCandidate[]; uncertain: boolean; summary: string; safety_concern: boolean } | null;
+    steps: Record<string, string>;
+  };
+}
+
+export interface SubmitResult {
+  reference: string;
+  status: ComplaintStatus;
+  received_at: string;
+  ai_processing: "queued" | "not_requested";
+  tracking_credential: string | null;
+}
+
 export interface ProvisionResult {
   user: User;
   activation_link: string;

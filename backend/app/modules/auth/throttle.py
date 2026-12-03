@@ -111,6 +111,14 @@ async def reset_login(db: AsyncSession, email: str, ip: str) -> None:
     )
 
 
+async def guest_report_retry_after(db: AsyncSession, ip: str) -> int | None:
+    """Count this guest submission; return seconds to wait once over the limit."""
+    settings = get_settings()
+    window = _window(settings.GUEST_REPORTS_WINDOW_SECONDS)
+    count = await _increment(db, "report_ip", _key("report_ip", ip), window)
+    return window.retry_after if count > settings.GUEST_REPORTS_MAX_PER_IP else None
+
+
 async def registration_retry_after(db: AsyncSession, ip: str) -> int | None:
     """Count this registration attempt; return seconds to wait once over the limit."""
     settings = get_settings()

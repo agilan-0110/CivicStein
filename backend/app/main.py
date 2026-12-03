@@ -15,6 +15,7 @@ Liveness vs. readiness:
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
@@ -39,6 +40,7 @@ from app.core.exceptions import (
 from app.core.logging import RequestIDMiddleware, setup_logging
 from app.modules.auth.http_security import NoStoreMiddleware
 from app.modules.auth.router import router as auth_router
+from app.modules.complaints.router import router as complaints_router
 from app.modules.users.router import admin_router, users_router
 
 logger = logging.getLogger(__name__)
@@ -59,7 +61,20 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             "app_env": settings.APP_ENV,
         },
     )
+    stop = asyncio.Event()
+    worker = None
+    if settings.WORKER_ENABLED:
+        from app.workers.jobs import worker_loop
+
+        # In-process worker (free tier, no Redis/Celery). Leases recover jobs after restarts.
+        worker = asyncio.create_task(worker_loop(stop))
     yield
+    stop.set()
+    if worker is not None:
+        try:
+            await asyncio.wait_for(worker, timeout=10)
+        except (asyncio.TimeoutError, asyncio.CancelledError):
+            worker.cancel()
     logger.info("CivicStein shutting down")
     await dispose_engine()
 
@@ -171,6 +186,7 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(users_router)
     app.include_router(admin_router)
+    app.include_router(complaints_router)
 
     return app
 

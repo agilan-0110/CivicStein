@@ -126,6 +126,23 @@ class Settings(BaseSettings):
     REGISTRATION_WINDOW_SECONDS: int = Field(default=3600, ge=60)
 
     # ------------------------------------------------------------------ #
+    # Citizen reporting and AI verification (Specs 03 and 04).
+    # ------------------------------------------------------------------ #
+    EVIDENCE_BUCKET: str = "complaint-evidence"
+    SIGNED_URL_TTL_SECONDS: int = Field(default=300, ge=30, le=300)
+    GUEST_REPORTS_MAX_PER_IP: int = Field(default=10, ge=1)
+    GUEST_REPORTS_WINDOW_SECONDS: int = Field(default=3600, ge=60)
+    WORKER_ENABLED: bool = True
+    WORKER_POLL_SECONDS: float = Field(default=3.0, ge=0.5)
+    JOB_LEASE_SECONDS: int = Field(default=300, ge=30)
+    JOB_MAX_ATTEMPTS: int = Field(default=3, ge=1, le=10)
+    AI_PROVIDER_TIMEOUT_SECONDS: float = Field(default=30.0, ge=5)
+    GROQ_TRANSCRIPTION_MODEL: str = "whisper-large-v3"
+    GROQ_TEXT_MODEL: str = "openai/gpt-oss-20b"
+    # gemini-2.5-flash-lite is listed but returns 404 for new projects (checked 2026-12-03).
+    GEMINI_VISION_MODEL: str = "gemini-3.5-flash-lite"
+
+    # ------------------------------------------------------------------ #
     # Validators
     # ------------------------------------------------------------------ #
 
