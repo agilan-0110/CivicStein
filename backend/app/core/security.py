@@ -57,6 +57,14 @@ def verify_password(plain: str, hashed: str) -> bool:
         return False
 
 
+def password_needs_rehash(hashed: str) -> bool:
+    """Return True when a stored hash uses outdated Argon2 parameters."""
+    try:
+        return _ph.check_needs_rehash(hashed)
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def generate_secure_token(nbytes: int = 32) -> str:
     """
     Generate a cryptographically random URL-safe base64 token.

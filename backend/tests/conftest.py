@@ -50,6 +50,17 @@ TEST_ENV = {
     "GROQ_API_KEY": "",
     "GEMINI_API_KEY": "",
     "LOG_LEVEL": "",
+    "ACCESS_TOKEN_TTL_SECONDS": "900",
+    "REFRESH_TOKEN_TTL_SECONDS": "604800",
+    "SESSION_ABSOLUTE_TTL_SECONDS": "2592000",
+    "ACTIVATION_TOKEN_TTL_SECONDS": "172800",
+    "COOKIE_SECURE": "false",
+    "COOKIE_SAMESITE": "lax",
+    "LOGIN_MAX_ATTEMPTS_PER_EMAIL_IP": "5",
+    "LOGIN_MAX_ATTEMPTS_PER_IP": "20",
+    "LOGIN_WINDOW_SECONDS": "900",
+    "REGISTRATION_MAX_PER_IP": "10",
+    "REGISTRATION_WINDOW_SECONDS": "3600",
 }
 
 
@@ -167,6 +178,42 @@ def mock_db_disconnected():
         return_value=False,
     ) as mock:
         yield mock
+
+
+@pytest_asyncio.fixture
+async def auth_db(app):
+    """Isolated in-memory SQLite database for auth tests.
+
+    Never connects to DATABASE_URL or any live database. Seeds the five
+    fixed departments exactly as migration 0002 does.
+    """
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+    from sqlalchemy.pool import StaticPool
+
+    from app.modules import registry  # noqa: F401  (registers every model)
+    from app.core.database import Base, get_db
+    from app.modules.departments.models import DEPARTMENT_SEED, Department
+
+    engine = create_async_engine(
+        "sqlite+aiosqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
+    )
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    async with factory() as session:
+        session.add_all(Department(id=i, code=c, name=n) for i, c, n in DEPARTMENT_SEED)
+        await session.commit()
+
+    async def override_get_db():
+        async with factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        yield factory
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+        await engine.dispose()
 
 
 @pytest.fixture

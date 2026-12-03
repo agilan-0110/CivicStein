@@ -78,7 +78,8 @@ async def test_unhandled_http_500(app, origin, allowed) -> None:
     if allowed:
         assert response.headers["access-control-allow-origin"] == origin
         assert response.headers["access-control-allow-credentials"] == "true"
-        assert response.headers["access-control-expose-headers"] == "X-Request-ID"
+        exposed = {h.strip() for h in response.headers["access-control-expose-headers"].split(",")}
+        assert exposed == {"X-Request-ID", "Retry-After"}
     else:
         assert "access-control-allow-origin" not in response.headers
 

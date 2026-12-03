@@ -143,6 +143,9 @@ async def test_root_no_docs_in_production() -> None:
         "SUPABASE_SERVICE_KEY": "",
         "GROQ_API_KEY": "",
         "GEMINI_API_KEY": "",
+        # Production must use the secure cookie defaults.
+        "COOKIE_SECURE": "",
+        "COOKIE_SAMESITE": "",
     }
     with patch.dict(os.environ, prod_env):
         from app.core.config import get_settings

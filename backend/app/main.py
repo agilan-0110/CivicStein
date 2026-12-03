@@ -37,6 +37,9 @@ from app.core.exceptions import (
     validation_error_handler,
 )
 from app.core.logging import RequestIDMiddleware, setup_logging
+from app.modules.auth.http_security import NoStoreMiddleware
+from app.modules.auth.router import router as auth_router
+from app.modules.users.router import admin_router, users_router
 
 logger = logging.getLogger(__name__)
 
@@ -71,12 +74,12 @@ class CivicSteinApp(FastAPI):
         # These must wrap Starlette's ServerErrorMiddleware so its 500
         # responses get CORS headers and an active request ID.
         app = CORSMiddleware(
-            super().build_middleware_stack(),
+            NoStoreMiddleware(super().build_middleware_stack()),
             allow_origins=self.state.allowed_origins,
             allow_credentials=True,
             allow_methods=["*"],
             allow_headers=["*"],
-            expose_headers=["X-Request-ID"],
+            expose_headers=["X-Request-ID", "Retry-After"],
         )
         return RequestIDMiddleware(app)
 
@@ -164,6 +167,10 @@ def create_app() -> FastAPI:
             message="Database is unreachable.",
             detail={"database": "unreachable"},
         )
+
+    app.include_router(auth_router)
+    app.include_router(users_router)
+    app.include_router(admin_router)
 
     return app
 

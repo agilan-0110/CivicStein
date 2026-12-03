@@ -37,6 +37,7 @@ _SENSITIVE_FIELDS = (
     "evidence", "storage_path", "object_path", "signed_url", "email",
     "phone", "address", "full_name", "first_name", "last_name", "username",
     "request_body", "request_headers", "request_data", "query_string", "database_url",
+    "activation_link", "csrf", "session_secret",
 )
 
 
@@ -138,6 +139,11 @@ def setup_logging(level: str = "INFO") -> None:
     root.addHandler(handler)
 
     # Replace uvicorn's own loggers with our formatter
+    # Database driver debug output includes raw SQL parameters (hashes,
+    # emails); keep it out of logs at every application log level.
+    for name in ("sqlalchemy.engine", "aiosqlite", "asyncpg", "psycopg"):
+        logging.getLogger(name).setLevel(logging.WARNING)
+
     for name in ("uvicorn", "uvicorn.access", "uvicorn.error"):
         uv_logger = logging.getLogger(name)
         uv_logger.handlers = [handler]

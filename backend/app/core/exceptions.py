@@ -44,14 +44,19 @@ class AppError(Exception):
     status_code: int = 500
     code: str = "APP_ERROR"
 
+    headers: dict[str, str] | None = None
+
     def __init__(
         self,
         message: str = "An application error occurred.",
         detail: Any = None,
+        headers: dict[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.message = message
         self.detail = detail
+        if headers is not None:
+            self.headers = headers
 
 
 # ------------------------------------------------------------------ #
@@ -140,6 +145,83 @@ class ConfigurationError(AppError):
 
 
 # ------------------------------------------------------------------ #
+# Authentication errors (Spec 02). Messages are generic by design so
+# they never reveal whether an account exists.
+# ------------------------------------------------------------------ #
+
+
+class InvalidCredentialsError(AppError):
+    status_code = 401
+    code = "INVALID_CREDENTIALS"
+
+    def __init__(self, message: str = "Invalid email or password.", detail: Any = None) -> None:
+        super().__init__(message=message, detail=detail)
+
+
+class RegistrationFailedError(AppError):
+    status_code = 422
+    code = "REGISTRATION_FAILED"
+
+    def __init__(self, message: str = "Registration could not be completed.", detail: Any = None) -> None:
+        super().__init__(message=message, detail=detail)
+
+
+class PasswordPolicyError(AppError):
+    """detail is always a list of rule codes, never the password."""
+
+    status_code = 422
+    code = "PASSWORD_POLICY_VIOLATION"
+
+    def __init__(self, rules: list[str]) -> None:
+        super().__init__(message="The password does not meet the password policy.", detail=rules)
+
+
+class ActivationInvalidError(AppError):
+    status_code = 400
+    code = "ACTIVATION_INVALID"
+
+    def __init__(self, message: str = "This activation link is invalid or has expired.", detail: Any = None) -> None:
+        super().__init__(message=message, detail=detail)
+
+
+class TooManyRequestsError(AppError):
+    status_code = 429
+    code = "TOO_MANY_REQUESTS"
+
+    def __init__(self, retry_after: int) -> None:
+        retry_after = max(1, int(retry_after))
+        super().__init__(
+            message="Too many attempts. Try again later.",
+            detail={"retry_after": retry_after},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+class SessionInvalidError(AppError):
+    status_code = 401
+    code = "SESSION_INVALID"
+
+    def __init__(self, message: str = "Your session is no longer valid. Sign in again.", detail: Any = None) -> None:
+        super().__init__(message=message, detail=detail)
+
+
+class CsrfFailedError(AppError):
+    status_code = 403
+    code = "CSRF_FAILED"
+
+    def __init__(self, message: str = "The request failed a cross-site request check.", detail: Any = None) -> None:
+        super().__init__(message=message, detail=detail)
+
+
+class OriginNotAllowedError(AppError):
+    status_code = 403
+    code = "ORIGIN_NOT_ALLOWED"
+
+    def __init__(self, message: str = "Requests from this origin are not allowed.", detail: Any = None) -> None:
+        super().__init__(message=message, detail=detail)
+
+
+# ------------------------------------------------------------------ #
 # Error response helper
 # ------------------------------------------------------------------ #
 
@@ -170,6 +252,7 @@ async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
         code=exc.code,
         message=exc.message if exc.status_code != 500 else "An unexpected error occurred.",
         detail=exc.detail if exc.status_code != 500 else None,
+        headers=exc.headers,
     )
 
 

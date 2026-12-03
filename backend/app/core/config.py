@@ -109,6 +109,23 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: SecretStr = SecretStr("")
 
     # ------------------------------------------------------------------ #
+    # Authentication (Spec 02). All lifetimes are in seconds.
+    # ------------------------------------------------------------------ #
+    ACCESS_TOKEN_TTL_SECONDS: int = Field(default=900, ge=60, le=3600)
+    REFRESH_TOKEN_TTL_SECONDS: int = Field(default=7 * 86400, ge=300)
+    SESSION_ABSOLUTE_TTL_SECONDS: int = Field(default=30 * 86400, ge=300)
+    ACTIVATION_TOKEN_TTL_SECONDS: int = Field(default=48 * 3600, ge=300)
+    # Empty = environment default (development: not Secure, SameSite=Lax;
+    # otherwise Secure, SameSite=None for the cross-origin Render deployment).
+    COOKIE_SECURE: str = ""
+    COOKIE_SAMESITE: str = ""
+    LOGIN_MAX_ATTEMPTS_PER_EMAIL_IP: int = Field(default=5, ge=1)
+    LOGIN_MAX_ATTEMPTS_PER_IP: int = Field(default=20, ge=1)
+    LOGIN_WINDOW_SECONDS: int = Field(default=900, ge=60)
+    REGISTRATION_MAX_PER_IP: int = Field(default=10, ge=1)
+    REGISTRATION_WINDOW_SECONDS: int = Field(default=3600, ge=60)
+
+    # ------------------------------------------------------------------ #
     # Validators
     # ------------------------------------------------------------------ #
 
@@ -142,6 +159,33 @@ class Settings(BaseSettings):
         except ValueError:
             pass
         raise ValueError("ALEMBIC_DATABASE_URL must be a valid postgresql+psycopg:// URL.")
+
+    @field_validator("COOKIE_SECURE")
+    @classmethod
+    def validate_cookie_secure(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in ("", "true", "false"):
+            raise ValueError("COOKIE_SECURE must be true, false or empty.")
+        return value
+
+    @field_validator("COOKIE_SAMESITE")
+    @classmethod
+    def validate_cookie_samesite(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in ("", "lax", "strict", "none"):
+            raise ValueError("COOKIE_SAMESITE must be lax, strict, none or empty.")
+        return value
+
+    @model_validator(mode="after")
+    def validate_cookie_policy(self) -> "Settings":
+        if self.APP_ENV != "development" and not self.cookie_secure:
+            raise ValueError("Refresh cookies must be Secure outside development.")
+        if self.cookie_samesite == "none" and not self.cookie_secure:
+            raise ValueError("SameSite=None requires Secure cookies.")
+        # Production applies the stricter strength check in build_origins_list.
+        if self.APP_ENV == "staging" and len(self.secret_key) < 32:
+            raise ValueError("SECRET_KEY must be at least 32 characters outside development.")
+        return self
 
     @model_validator(mode="after")
     def build_origins_list(self) -> "Settings":
@@ -244,6 +288,18 @@ class Settings(BaseSettings):
     def supabase_service_key(self) -> str:
         """Return the raw SUPABASE_SERVICE_KEY string. Use only where required."""
         return self.SUPABASE_SERVICE_KEY.get_secret_value()
+
+    @property
+    def cookie_secure(self) -> bool:
+        if self.COOKIE_SECURE:
+            return self.COOKIE_SECURE == "true"
+        return self.APP_ENV != "development"
+
+    @property
+    def cookie_samesite(self) -> str:
+        if self.COOKIE_SAMESITE:
+            return self.COOKIE_SAMESITE
+        return "lax" if self.APP_ENV == "development" else "none"
 
     @property
     def secret_key(self) -> str:

@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app.core.config import get_settings  # noqa: E402
 from app.core.database import Base  # noqa: E402
+import app.modules.registry  # noqa: E402,F401  (registers all models on Base.metadata)
 
 # ------------------------------------------------------------------ #
 # Alembic config and metadata
