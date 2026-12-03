@@ -7,6 +7,7 @@ import { UpcomingTag } from "@/components/States";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthContext";
+import { loginPathFor } from "@/features/auth/routeGuard";
 import { cn } from "@/lib/utils";
 import { ROLE_LABELS } from "@/utils/messages";
 import { useArea } from "@/theme/ThemeProvider";
@@ -31,8 +32,9 @@ export function ConsoleLayout({ section, nav }: { section: string; nav: ConsoleN
     .find((item) => item.to && (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)));
 
   async function signOut() {
+    const portalLogin = user ? loginPathFor(user.role) : "/login";
     await logout();
-    navigate("/login", { replace: true });
+    navigate(portalLogin, { replace: true });
   }
 
   const sidebar = (

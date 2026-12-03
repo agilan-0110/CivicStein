@@ -1,10 +1,10 @@
 import { apiRequest, CSRF_HEADERS, json, refreshSession } from "@/services/apiClient";
 import { tokenStore } from "@/services/tokenStore";
-import type { AuthResponse, Language, User } from "@/types";
+import type { AuthResponse, Language, Portal, User } from "@/types";
 
 export const authService = {
-  async login(email: string, password: string): Promise<User> {
-    const body = await apiRequest<AuthResponse>("/auth/login", { method: "POST", ...json({ email, password }) });
+  async login(email: string, password: string, portal: Portal): Promise<User> {
+    const body = await apiRequest<AuthResponse>("/auth/login", { method: "POST", ...json({ email, password, portal }) });
     tokenStore.set(body.access_token);
     return body.user;
   },
@@ -27,8 +27,9 @@ export const authService = {
       tokenStore.clear();
     }
   },
-  activate(token: string, password: string): Promise<void> {
-    return apiRequest<void>("/auth/activate", { method: "POST", ...json({ token, password }) });
+  /** Returns the login portal that serves the activated account (from the server). */
+  activate(token: string, password: string): Promise<{ portal: Portal }> {
+    return apiRequest<{ portal: Portal }>("/auth/activate", { method: "POST", ...json({ token, password }) });
   },
   changePassword(current_password: string, new_password: string): Promise<void> {
     return apiRequest<void>("/auth/change-password", { method: "POST", ...json({ current_password, new_password }) });

@@ -3,14 +3,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { onSessionEnded } from "@/services/apiClient";
 import { authService } from "@/services/authService";
 import { tokenStore } from "@/services/tokenStore";
-import type { User } from "@/types";
+import type { Portal, User } from "@/types";
 
 import type { AuthStatus } from "./routeGuard";
 
 interface AuthState {
   status: AuthStatus;
   user: User | null;
-  login: (email: string, password: string) => Promise<User>;
+  login: (email: string, password: string, portal: Portal) => Promise<User>;
   logout: () => Promise<void>;
   setUser: (user: User) => void;
 }
@@ -46,8 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const signedIn = await authService.login(email, password);
+  const login = useCallback(async (email: string, password: string, portal: Portal) => {
+    const signedIn = await authService.login(email, password, portal);
     restoreOnce = Promise.resolve(signedIn);
     setUserState(signedIn);
     setStatus("authenticated");

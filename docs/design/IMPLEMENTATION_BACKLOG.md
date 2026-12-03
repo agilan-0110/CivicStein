@@ -30,6 +30,8 @@ This backlog consolidates all minor visual, copy, navigation, and layout correct
   - Remove the duplicate `"Report an Issue as Guest"` + `"Track Report with Reference & Tracking Credential"` block at the top of the card; keep it once under `OR CONTINUE WITHOUT ACCOUNT`.
   - Update email input placeholder to `official@example.org or citizen@example.com`.
 
+- **Screen 03 refinement (Phase 1, implemented):** the single shared login page is replaced by three role-specific portals. `/login` is the light-first citizen portal (registration, guest entries). `/official/login` and `/admin/login` are dark Graphite & Lime staff portals with portal badges and no registration or guest options. The backend accepts only the portal's roles, so the Screen 03 "Access Channels & Authorization" explainer and "Official or Citizen Email" placeholder are no longer used.
+
 ### Batch 2 — Citizen Experience
 - **Screen 05 (Citizen Home — `c06904cf07274a569e12a2b2a00dcbc5`):**
   - Remove `"CITIZEN PORTAL · CHENNAI ZONE"` sub-banner text and prevent category subtitle truncation (`Roads & Pave...`, `Leaks, low press...`, `Flooding, blocka...`).

@@ -389,6 +389,20 @@ Rules for every task:
 - [x] 20. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 21. Phase 1 refinement: role-specific login portals
+  - [x] 21.1 Enforce portal roles in the backend before issuing tokens
+    - Add `portal` (`citizen` default, `department`, `admin`) to the login request. `AuthService.login` checks the database role against `PORTAL_ROLES` before creating a Session; a mismatch returns the generic `INVALID_CREDENTIALS`, sets no cookie and counts in the throttle.
+    - _Requirements: 25.4, 25.5, 25.6_
+  - [x] 21.2 Write backend tests for every role and portal combination
+    - `tests/test_login_portals.py`: 12 role/portal combinations, citizen default, unknown portal rejected (422), wrong portal throttled.
+    - _Requirements: 25.4, 25.5, 25.6_
+  - [x] 21.3 Implement the three portal screens and portal-aware routing
+    - `CitizenLoginPage` (light, registration and guest entries), `DepartmentLoginPage` and `AdminLoginPage` (dark `PortalLayout`, no registration or guest options), all sharing one form. `RequireRole` redirects to the route's portal; `safeReturnTo` keeps `returnTo` inside the portal's area; logout returns to the role's portal; landing page links to all three portals.
+    - _Requirements: 25.1, 25.2, 25.3, 25.7, 25.8, 25.9, 25.10_
+  - [x] 21.4 Verify the portals
+    - Backend 193 passed. Frontend type-check, lint and build pass; Vitest 24 passed. Playwright (Edge, real backend and Supabase): 12 PASS, 4 BLOCKED (staff success paths and staff logout need staff credentials).
+    - _Requirements: 25.1, 25.2, 25.3, 25.5, 25.7, 25.8, 25.9, 25.10_
+
 ## Notes
 
 - Tasks marked with `*` are optional test sub-tasks and can be skipped for a faster MVP. Core implementation tasks are never optional.

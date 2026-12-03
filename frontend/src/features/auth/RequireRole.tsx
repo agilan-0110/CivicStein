@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { Role } from "@/types";
 
 import { useAuth } from "./AuthContext";
-import { decideRoute, homeFor } from "./routeGuard";
+import { decideRoute, homeFor, PORTALS, portalForRoles } from "./routeGuard";
 
 export function RequireRole({ roles, children }: { roles: readonly Role[]; children: ReactNode }) {
   const { status, user } = useAuth();
@@ -16,8 +16,10 @@ export function RequireRole({ roles, children }: { roles: readonly Role[]; child
 
   if (decision === "loading") return <LoadingScreen label="Checking your session" />;
   if (decision === "redirectToLogin") {
+    // Send visitors to the portal that serves this route's roles.
+    const loginPath = PORTALS[portalForRoles(roles)].loginPath;
     const returnTo = encodeURIComponent(location.pathname + location.search);
-    return <Navigate to={`/login?returnTo=${returnTo}`} replace />;
+    return <Navigate to={`${loginPath}?returnTo=${returnTo}`} replace />;
   }
   if (decision === "notAuthorized" && user) {
     return (

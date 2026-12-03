@@ -41,6 +41,19 @@ from app.modules.users.repository import UserRepository
 
 logger = logging.getLogger(__name__)
 
+# Each login portal issues sessions only to these roles. The role is read
+# from the database row; the portal value only narrows what is accepted.
+PORTAL_ROLES: dict[str, frozenset[str]] = {
+    "citizen": frozenset({"citizen"}),
+    "department": frozenset({"official", "supervisor"}),
+    "admin": frozenset({"admin"}),
+}
+
+
+def portal_for_role(role: str) -> str:
+    """Login portal that serves a role (from the database row, never the client)."""
+    return next(portal for portal, roles in PORTAL_ROLES.items() if role in roles)
+
 _dummy_hash: str | None = None
 
 
@@ -131,7 +144,7 @@ class AuthService:
     # ------------------------------------------------------------ #
     # Login
     # ------------------------------------------------------------ #
-    async def login(self, *, email: str, password: str, client_ip: str) -> IssuedSession:
+    async def login(self, *, email: str, password: str, client_ip: str, portal: str = "citizen") -> IssuedSession:
         retry = await throttle.login_retry_after(self.db, email, client_ip)
         if retry:
             raise TooManyRequestsError(retry)
@@ -141,7 +154,10 @@ class AuthService:
         else:
             verify_password(password, _equalizing_hash())
             valid = False
-        if not valid or user is None or not user.is_active:
+        allowed_roles = PORTAL_ROLES.get(portal, frozenset())
+        # A wrong portal is indistinguishable from a wrong password, so the
+        # response never reveals which role an account holds.
+        if not valid or user is None or not user.is_active or user.role not in allowed_roles:
             await throttle.record_login_failure(self.db, email, client_ip)
             await self.db.commit()
             logger.info("Login failed")

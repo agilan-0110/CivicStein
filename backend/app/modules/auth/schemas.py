@@ -20,6 +20,8 @@ class RegisterRequest(EmailField):
 class LoginRequest(StrictModel):
     email: str = Field(min_length=1, max_length=320)
     password: SecretStr = Field(min_length=1, max_length=1024)
+    # Which login portal was used. Defaults to the least-privileged portal.
+    portal: Literal["citizen", "department", "admin"] = "citizen"
 
     @field_validator("email")
     @classmethod
@@ -30,6 +32,12 @@ class LoginRequest(StrictModel):
 class ActivateRequest(StrictModel):
     token: SecretStr = Field(min_length=1, max_length=200)
     password: SecretStr = Field(min_length=1, max_length=1024)
+
+
+class ActivateResponse(BaseModel):
+    """Tells the activation page which login portal serves the activated account."""
+
+    portal: Literal["citizen", "department", "admin"]
 
 
 class ChangePasswordRequest(StrictModel):

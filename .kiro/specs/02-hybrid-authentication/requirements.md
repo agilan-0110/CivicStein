@@ -386,6 +386,23 @@ This is a simulated municipal workflow, not an official government service. The 
 3. THE Auth_Service SHALL keep Argon2 memory and time settings within the memory limit of the free hosting tier, documented in the design.
 4. WHEN the free backend restarts, THE Auth_Service SHALL continue to honor existing Sessions, Activation_Tokens and Login_Throttle counters, because all of them persist in PostgreSQL.
 
+### Requirement 25: Role-specific login portals (REQ-A25)
+
+**User Story:** As a citizen, official or administrator, I want a sign-in portal designed for my role, so that each audience sees only the options that apply to it and a credential cannot open another role's workspace.
+
+#### Acceptance Criteria
+
+1. THE Web_App SHALL provide three login portals: the citizen portal at `/login`, the department portal at `/official/login` and the administrator portal at `/admin/login`.
+2. THE citizen portal SHALL use the light-first theme and SHALL offer citizen registration and the guest reporting and tracking entries.
+3. THE department and administrator portals SHALL use the dark Graphite & Lime theme with portal-specific branding and SHALL offer no public registration and no guest options.
+4. WHEN a login request names a portal, THE Auth_Service SHALL issue an Access_Token and create a Session only if the account's Role read from the database belongs to that portal (`citizen` for the citizen portal, `official` or `supervisor` for the department portal, `admin` for the administrator portal).
+5. IF the account's Role does not belong to the requested portal, THEN THE Auth_Service SHALL respond with the same generic `INVALID_CREDENTIALS` error used for a wrong password, SHALL create no Session and set no Refresh_Cookie, and SHALL count the attempt in the Login_Throttle.
+6. WHEN a login request names no portal, THE Auth_Service SHALL apply the citizen portal, the least-privileged portal.
+7. WHEN an unauthenticated user opens a protected route, THE Web_App SHALL redirect to the portal that serves the route's roles.
+8. THE Web_App SHALL follow a `returnTo` value after login only if it is a same-origin path inside the signed-in portal's own area, and SHALL otherwise go to that portal's home.
+9. WHEN a user signs out, THE Web_App SHALL return the user to the login portal of the user's Role.
+10. THE public landing page SHALL link to the citizen, department and administrator login portals.
+
 ## Out of Scope
 
 - Complaint submission, guest tracking endpoints, guest claiming, and any complaint, evidence, incident, task or SLA tables (Spec 03 and later). This spec delivers only the reusable guest-credential utilities.

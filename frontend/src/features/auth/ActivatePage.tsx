@@ -9,17 +9,25 @@ import { authService } from "@/services/authService";
 import { errorMessage, passwordRuleMessages } from "@/utils/messages";
 
 import { PasswordField, PasswordPolicyHint } from "./PasswordField";
+import { PORTALS } from "./routeGuard";
 
-/** Reads the activation token from the URL fragment and removes it from the address bar immediately. */
-export function readActivationToken(): string | null {
-  const match = /(?:^#|&)token=([^&]+)/.exec(window.location.hash);
-  if (window.location.hash) window.history.replaceState(null, "", window.location.pathname);
-  return match ? decodeURIComponent(match[1]) : null;
+/** Pure: extracts the activation token from a URL fragment such as "#token=...". */
+export function parseActivationToken(hash: string): string | null {
+  const match = /(?:^#|&)token=([^&]+)/.exec(hash);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
 }
 
 export function ActivatePage() {
   const navigate = useNavigate();
-  const [token] = useState(() => readActivationToken());
+  // Read once into component memory. The initializer has no side effects, so
+  // React StrictMode calling it twice is harmless. The token is never stored
+  // in localStorage, sessionStorage or any other browser storage.
+  const [token] = useState(() => parseActivationToken(window.location.hash));
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +36,11 @@ export function ActivatePage() {
 
   useEffect(() => {
     document.title = "Activate account · CivicStein";
+    // Remove the token from the address bar and history entry once it is in memory.
+    // Repeating this (StrictMode re-runs effects) is a no-op.
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
   }, []);
 
   if (!token) {
@@ -45,8 +58,9 @@ export function ActivatePage() {
     if (password !== confirm) return setError("The passwords do not match.");
     setBusy(true);
     try {
-      await authService.activate(token as string, password);
-      navigate("/login", { replace: true, state: { notice: "Account activated. Sign in with your new password." } });
+      // The server reports which portal serves this account, based on its stored role.
+      const { portal } = await authService.activate(token as string, password);
+      navigate(PORTALS[portal].loginPath, { replace: true, state: { notice: "Account activated. Sign in with your new password." } });
     } catch (caught) {
       const ruleMessages = passwordRuleMessages(caught);
       if (ruleMessages.length) setRules(ruleMessages);

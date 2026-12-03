@@ -481,3 +481,14 @@ Tailwind theme extension in `tailwind.config.ts`, mirroring the Stitch "Graphite
 | GET | `/api/v1/admin/departments` | access token, any role | admin gets user counts |
 
 Static routes (`/admin/departments`, `/admin/users`) are registered before any future dynamic `{id}` route per steering; all schemas mark password/token fields `WriteOnly`/excluded from response models so OpenAPI never documents them as returnable.
+
+## Role-specific login portals (Phase 1 refinement, REQ-A25)
+
+| Portal | Route | Theme | Accepted roles | Extras |
+|---|---|---|---|---|
+| Citizen | `/login` | light-first | `citizen` | registration link, guest report and tracking entries, links to staff portals |
+| Department | `/official/login` | dark Graphite & Lime | `official`, `supervisor` | activation-link guidance only |
+| Administrator | `/admin/login` | dark Graphite & Lime | `admin` | audit notice only |
+
+- **Backend enforcement.** `LoginRequest.portal` is `citizen`, `department` or `admin` (default `citizen`). `AuthService.login` verifies the password, the active state and then `user.role in PORTAL_ROLES[portal]`, all before a Session or token exists. The role comes from the database row, so a client cannot widen access by choosing a portal. A mismatch is reported as `INVALID_CREDENTIALS` (no role disclosure), sets no Refresh_Cookie and increments the Login_Throttle like any failed login. Portals do not change refresh, logout or per-route authorization, which still read the role from the database on every request.
+- **Frontend.** One `PortalLoginForm` serves all three pages. `routeGuard.PORTALS` maps each portal to its login path, area and roles. `RequireRole` sends anonymous users to `PORTALS[portalForRoles(roles)].loginPath`. `safeReturnTo(value, portal)` accepts only same-origin paths inside the portal's area (and never the login path). Console and profile sign-out navigate to `loginPathFor(role)`. Staff portals use `PortalLayout`, which applies the `staff` theme area and has no registration links.

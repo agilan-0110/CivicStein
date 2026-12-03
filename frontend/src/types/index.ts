@@ -1,5 +1,6 @@
 export type Role = "citizen" | "official" | "supervisor" | "admin";
 export type Language = "en" | "ta";
+export type Portal = "citizen" | "department" | "admin";
 
 export interface User {
   id: string;

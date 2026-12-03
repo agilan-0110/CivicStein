@@ -13,7 +13,16 @@ WATER_ID = DEPARTMENT_SEED[1][0]
 CSRF = {CSRF_HEADER: "1", "Origin": "http://localhost:5173"}
 
 
+PORTAL_FOR_ROLE = {"citizen": "citizen", "official": "department", "supervisor": "department", "admin": "admin"}
+_ROLE_BY_EMAIL: dict[str, str] = {}
+
+
+def remember_role(email: str, role: str) -> None:
+    _ROLE_BY_EMAIL[email] = role
+
+
 async def create_user(factory, *, email, role="citizen", department_id=None, active=True, password=STRONG_PASSWORD):
+    remember_role(email, role)
     async with factory() as session:
         user = User(
             email=email,
@@ -28,8 +37,10 @@ async def create_user(factory, *, email, role="citizen", department_id=None, act
         return user.id
 
 
-async def login(client, email, password=STRONG_PASSWORD):
-    response = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
+async def login(client, email, password=STRONG_PASSWORD, portal=None):
+    """Log in through the portal matching the user's role unless one is given."""
+    portal = portal or PORTAL_FOR_ROLE[_ROLE_BY_EMAIL.get(email, "citizen")]
+    response = await client.post("/api/v1/auth/login", json={"email": email, "password": password, "portal": portal})
     return response
 
 

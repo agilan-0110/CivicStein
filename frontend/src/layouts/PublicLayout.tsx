@@ -25,7 +25,7 @@ export function PublicLayout({ area = "public" }: { area?: Area }) {
               <Button asChild size="sm"><Link to={homeFor(user.role)}>My workspace</Link></Button>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm"><Link to="/login">Sign in</Link></Button>
+                <Button asChild variant="ghost" size="sm"><Link to="/login">Citizen login</Link></Button>
                 <Button asChild size="sm" className="hidden sm:inline-flex"><Link to="/register">Create account</Link></Button>
               </>
             )}
@@ -36,7 +36,11 @@ export function PublicLayout({ area = "public" }: { area?: Area }) {
       <footer className="border-t">
         <div className="container flex flex-col gap-2 py-6 sm:flex-row sm:items-center sm:justify-between">
           <SimulatedNotice />
-          <p className="text-xs text-muted-foreground">Connecting failures. Reviving cities. · MIT licensed</p>
+          <nav aria-label="Staff portals" className="flex flex-wrap gap-4 text-xs">
+            <Link to="/official/login" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Department login</Link>
+            <Link to="/admin/login" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Admin login</Link>
+            <span className="text-muted-foreground">Connecting failures. Reviving cities. · MIT licensed</span>
+          </nav>
         </div>
       </footer>
     </div>

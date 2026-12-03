@@ -19,12 +19,13 @@ from app.modules.auth.http_security import (
 )
 from app.modules.auth.schemas import (
     ActivateRequest,
+    ActivateResponse,
     AuthResponse,
     ChangePasswordRequest,
     LoginRequest,
     RegisterRequest,
 )
-from app.modules.auth.service import AuthService, IssuedSession
+from app.modules.auth.service import AuthService, IssuedSession, portal_for_role
 from app.modules.users.schemas import UserRead
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -56,7 +57,10 @@ async def register(payload: RegisterRequest, request: Request, db: AsyncSession 
 @router.post("/login", response_model=AuthResponse)
 async def login(payload: LoginRequest, request: Request, db: AsyncSession = Depends(get_db)) -> JSONResponse:
     issued = await AuthService(db).login(
-        email=payload.email, password=payload.password.get_secret_value(), client_ip=client_ip(request)
+        email=payload.email,
+        password=payload.password.get_secret_value(),
+        client_ip=client_ip(request),
+        portal=payload.portal,
     )
     return _session_response(issued)
 
@@ -82,12 +86,13 @@ async def logout(request: Request, db: AsyncSession = Depends(get_db)) -> Respon
     return response
 
 
-@router.post("/activate", status_code=status.HTTP_204_NO_CONTENT)
-async def activate(payload: ActivateRequest, db: AsyncSession = Depends(get_db)) -> Response:
-    await AuthService(db).activate(
+@router.post("/activate", response_model=ActivateResponse)
+async def activate(payload: ActivateRequest, db: AsyncSession = Depends(get_db)) -> ActivateResponse:
+    user = await AuthService(db).activate(
         raw_token=payload.token.get_secret_value(), password=payload.password.get_secret_value()
     )
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    # Only the holder of a valid single-use token learns which portal to use.
+    return ActivateResponse(portal=portal_for_role(user.role))
 
 
 @router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)

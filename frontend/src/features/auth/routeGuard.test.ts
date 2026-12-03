@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Role, User } from "@/types";
 
-import { decideRoute, homeFor, safeReturnTo } from "./routeGuard";
+import { decideRoute, homeFor, loginPathFor, PORTALS, portalForRoles, safeReturnTo } from "./routeGuard";
 
 const user = (role: Role): User => ({
   id: "1", email: "a@example.com", display_name: "A", role, department_id: null, department_name: null,
@@ -28,12 +28,17 @@ describe("decideRoute", () => {
   });
 });
 
-describe("homeFor", () => {
-  it("maps each role to its workspace", () => {
-    expect(homeFor("citizen")).toBe("/citizen");
-    expect(homeFor("official")).toBe("/official");
-    expect(homeFor("supervisor")).toBe("/official");
-    expect(homeFor("admin")).toBe("/admin");
+describe("portals", () => {
+  it("maps each role to its workspace and login portal", () => {
+    expect([homeFor("citizen"), loginPathFor("citizen")]).toEqual(["/citizen", "/login"]);
+    expect([homeFor("official"), loginPathFor("official")]).toEqual(["/official", "/official/login"]);
+    expect([homeFor("supervisor"), loginPathFor("supervisor")]).toEqual(["/official", "/official/login"]);
+    expect([homeFor("admin"), loginPathFor("admin")]).toEqual(["/admin", "/admin/login"]);
+  });
+  it("picks the protected route's portal from its required roles", () => {
+    expect(PORTALS[portalForRoles(["admin"])].loginPath).toBe("/admin/login");
+    expect(PORTALS[portalForRoles(["official", "supervisor"])].loginPath).toBe("/official/login");
+    expect(PORTALS[portalForRoles(["citizen"])].loginPath).toBe("/login");
   });
 });
 
@@ -43,5 +48,15 @@ describe("safeReturnTo", () => {
   );
   it("accepts same-origin paths", () => {
     expect(safeReturnTo("/admin/users?page=2")).toBe("/admin/users?page=2");
+  });
+  it("keeps each portal inside its own area", () => {
+    expect(safeReturnTo("/admin/users?page=2", "admin")).toBe("/admin/users?page=2");
+    expect(safeReturnTo("/official", "department")).toBe("/official");
+    expect(safeReturnTo("/citizen/profile", "citizen")).toBe("/citizen/profile");
+    expect(safeReturnTo("/admin/users", "citizen")).toBeNull();
+    expect(safeReturnTo("/citizen", "admin")).toBeNull();
+    expect(safeReturnTo("/administrator", "admin")).toBeNull();
+    expect(safeReturnTo("/admin/login", "admin")).toBeNull();
+    expect(safeReturnTo("/official/login", "department")).toBeNull();
   });
 });

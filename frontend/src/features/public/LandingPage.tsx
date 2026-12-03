@@ -1,4 +1,4 @@
-import { ArrowRight, GitBranch, Network, SearchCheck, ShieldCheck, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, GitBranch, Network, SearchCheck, ShieldCheck, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { SafetyNotice, UpcomingTag } from "@/components/States";
@@ -13,8 +13,13 @@ const PIPELINE: { title: string; text: string; icon: LucideIcon }[] = [
   { title: "Coordinated repair", text: "Department tasks with dependencies, field evidence and verified closure.", icon: Wrench },
 ];
 
-/** Screens 01 (desktop) and 02 (mobile) as one responsive route. */
-export function LandingPage() {
+const PORTAL_LINKS: { to: string; title: string; text: string; icon: LucideIcon }[] = [
+  { to: "/login", title: "Citizen login", text: "Track your reports, or create a free citizen account.", icon: UserRound },
+  { to: "/official/login", title: "Department login", text: "Officials and supervisors provisioned by an administrator.", icon: Building2 },
+  { to: "/admin/login", title: "Admin login", text: "Account and department administration. Audited.", icon: ShieldCheck },
+];
+
+/** Screens 01 (desktop) and 02 (mobile) as one responsive route. */export function LandingPage() {
   return (
     <>
       <section className="border-b">
@@ -30,7 +35,7 @@ export function LandingPage() {
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/register">Create a citizen account<ArrowRight /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link to="/login">Sign in</Link></Button>
+              <Button asChild size="lg" variant="outline"><Link to="/login">Citizen login</Link></Button>
             </div>
             <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               Guest reporting without an account <UpcomingTag />
@@ -50,8 +55,26 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="container py-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section aria-labelledby="portals-heading" className="border-b">
+        <div className="container py-10">
+          <h2 id="portals-heading" className="text-xl font-semibold">Sign in to your portal</h2>
+          <ul className="mt-5 grid gap-4 md:grid-cols-3">
+            {PORTAL_LINKS.map(({ to, title, text, icon: Icon }) => (
+              <li key={to}>
+                <Link to={to} className="flex h-full gap-3 rounded-lg border bg-card p-5 transition-colors hover:border-primary">
+                  <Icon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                  <span>
+                    <span className="flex items-center gap-1 font-semibold">{title}<ArrowRight className="size-4" aria-hidden="true" /></span>
+                    <span className="mt-1 block text-sm text-muted-foreground">{text}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="container py-14">        <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="text-2xl font-bold sm:text-3xl">How CivicStein is designed to work</h2>
           <p className="text-sm text-muted-foreground">Capabilities arrive incrementally; sign-in and accounts are live today.</p>
         </div>

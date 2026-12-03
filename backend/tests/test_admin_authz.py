@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from app.modules.audit.models import AuditLog
 from app.modules.auth.dependencies import CurrentUser, ensure_department_scope, get_current_user
 from app.modules.users.models import User
-from tests.auth_helpers import ROADS_ID, STRONG_PASSWORD, WATER_ID, bearer, create_user, login
+from tests.auth_helpers import ROADS_ID, STRONG_PASSWORD, WATER_ID, bearer, create_user, login, remember_role
 
 ADMIN_USERS = "/api/v1/admin/users"
 
@@ -41,9 +41,11 @@ async def test_admin_provisions_official_and_activation_works(client, auth_db):
     assert len(token) >= 43
 
     # Not usable before activation.
+    remember_role("official@example.org", "official")
     assert (await login(client, "official@example.org")).status_code == 401
     activated = await client.post("/api/v1/auth/activate", json={"token": token, "password": STRONG_PASSWORD})
-    assert activated.status_code == 204
+    assert activated.status_code == 200
+    assert activated.json() == {"portal": "department"}
     me = await client.get("/api/v1/auth/me", headers=bearer(await login(client, "official@example.org")))
     assert me.json()["role"] == "official" and me.json()["department_name"] == "Roads"
 
@@ -68,7 +70,18 @@ async def test_activation_rejects_unknown_and_reissued_tokens(client, auth_db):
     for bad in (old, "unknown-token"):
         response = await client.post("/api/v1/auth/activate", json={"token": bad, "password": STRONG_PASSWORD})
         assert response.status_code == 400
-    assert (await client.post("/api/v1/auth/activate", json={"token": new, "password": STRONG_PASSWORD})).status_code == 204
+    activated = await client.post("/api/v1/auth/activate", json={"token": new, "password": STRONG_PASSWORD})
+    assert activated.status_code == 200 and activated.json() == {"portal": "department"}
+
+
+async def test_activated_admin_is_sent_to_admin_portal(client, auth_db):
+    headers = await _admin_headers(client, auth_db)
+    created = (await client.post(ADMIN_USERS, headers=headers, json={
+        "email": "second-admin@example.org", "display_name": "Second Admin", "role": "admin"})).json()
+    token = created["activation_link"].split("#token=")[1]
+    activated = await client.post("/api/v1/auth/activate", json={"token": token, "password": STRONG_PASSWORD})
+    assert activated.status_code == 200 and activated.json() == {"portal": "admin"}
+    assert token not in activated.text
 
 
 @pytest.mark.parametrize("payload", [
