@@ -38,8 +38,11 @@ def _check(response: httpx.Response) -> None:
         raise ProviderError("model_unavailable", False)
     if response.status_code in (401, 403):
         raise ProviderError("provider_auth", False)
+    if response.status_code in (408, 409):
+        raise ProviderError(f"provider_http_{response.status_code}", True)
     if response.status_code >= 400:
-        raise ProviderError("provider_error", False)
+        # Status code only (never the body) so failures stay diagnosable without leaking data.
+        raise ProviderError(f"provider_http_{response.status_code}", False)
 
 
 def _json_object(text: str) -> dict[str, Any]:

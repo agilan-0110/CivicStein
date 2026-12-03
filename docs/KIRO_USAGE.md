@@ -73,3 +73,10 @@ No Kiro hooks were configured (`.kiro/hooks/` is empty).
 | Playwright (Edge, fake camera, microphone, GPS) | 13/13: guest report, tracking, signed URLs, guest isolation, no credential in URLs or storage, denied-permission safety exception, citizen report and history, cross-citizen IDOR |
 
 Limitations: the browser run used the API with stale AI keys, so AI showed as unavailable there; the AI results above come from the live pipeline run. Account claiming of guest reports, map-based location picking and PostGIS indexes are not part of this phase.
+
+### Phase 2 final checkpoint
+
+- Stale Windows user-level `GROQ_API_KEY` / `GEMINI_API_KEY` were removed (values never printed) and the API was restarted, so it reads the `.env` keys.
+- Real browser UI, synthetic guest complaint with live camera, voice and GPS: CS-2026-R7WM4ZGT reached `awaiting_review` with AI status `complete` (transcript, photo notes, Roads 90%, Drainage 40%). One earlier attempt ended `partial` after a transient non-retryable Gemini 4xx; provider errors now record the HTTP status code.
+- `gemini-3.5-flash-lite` inference returned HTTP 200 on the free-tier project.
+- Final regression: backend 227 passed, 82% coverage; frontend type-check, lint, build pass, 33 Vitest tests.
