@@ -39,6 +39,16 @@ function EvidenceItem({ complaint, item, guestCredential }: { complaint: Complai
   );
 }
 
+/** Req 6.6: only the reference of this report's own incident. No staff links, other reports or counts. */
+function IncidentLink({ reference }: { reference: string }) {
+  return (
+    <section aria-labelledby="incident-link" className="rounded-lg border bg-card p-5">
+      <h2 id="incident-link" className="text-lg font-semibold">Linked to incident <span className="font-heading">{reference}</span></h2>
+      <p className="mt-1 text-sm text-muted-foreground">Your report has been grouped with related reports for coordinated review. Grouping does not confirm a cause.</p>
+    </section>
+  );
+}
+
 /** Screen 11: status timeline, advisory AI notes and private evidence. */
 export function ComplaintTracker({ complaint, guestCredential }: { complaint: ComplaintDetail; guestCredential?: string }) {
   const ai = complaint.ai;
@@ -55,6 +65,8 @@ export function ComplaintTracker({ complaint, guestCredential }: { complaint: Co
         <p className="mt-2 text-xs text-muted-foreground">Received {formatTime(complaint.received_at)}{complaint.landmark ? ` · ${complaint.landmark}` : ""}</p>
         {complaint.safety_exception_reason ? <p className="mt-1 text-xs text-muted-foreground">Safety exception: {complaint.safety_exception_reason}</p> : null}
       </div>
+
+      {complaint.incident_reference ? <IncidentLink reference={complaint.incident_reference} /> : null}
 
       <section aria-labelledby="timeline" className="space-y-2">
         <h2 id="timeline" className="text-lg font-semibold">Progress</h2>

@@ -19,10 +19,20 @@ sys.path.insert(0, str(BACKEND))
 EXPECTED_TABLES = {
     "departments", "users", "auth_sessions", "activation_tokens", "rate_limit_counters", "audit_logs",
     "complaints", "evidence", "complaint_status_history", "ai_analyses", "processing_jobs",
+    "complaint_embeddings", "incidents", "incident_complaints", "correlation_candidates", "incident_events",
 }
-# Phase 3 tables must not exist yet.
-OUT_OF_SCOPE_TABLES = {"incidents", "incident_complaints", "correlation_candidates", "knowledge_chunks", "graph_nodes"}
+# Phase 4+ tables must not exist yet.
+OUT_OF_SCOPE_TABLES = {"knowledge_documents", "knowledge_chunks", "graph_nodes", "graph_edges", "department_tasks"}
 EXPECTED_DEPARTMENTS = ["drainage", "electricity", "roads", "streetlights", "water_supply"]
+
+
+def _constraints(conn, text) -> dict[tuple[str, str], str]:
+    """(table, constraint name) -> definition for the incident and embedding tables."""
+    rows = conn.execute(text(
+        "SELECT conrelid::regclass::text, conname, pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conrelid IN ('incidents'::regclass, 'complaint_embeddings'::regclass) AND contype IN ('c', 'u')"
+    )).all()
+    return {(t, n): d for t, n, d in rows}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -60,6 +70,7 @@ def main(argv: list[str] | None = None) -> int:
             revision = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
             departments = list(conn.execute(text("SELECT code FROM departments ORDER BY code")).scalars())
             tables = set(inspect(conn).get_table_names())
+            constraints = _constraints(conn, text)
     finally:
         engine.dispose()
 
@@ -68,6 +79,16 @@ def main(argv: list[str] | None = None) -> int:
         "five_departments_once": departments == EXPECTED_DEPARTMENTS,
         "expected_tables_present": EXPECTED_TABLES <= tables,
         "no_out_of_scope_tables": not OUT_OF_SCOPE_TABLES & tables,
+        # Migration 0006: merged lifecycle checks and per-version embedding uniqueness.
+        "incident_status_allows_merged": "'merged'" in constraints.get(("incidents", "ck_incidents_status"), ""),
+        "incident_merged_consistency_check": ("incidents", "ck_incidents_merged_consistent") in constraints,
+        "embedding_unique_per_version": constraints.get(
+            ("complaint_embeddings", "uq_complaint_embeddings_complaint_version"), ""
+        ).replace(" ", "") == "UNIQUE(complaint_id,analysis_version)",
+        "embedding_single_column_unique_removed": not any(
+            t == "complaint_embeddings" and d.replace(" ", "") == "UNIQUE(complaint_id)"
+            for (t, _), d in constraints.items()
+        ),
     }
     print(f"Alembic revision: {revision} (head {head})")
     for name, ok in checks.items():

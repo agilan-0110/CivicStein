@@ -47,6 +47,10 @@ class Complaint(Base):
     safety_exception_reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
     ai_consent: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     ai_status: Mapped[str] = mapped_column(String(16), nullable=False, default="queued")
+    # Incremented by authorized reprocessing; AI results are stored per version.
+    analysis_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    # PostgreSQL also has a generated geography column `location` (migration 0005),
+    # derived from latitude/longitude; it is intentionally not mapped here.
     preliminary_categories: Mapped[list[Any]] = mapped_column(JSONType, nullable=False, default=list)
     verification_flags: Mapped[dict[str, Any]] = mapped_column(JSONType, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

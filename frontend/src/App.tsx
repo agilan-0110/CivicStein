@@ -1,4 +1,4 @@
-import { Building2, ClipboardList, LayoutDashboard, Network, Sparkles, Users } from "lucide-react";
+import { Building2, ClipboardList, Gauge, GitCompare, LayoutDashboard, Network, Sparkles, Users } from "lucide-react";
 import { Link, Route, Routes } from "react-router-dom";
 
 import { EmptyState } from "@/components/States";
@@ -17,6 +17,9 @@ import { TrackPage } from "@/features/complaints/TrackPage";
 import { ReportLayout } from "@/features/report/ReportLayout";
 import { ConfirmationPage, DescribeStep, EvidenceStep, LocationStep, ReviewStep } from "@/features/report/steps";
 import { OfficialOverview } from "@/features/department/OfficialOverview";
+import { CorrelationWorkspace } from "@/features/incidents/CorrelationWorkspace";
+import { IncidentDetail } from "@/features/incidents/IncidentDetail";
+import { IncidentList } from "@/features/incidents/IncidentList";
 import { LandingPage } from "@/features/public/LandingPage";
 import { CitizenLayout } from "@/layouts/CitizenLayout";
 import { ConsoleLayout, type ConsoleNavItem } from "@/layouts/ConsoleLayout";
@@ -25,7 +28,8 @@ import { PublicLayout } from "@/layouts/PublicLayout";
 
 const OFFICIAL_NAV: ConsoleNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, to: "/official", end: true },
-  { label: "Incidents", icon: Network },
+  { label: "Incidents", icon: Network, to: "/official/incidents" },
+  { label: "Correlations", icon: GitCompare, to: "/official/correlations" },
   { label: "Tasks", icon: ClipboardList },
   { label: "Intelligence", icon: Sparkles },
 ];
@@ -34,6 +38,9 @@ const ADMIN_NAV: ConsoleNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, to: "/admin", end: true },
   { label: "Users", icon: Users, to: "/admin/users" },
   { label: "Departments", icon: Building2, to: "/admin/departments" },
+  { label: "Command Center", icon: Gauge, to: "/admin/command" },
+  { label: "Incidents", icon: Network, to: "/admin/incidents" },
+  { label: "Correlations", icon: GitCompare, to: "/admin/correlations" },
 ];
 
 function NotFound() {
@@ -80,11 +87,20 @@ export function App() {
       </Route>
       <Route path="official" element={<RequireRole roles={["official", "supervisor"]}><ConsoleLayout section="Command Center" nav={OFFICIAL_NAV} /></RequireRole>}>
         <Route index element={<OfficialOverview />} />
+        <Route path="incidents" element={<IncidentList />} />
+        <Route path="incidents/:reference" element={<IncidentDetail />} />
+        <Route path="correlations" element={<CorrelationWorkspace />} />
+        <Route path="correlations/:candidateId" element={<CorrelationWorkspace />} />
       </Route>
       <Route path="admin" element={<RequireRole roles={["admin"]}><ConsoleLayout section="Administration" nav={ADMIN_NAV} /></RequireRole>}>
         <Route index element={<AdminOverview />} />
         <Route path="users" element={<AdminUsers />} />
         <Route path="departments" element={<AdminDepartments />} />
+        <Route path="command" element={<OfficialOverview />} />
+        <Route path="incidents" element={<IncidentList />} />
+        <Route path="incidents/:reference" element={<IncidentDetail />} />
+        <Route path="correlations" element={<CorrelationWorkspace />} />
+        <Route path="correlations/:candidateId" element={<CorrelationWorkspace />} />
       </Route>
     </Routes>
   );

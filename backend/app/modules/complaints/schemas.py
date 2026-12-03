@@ -66,6 +66,8 @@ class ComplaintDetail(ComplaintSummary):
     history: list[StatusEntry]
     evidence: list[EvidenceRead]
     ai: AIInsights
+    # Only the reference of the incident this report is grouped under; never other reports.
+    incident_reference: str | None = None
 
 
 class ComplaintList(BaseModel):

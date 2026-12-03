@@ -72,6 +72,8 @@ export interface ComplaintDetail extends ComplaintSummary {
     classification: { candidates: DomainCandidate[]; uncertain: boolean; summary: string; safety_concern: boolean } | null;
     steps: Record<string, string>;
   };
+  /** Reference of the incident this report is grouped under, if any. Never other reports. */
+  incident_reference?: string | null;
 }
 
 export interface SubmitResult {
@@ -87,3 +89,5 @@ export interface ProvisionResult {
   activation_link: string;
   activation_expires_at: string;
 }
+
+export * from "./incidents";

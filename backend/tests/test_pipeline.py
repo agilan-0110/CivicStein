@@ -21,7 +21,8 @@ async def _complaint(factory):
 
 async def _job(factory):
     async with factory() as s:
-        return await s.scalar(select(ProcessingJob).execution_options(populate_existing=True))
+        return await s.scalar(select(ProcessingJob).where(ProcessingJob.kind == "complaint_pipeline")
+                              .execution_options(populate_existing=True))
 
 
 async def _make_due(factory):
@@ -44,6 +45,7 @@ async def test_full_pipeline_produces_advisory_results(client, auth_db, store):
     assert history == ["submitted", "processing", "awaiting_review"]
     assert kinds == {"transcription": "ok", "vision": "ok", "classification": "ok"}
     assert (await _job(auth_db)).status == "succeeded"
+    assert await run_once(auth_db, store, providers) is True  # the correlation job finalize enqueued
     assert await run_once(auth_db, store, providers) is False  # nothing left
     detail = (await client.get(f"/api/v1/complaints/{reference}", headers={})).status_code
     assert detail == 404  # still private without a credential

@@ -1,10 +1,16 @@
-"""PostgreSQL-backed durable jobs with atomic claims, leases and bounded retries."""
+"""PostgreSQL-backed durable jobs with atomic claims, leases and bounded retries.
+
+Job kinds:
+- `complaint_pipeline`: advisory AI steps, then finalize (which enqueues correlation).
+- `complaint_correlation`: embedding, candidate search, scoring and proposal.
+"""
 
 from __future__ import annotations
 
 import asyncio
 import logging
 import uuid
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
@@ -13,20 +19,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.timeutil import utcnow
+from app.intelligence.correlation.engine import CorrelationConflictError, CorrelationResult, correlate_complaint
+from app.intelligence.embeddings import Embedder, embed_complaint
 from app.intelligence.pipeline import finalize, run_complaint_pipeline
 from app.intelligence.providers import ProviderError
+from app.modules.complaints.models import Complaint
 from app.workers.models import ProcessingJob
+from app.workers.queue import CORRELATION_KIND, PIPELINE_KIND, new_job
 
 logger = logging.getLogger(__name__)
-PIPELINE_KIND = "complaint_pipeline"
+__all__ = ["CORRELATION_KIND", "PIPELINE_KIND", "claim_next", "new_pipeline_job", "run_once", "worker_loop"]
 
 
-def new_pipeline_job(complaint_id: uuid.UUID) -> ProcessingJob:
-    return ProcessingJob(
-        kind=PIPELINE_KIND, complaint_id=complaint_id, status="queued",
-        max_attempts=get_settings().JOB_MAX_ATTEMPTS, run_after=utcnow(),
-        idempotency_key=f"complaint:{complaint_id}:pipeline:v1",
-    )
+def new_pipeline_job(complaint_id: uuid.UUID, version: int = 1) -> ProcessingJob:
+    return new_job(PIPELINE_KIND, complaint_id, version)
 
 
 def _eligible(now):
@@ -62,39 +68,106 @@ async def _settle(db: AsyncSession, job_id: uuid.UUID, **values: Any) -> None:
     await db.commit()
 
 
-async def run_once(session_factory: Any, store: Any, providers: Any) -> bool:
+def _backoff(attempts: int) -> timedelta:
+    return timedelta(seconds=30 * 2 ** (attempts - 1))
+
+
+@dataclass
+class CorrelationJobOutcome:
+    embedding_missing_reason: str | None
+    correlation: CorrelationResult | None
+
+
+async def run_correlation_job(db: AsyncSession, complaint_id: uuid.UUID, providers: Any, *,
+                              embedder: Embedder | None = None) -> CorrelationJobOutcome:
+    """Ensure the embedding (normally already stored at finalize), then correlate.
+
+    A missing embedding is a missing signal, not a failure.
+    """
+    complaint = await db.get(Complaint, complaint_id)
+    if complaint is None:
+        return CorrelationJobOutcome(None, None)
+    outcome = await embed_complaint(db, complaint, embedder=embedder, providers=providers)
+    await db.commit()  # keep the embedding even if correlation hits a conflict and retries
+    if outcome.missing:
+        logger.info("Correlating without semantic signal",
+                    extra={"complaint_id": str(complaint_id), "code": outcome.missing_reason})
+    result = await correlate_complaint(db, complaint_id, commit=True)
+    return CorrelationJobOutcome(outcome.missing_reason, result)
+
+
+async def _run_pipeline_job(db, job_id, complaint_id, attempts, max_attempts, store, providers, embedder) -> None:
+    if attempts > max_attempts:  # a stale lease consumed the final attempt
+        await finalize(db, complaint_id, providers=providers, embedder=embedder)
+        await _settle(db, job_id, status="failed", last_error_code="attempts_exhausted")
+        return
+    final = attempts >= max_attempts
+    try:
+        await run_complaint_pipeline(db, complaint_id, store, providers, final_attempt=final, embedder=embedder)
+        await _settle(db, job_id, status="succeeded", last_error_code=None)
+    except ProviderError as exc:
+        await db.rollback()
+        await _settle(db, job_id, status="queued", last_error_code=exc.code, run_after=utcnow() + _backoff(attempts))
+        logger.info("Job rescheduled", extra={"job_id": str(job_id), "error_code": exc.code})
+    except Exception as exc:  # noqa: BLE001
+        await db.rollback()
+        logger.error("Job failed", extra={"job_id": str(job_id), "exception_type": type(exc).__name__})
+        if final:
+            await finalize(db, complaint_id, providers=providers, embedder=embedder)
+            await _settle(db, job_id, status="failed", last_error_code="internal_error")
+        else:
+            await _settle(db, job_id, status="queued", last_error_code="internal_error",
+                          run_after=utcnow() + _backoff(attempts))
+
+
+async def _run_correlation_job(db, job_id, complaint_id, attempts, max_attempts, providers, embedder) -> None:
+    if attempts > max_attempts:
+        await _settle(db, job_id, status="failed", last_error_code="attempts_exhausted")
+        return
+    final = attempts >= max_attempts
+    try:
+        await run_correlation_job(db, complaint_id, providers, embedder=embedder)
+        await _settle(db, job_id, status="succeeded", last_error_code=None)
+    except CorrelationConflictError:
+        await db.rollback()
+        if final:
+            await _settle(db, job_id, status="failed", last_error_code="correlation_conflict")
+        else:  # the rerun sees the committed state; retry soon
+            await _settle(db, job_id, status="queued", last_error_code="correlation_conflict",
+                          run_after=utcnow() + timedelta(seconds=2 * attempts))
+        logger.info("Correlation conflict", extra={"job_id": str(job_id), "final": final})
+    except Exception as exc:  # noqa: BLE001
+        await db.rollback()
+        logger.error("Job failed", extra={"job_id": str(job_id), "exception_type": type(exc).__name__})
+        if final:
+            await _settle(db, job_id, status="failed", last_error_code="internal_error")
+        else:
+            await _settle(db, job_id, status="queued", last_error_code="internal_error",
+                          run_after=utcnow() + _backoff(attempts))
+
+
+async def run_once(session_factory: Any, store: Any, providers: Any, *, embedder: Embedder | None = None) -> bool:
     async with session_factory() as db:
         job = await claim_next(db)
         if job is None:
             return False
-        job_id, complaint_id, attempts, max_attempts = job.id, job.complaint_id, job.attempts, job.max_attempts
-        if attempts > max_attempts:  # a stale lease consumed the final attempt
-            await finalize(db, complaint_id)
-            await _settle(db, job_id, status="failed", last_error_code="attempts_exhausted")
-            return True
-        final = attempts >= max_attempts
-        try:
-            await run_complaint_pipeline(db, complaint_id, store, providers, final_attempt=final)
-            await _settle(db, job_id, status="succeeded", last_error_code=None)
-        except ProviderError as exc:
-            await db.rollback()
-            delay = 30 * 2 ** (attempts - 1)
-            await _settle(db, job_id, status="queued", last_error_code=exc.code, run_after=utcnow() + timedelta(seconds=delay))
-            logger.info("Job rescheduled", extra={"job_id": str(job_id), "error_code": exc.code})
-        except Exception as exc:  # noqa: BLE001
-            await db.rollback()
-            logger.error("Job failed", extra={"job_id": str(job_id), "exception_type": type(exc).__name__})
-            if final:
-                await finalize(db, complaint_id)
-                await _settle(db, job_id, status="failed", last_error_code="internal_error")
-            else:
-                await _settle(db, job_id, status="queued", last_error_code="internal_error",
-                              run_after=utcnow() + timedelta(seconds=30 * 2 ** (attempts - 1)))
+        job_id, kind, complaint_id = job.id, job.kind, job.complaint_id
+        attempts, max_attempts = job.attempts, job.max_attempts
+        if kind == PIPELINE_KIND:
+            await _run_pipeline_job(db, job_id, complaint_id, attempts, max_attempts, store, providers, embedder)
+        elif kind == CORRELATION_KIND:
+            await _run_correlation_job(db, job_id, complaint_id, attempts, max_attempts, providers, embedder)
+        else:
+            logger.error("Unknown job kind", extra={"job_id": str(job_id), "kind": kind})
+            await _settle(db, job_id, status="failed", last_error_code="unknown_kind")
         return True
 
 
 async def worker_loop(stop: asyncio.Event) -> None:
-    """In-process worker. Restart-safe: leases make abandoned jobs claimable again."""
+    """In-process worker. Restart-safe: leases make abandoned jobs claimable again.
+
+    The embedding model is not loaded here; it loads lazily on the first correlation job.
+    """
     from app.core.database import get_session_factory
     from app.intelligence.providers import get_providers
     from app.modules.complaints.storage import get_evidence_store

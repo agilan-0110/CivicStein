@@ -22,6 +22,10 @@ PyJWT==2.10.1
 python-multipart==0.0.20
 Pillow==11.0.0
 
+# Local semantic embeddings: ONNX export of sentence-transformers/all-MiniLM-L6-v2
+# (384-d). Measured about 245 MB peak with the API, so it fits a 512 MB free instance.
+fastembed==0.6.0
+
 # Supabase client (Storage only — not required for health endpoint)
 # supabase 2.11.0 requires httpx<0.29; httpx 0.28.1 satisfies both supabase and our needs
 supabase==2.11.0

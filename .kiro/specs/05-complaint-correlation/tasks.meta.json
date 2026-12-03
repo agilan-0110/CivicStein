@@ -1,0 +1,326 @@
+{
+  "pbtResults": {
+    "2.3 Write property tests for score bounds, proximity-only, cross-category and single membership": {
+      "status": "passed",
+      "lastRunTimestamp": 1796293044622
+    }
+  },
+  "executionHistory": {
+    "1.1 Write migration `0005` with PostGIS, pgvector, generated location, GiST index and correlation tables": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291973761
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291983310
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292237992
+      }
+    ],
+    "1.2 Implement lazy local embeddings with Tamil handling and missing-signal recording": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291973893
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292244055
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292834013
+      }
+    ],
+    "2.1 Implement versioned dependency rules and explainable component scoring": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291974101
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291983958
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292238604
+      }
+    ],
+    "2.2 Implement candidate search, grouping rules, chaining guard and idempotent persistence": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291974153
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292244389
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292834471
+      }
+    ],
+    "3.1 Enqueue correlation jobs from finalize and add versioned reprocessing": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291974202
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292846366
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293432916
+      }
+    ],
+    "4.1 Implement incident, candidate, decision, merge, split, history and overview endpoints with scoped authorization": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291974249
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293437450
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293976245
+      }
+    ],
+    "5.1 Implement Screens 14, 15, 16 and 21 on the real API": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291974297
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293984469
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796294776217
+      }
+    ],
+    "6.1 Build the synthetic dataset and evaluation script and record actual metrics": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291974343
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293985530
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796294775544
+      }
+    ],
+    "6.2 Run regression, live migration, live PostGIS and pgvector checks and the Playwright demo": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796291974390
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796294786199
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296393838
+      }
+    ],
+    "1. Storage and embeddings": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292834282
+      }
+    ],
+    "2. Scoring and engine": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292834541
+      }
+    ],
+    "2.3 Write property tests for score bounds, proximity-only, cross-category and single membership": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796292846993
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293433208
+      }
+    ],
+    "3. Pipeline integration and reprocessing": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293432979
+      }
+    ],
+    "4. Incidents API": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293976342
+      }
+    ],
+    "4.2 Write authorization, privacy, concurrency, idempotency and reprocessing tests": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796293986082
+      },
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796294774554
+      }
+    ],
+    "5. Staff screens": [
+      {
+        "executionId": "547d8d1d-b12d-4783-be13-b4c16c729ba5",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796294776279
+      }
+    ],
+    "7.1 Tighten auto-grouping eligibility and missing-semantic handling (a, b)": [
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296377861
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296401456
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296965506
+      }
+    ],
+    "7.2 Enforce merged incident lifecycle with migration 0006 (c)": [
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296377950
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296402521
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296966570
+      }
+    ],
+    "7.3 Version embeddings per analysis version (d)": [
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296378047
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296972317
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796297520994
+      }
+    ],
+    "7.4 Show authorized incident reference in citizen and guest tracking (e)": [
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296378142
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296402894
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296967157
+      }
+    ],
+    "7.5 Verify scope filters, concurrency and row locks on live PostgreSQL (f)": [
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296378201
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796297525975
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796298546054
+      }
+    ],
+    "7.6 Rerun regression and evaluation, record truthful outcomes": [
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296378251
+      },
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796298628545
+      }
+    ],
+    "6. Evaluation and verification": [
+      {
+        "executionId": "fba185b2-253b-48b8-b614-3a6d8edbd1c7",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796296393944
+      }
+    ]
+  }
+}

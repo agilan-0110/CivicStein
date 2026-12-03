@@ -7,3 +7,5 @@ from app.modules.users.models import User  # noqa: F401
 from app.modules.complaints.models import Complaint, ComplaintStatusHistory, Evidence  # noqa: F401
 from app.intelligence.models import AIAnalysis  # noqa: F401
 from app.workers.models import ProcessingJob  # noqa: F401
+from app.intelligence.models import ComplaintEmbedding  # noqa: F401,F811
+from app.modules.incidents.models import CorrelationCandidate, Incident, IncidentComplaint, IncidentEvent  # noqa: F401

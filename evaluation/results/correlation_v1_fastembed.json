@@ -1,0 +1,2920 @@
+{
+  "disclaimer": "SYNTHETIC results; not real-world accuracy.",
+  "generated_at": "2026-12-03T11:56:30+00:00",
+  "dataset": {
+    "version": "correlation_pairs_v1",
+    "created": "2026-12-03",
+    "synthetic": true,
+    "pairs": 78,
+    "related": 44,
+    "unrelated": 34
+  },
+  "engine_version": "2026.12-e1",
+  "rules_version": "2026.12-r1",
+  "embedder": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "dims": 384,
+    "missing_embeddings": [
+      "C068",
+      "C074",
+      "C076"
+    ]
+  },
+  "config": {
+    "radius_m": 100.0,
+    "window_hours": 336.0,
+    "w_spatial": 0.3,
+    "w_dependency": 0.3,
+    "w_semantic": 0.25,
+    "w_temporal": 0.1,
+    "w_history": 0.05,
+    "record_threshold": 0.3,
+    "proposal_threshold": 0.55,
+    "min_dependency": 0.4,
+    "auto_threshold": 0.8,
+    "auto_min_spatial": 0.6,
+    "auto_min_semantic": 0.6,
+    "auto_min_temporal": 0.5,
+    "auto_min_category_confidence": 0.7,
+    "auto_min_category_margin": 0.2
+  },
+  "prediction_rule": "engine: is_proposal_eligible; baseline: semantic score >= proposal_threshold",
+  "engine": {
+    "n": 78,
+    "precision": 1.0,
+    "recall": 0.8864,
+    "f1": 0.9398,
+    "accuracy": 0.9359,
+    "confusion": {
+      "tp": 39,
+      "fp": 0,
+      "tn": 34,
+      "fn": 5
+    }
+  },
+  "baseline_semantic": {
+    "threshold": 0.55,
+    "n": 78,
+    "precision": 0.6522,
+    "recall": 0.6818,
+    "f1": 0.6667,
+    "accuracy": 0.6154,
+    "confusion": {
+      "tp": 30,
+      "fp": 16,
+      "tn": 18,
+      "fn": 14
+    }
+  },
+  "baseline_semantic_sweep": {
+    "best": {
+      "threshold": 0.25,
+      "precision": 0.6949,
+      "recall": 0.9318,
+      "f1": 0.7961
+    },
+    "rows": [
+      {
+        "threshold": 0.05,
+        "precision": 0.6508,
+        "recall": 0.9318,
+        "f1": 0.7664
+      },
+      {
+        "threshold": 0.1,
+        "precision": 0.6721,
+        "recall": 0.9318,
+        "f1": 0.781
+      },
+      {
+        "threshold": 0.15,
+        "precision": 0.6721,
+        "recall": 0.9318,
+        "f1": 0.781
+      },
+      {
+        "threshold": 0.2,
+        "precision": 0.6833,
+        "recall": 0.9318,
+        "f1": 0.7885
+      },
+      {
+        "threshold": 0.25,
+        "precision": 0.6949,
+        "recall": 0.9318,
+        "f1": 0.7961
+      },
+      {
+        "threshold": 0.3,
+        "precision": 0.6949,
+        "recall": 0.9318,
+        "f1": 0.7961
+      },
+      {
+        "threshold": 0.35,
+        "precision": 0.7037,
+        "recall": 0.8636,
+        "f1": 0.7755
+      },
+      {
+        "threshold": 0.4,
+        "precision": 0.6981,
+        "recall": 0.8409,
+        "f1": 0.7629
+      },
+      {
+        "threshold": 0.45,
+        "precision": 0.68,
+        "recall": 0.7727,
+        "f1": 0.7234
+      },
+      {
+        "threshold": 0.5,
+        "precision": 0.6667,
+        "recall": 0.7273,
+        "f1": 0.6957
+      },
+      {
+        "threshold": 0.55,
+        "precision": 0.6522,
+        "recall": 0.6818,
+        "f1": 0.6667
+      },
+      {
+        "threshold": 0.6,
+        "precision": 0.6,
+        "recall": 0.5455,
+        "f1": 0.5714
+      },
+      {
+        "threshold": 0.65,
+        "precision": 0.6,
+        "recall": 0.5455,
+        "f1": 0.5714
+      },
+      {
+        "threshold": 0.7,
+        "precision": 0.5882,
+        "recall": 0.4545,
+        "f1": 0.5128
+      },
+      {
+        "threshold": 0.75,
+        "precision": 0.5758,
+        "recall": 0.4318,
+        "f1": 0.4935
+      },
+      {
+        "threshold": 0.8,
+        "precision": 0.5357,
+        "recall": 0.3409,
+        "f1": 0.4167
+      },
+      {
+        "threshold": 0.85,
+        "precision": 0.48,
+        "recall": 0.2727,
+        "f1": 0.3478
+      },
+      {
+        "threshold": 0.9,
+        "precision": 0.4348,
+        "recall": 0.2273,
+        "f1": 0.2985
+      },
+      {
+        "threshold": 0.95,
+        "precision": 0.4091,
+        "recall": 0.2045,
+        "f1": 0.2727
+      },
+      {
+        "threshold": 1.0,
+        "precision": 0.381,
+        "recall": 0.1818,
+        "f1": 0.2462
+      }
+    ],
+    "note": "Best threshold is chosen on this same synthetic data, so it is optimistic for the baseline."
+  },
+  "auto_eligible": {
+    "count": 14,
+    "unrelated_among_them": 0,
+    "cross_category_among_them": 0
+  },
+  "slices": {
+    "same_category": {
+      "pairs": 27,
+      "related": 27,
+      "engine": {
+        "n": 27,
+        "precision": 1.0,
+        "recall": 0.8889,
+        "f1": 0.9412,
+        "accuracy": 0.8889,
+        "confusion": {
+          "tp": 24,
+          "fp": 0,
+          "tn": 0,
+          "fn": 3
+        }
+      },
+      "baseline_semantic": {
+        "n": 27,
+        "precision": 1.0,
+        "recall": 0.8519,
+        "f1": 0.92,
+        "accuracy": 0.8519,
+        "confusion": {
+          "tp": 23,
+          "fp": 0,
+          "tn": 0,
+          "fn": 4
+        }
+      }
+    },
+    "cross_category": {
+      "pairs": 18,
+      "related": 17,
+      "engine": {
+        "n": 18,
+        "precision": 1.0,
+        "recall": 0.8824,
+        "f1": 0.9375,
+        "accuracy": 0.8889,
+        "confusion": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 1,
+          "fn": 2
+        }
+      },
+      "baseline_semantic": {
+        "n": 18,
+        "precision": 1.0,
+        "recall": 0.4118,
+        "f1": 0.5833,
+        "accuracy": 0.4444,
+        "confusion": {
+          "tp": 7,
+          "fp": 0,
+          "tn": 1,
+          "fn": 10
+        }
+      }
+    },
+    "hard_negative": {
+      "pairs": 34,
+      "related": 0,
+      "engine": {
+        "n": 34,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 34,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 34,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "accuracy": 0.5294,
+        "confusion": {
+          "tp": 0,
+          "fp": 16,
+          "tn": 18,
+          "fn": 0
+        }
+      }
+    },
+    "proximity_only": {
+      "pairs": 10,
+      "related": 0,
+      "engine": {
+        "n": 10,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 10,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 10,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 10,
+          "fn": 0
+        }
+      }
+    },
+    "text_only": {
+      "pairs": 8,
+      "related": 0,
+      "engine": {
+        "n": 8,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 8,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 8,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "accuracy": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 8,
+          "tn": 0,
+          "fn": 0
+        }
+      }
+    },
+    "out_of_window": {
+      "pairs": 4,
+      "related": 0,
+      "engine": {
+        "n": 4,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 4,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 4,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "accuracy": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 4,
+          "tn": 0,
+          "fn": 0
+        }
+      }
+    },
+    "low_dependency_rule": {
+      "pairs": 5,
+      "related": 2,
+      "engine": {
+        "n": 5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 2,
+          "fp": 0,
+          "tn": 3,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 5,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.6,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 3,
+          "fn": 2
+        }
+      }
+    },
+    "beyond_radius": {
+      "pairs": 6,
+      "related": 0,
+      "engine": {
+        "n": 6,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 6,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 6,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "accuracy": 0.1667,
+        "confusion": {
+          "tp": 0,
+          "fp": 5,
+          "tn": 1,
+          "fn": 0
+        }
+      }
+    },
+    "tamil": {
+      "pairs": 12,
+      "related": 9,
+      "engine": {
+        "n": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 3,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 12,
+        "precision": 0.8333,
+        "recall": 0.5556,
+        "f1": 0.6667,
+        "accuracy": 0.5833,
+        "confusion": {
+          "tp": 5,
+          "fp": 1,
+          "tn": 2,
+          "fn": 4
+        }
+      }
+    },
+    "romanized": {
+      "pairs": 4,
+      "related": 3,
+      "engine": {
+        "n": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 1,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 4,
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "accuracy": 0.5,
+        "confusion": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 1,
+          "fn": 2
+        }
+      }
+    },
+    "missing_coords": {
+      "pairs": 2,
+      "related": 2,
+      "engine": {
+        "n": 2,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 2
+        }
+      },
+      "baseline_semantic": {
+        "n": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 2,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      }
+    },
+    "missing_embedding": {
+      "pairs": 3,
+      "related": 3,
+      "engine": {
+        "n": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 3
+        }
+      }
+    },
+    "missing_time": {
+      "pairs": 1,
+      "related": 1,
+      "engine": {
+        "n": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.0,
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 1
+        }
+      },
+      "baseline_semantic": {
+        "n": 1,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      }
+    },
+    "duplicate_evidence": {
+      "pairs": 3,
+      "related": 3,
+      "engine": {
+        "n": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      }
+    },
+    "ambiguous": {
+      "pairs": 4,
+      "related": 3,
+      "engine": {
+        "n": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 1,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 4,
+        "precision": 1.0,
+        "recall": 0.3333,
+        "f1": 0.5,
+        "accuracy": 0.5,
+        "confusion": {
+          "tp": 1,
+          "fp": 0,
+          "tn": 1,
+          "fn": 2
+        }
+      }
+    },
+    "safety": {
+      "pairs": 5,
+      "related": 5,
+      "engine": {
+        "n": 5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0,
+        "confusion": {
+          "tp": 5,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      "baseline_semantic": {
+        "n": 5,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "accuracy": 0.6,
+        "confusion": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 0,
+          "fn": 2
+        }
+      }
+    }
+  },
+  "misclassified": {
+    "engine_false_positives": [],
+    "engine_false_negatives": [
+      "P027",
+      "P028",
+      "P037",
+      "P038",
+      "P041"
+    ],
+    "baseline_false_positives": [
+      "P056",
+      "P057",
+      "P058",
+      "P059",
+      "P060",
+      "P061",
+      "P062",
+      "P063",
+      "P064",
+      "P065",
+      "P066",
+      "P067",
+      "P069",
+      "P070",
+      "P071",
+      "P072"
+    ],
+    "baseline_false_negatives": [
+      "P017",
+      "P018",
+      "P022",
+      "P025",
+      "P026",
+      "P027",
+      "P028",
+      "P032",
+      "P035",
+      "P036",
+      "P039",
+      "P040",
+      "P043",
+      "P044"
+    ]
+  },
+  "pairs": [
+    {
+      "id": "P001",
+      "a": "C001",
+      "b": "C002",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.8079,
+      "cosine": 0.6847,
+      "total": 0.9322,
+      "components": {
+        "spatial": 0.9503,
+        "dependency": 1.0,
+        "semantic": 0.8079,
+        "temporal": 0.9851,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 25.0,
+      "cross_category": false
+    },
+    {
+      "id": "P002",
+      "a": "C003",
+      "b": "C004",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.9444,
+      "cosine": 0.7667,
+      "total": 0.9161,
+      "components": {
+        "spatial": 0.8005,
+        "dependency": 1.0,
+        "semantic": 0.9444,
+        "temporal": 0.9405,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 40.0,
+      "cross_category": false
+    },
+    {
+      "id": "P003",
+      "a": "C005",
+      "b": "C006",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.8205,
+      "cosine": 0.6923,
+      "total": 0.7327,
+      "components": {
+        "spatial": 0.6007,
+        "dependency": 0.75,
+        "semantic": 0.8205,
+        "temporal": 0.8571,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 59.9,
+      "cross_category": false
+    },
+    {
+      "id": "P004",
+      "a": "C007",
+      "b": "C008",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.8936,
+      "cosine": 0.7361,
+      "total": 0.9374,
+      "components": {
+        "spatial": 0.9004,
+        "dependency": 1.0,
+        "semantic": 0.8936,
+        "temporal": 0.9702,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": false
+    },
+    {
+      "id": "P005",
+      "a": "C009",
+      "b": "C010",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.5589,
+      "cosine": 0.5354,
+      "total": 0.7353,
+      "components": {
+        "spatial": 0.6008,
+        "dependency": 1.0,
+        "semantic": 0.5589,
+        "temporal": 0.7857,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 69.9,
+      "cross_category": false
+    },
+    {
+      "id": "P006",
+      "a": "C011",
+      "b": "C012",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.6851,
+      "cosine": 0.6111,
+      "total": 0.829,
+      "components": {
+        "spatial": 0.7505,
+        "dependency": 1.0,
+        "semantic": 0.6851,
+        "temporal": 0.9107,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 44.9,
+      "cross_category": false
+    },
+    {
+      "id": "P007",
+      "a": "C013",
+      "b": "C014",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.5983,
+      "cosine": 0.559,
+      "total": 0.6738,
+      "components": {
+        "spatial": 0.401,
+        "dependency": 1.0,
+        "semantic": 0.5983,
+        "temporal": 0.7024,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 79.9,
+      "cross_category": false
+    },
+    {
+      "id": "P008",
+      "a": "C015",
+      "b": "C016",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.87,
+      "total": 0.9981,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9821,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P009",
+      "a": "C017",
+      "b": "C018",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.7626,
+      "cosine": 0.6576,
+      "total": 0.8115,
+      "components": {
+        "spatial": 0.6506,
+        "dependency": 1.0,
+        "semantic": 0.7626,
+        "temporal": 0.8512,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 54.9,
+      "cross_category": false
+    },
+    {
+      "id": "P010",
+      "a": "C019",
+      "b": "C020",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.7628,
+      "cosine": 0.6577,
+      "total": 0.7156,
+      "components": {
+        "spatial": 0.301,
+        "dependency": 1.0,
+        "semantic": 0.7628,
+        "temporal": 0.9881,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 89.9,
+      "cross_category": false
+    },
+    {
+      "id": "P011",
+      "a": "C021",
+      "b": "C022",
+      "related": true,
+      "slices": [
+        "same_category",
+        "safety"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.7829,
+      "cosine": 0.6697,
+      "total": 0.9422,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 0.7829,
+        "temporal": 0.994,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 15.0,
+      "cross_category": false
+    },
+    {
+      "id": "P012",
+      "a": "C023",
+      "b": "C024",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.8849,
+      "cosine": 0.7309,
+      "total": 0.9187,
+      "components": {
+        "spatial": 0.8504,
+        "dependency": 1.0,
+        "semantic": 0.8849,
+        "temporal": 0.9643,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 35.0,
+      "cross_category": false
+    },
+    {
+      "id": "P013",
+      "a": "C025",
+      "b": "C026",
+      "related": true,
+      "slices": [
+        "same_category",
+        "gps_uncertain"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.8312,
+      "total": 0.7138,
+      "components": {
+        "spatial": 0.1016,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9762,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 139.8,
+      "cross_category": false
+    },
+    {
+      "id": "P014",
+      "a": "C027",
+      "b": "C028",
+      "related": true,
+      "slices": [
+        "same_category",
+        "duplicate_evidence"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.9187,
+      "total": 0.9997,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.997,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 5.0,
+      "cross_category": false
+    },
+    {
+      "id": "P015",
+      "a": "C029",
+      "b": "C030",
+      "related": true,
+      "slices": [
+        "same_category",
+        "duplicate_evidence"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.9991,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9911,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 0.0,
+      "cross_category": false
+    },
+    {
+      "id": "P016",
+      "a": "C031",
+      "b": "C032",
+      "related": true,
+      "slices": [
+        "same_category",
+        "duplicate_evidence"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.8645,
+      "total": 0.9919,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9226,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 10.0,
+      "cross_category": false
+    },
+    {
+      "id": "P017",
+      "a": "C033",
+      "b": "C034",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.5344,
+      "cosine": 0.5206,
+      "total": 0.7287,
+      "components": {
+        "spatial": 0.9003,
+        "dependency": 0.7,
+        "semantic": 0.5344,
+        "temporal": 0.7857,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": true
+    },
+    {
+      "id": "P018",
+      "a": "C035",
+      "b": "C036",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.3719,
+      "cosine": 0.4231,
+      "total": 0.6078,
+      "components": {
+        "spatial": 0.7005,
+        "dependency": 0.7,
+        "semantic": 0.3719,
+        "temporal": 0.6429,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 49.9,
+      "cross_category": true
+    },
+    {
+      "id": "P019",
+      "a": "C037",
+      "b": "C038",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.583,
+      "cosine": 0.5498,
+      "total": 0.7013,
+      "components": {
+        "spatial": 0.8005,
+        "dependency": 0.625,
+        "semantic": 0.583,
+        "temporal": 0.9286,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 40.0,
+      "cross_category": false
+    },
+    {
+      "id": "P020",
+      "a": "C039",
+      "b": "C040",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.6897,
+      "cosine": 0.6138,
+      "total": 0.6546,
+      "components": {
+        "spatial": 0.6007,
+        "dependency": 0.6,
+        "semantic": 0.6897,
+        "temporal": 0.8929,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 59.9,
+      "cross_category": true
+    },
+    {
+      "id": "P021",
+      "a": "C041",
+      "b": "C042",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.6974,
+      "cosine": 0.6184,
+      "total": 0.7712,
+      "components": {
+        "spatial": 0.9503,
+        "dependency": 0.625,
+        "semantic": 0.6974,
+        "temporal": 0.8571,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 25.0,
+      "cross_category": false
+    },
+    {
+      "id": "P022",
+      "a": "C043",
+      "b": "C044",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.3041,
+      "cosine": 0.3825,
+      "total": 0.6103,
+      "components": {
+        "spatial": 0.7505,
+        "dependency": 0.625,
+        "semantic": 0.3041,
+        "temporal": 0.9107,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 45.0,
+      "cross_category": false
+    },
+    {
+      "id": "P023",
+      "a": "C045",
+      "b": "C046",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "safety"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.5725,
+      "cosine": 0.5435,
+      "total": 0.7367,
+      "components": {
+        "spatial": 0.9003,
+        "dependency": 0.625,
+        "semantic": 0.5725,
+        "temporal": 0.9911,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": false
+    },
+    {
+      "id": "P024",
+      "a": "C047",
+      "b": "C048",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "safety"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.6643,
+      "cosine": 0.5986,
+      "total": 0.6971,
+      "components": {
+        "spatial": 0.7005,
+        "dependency": 0.625,
+        "semantic": 0.6643,
+        "temporal": 0.9851,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 49.9,
+      "cross_category": false
+    },
+    {
+      "id": "P025",
+      "a": "C049",
+      "b": "C050",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "demo_trio"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.4217,
+      "cosine": 0.453,
+      "total": 0.6964,
+      "components": {
+        "spatial": 0.8504,
+        "dependency": 0.7,
+        "semantic": 0.4217,
+        "temporal": 0.9107,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 35.0,
+      "cross_category": true
+    },
+    {
+      "id": "P026",
+      "a": "C049",
+      "b": "C051",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "demo_trio"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.5275,
+      "cosine": 0.5165,
+      "total": 0.6233,
+      "components": {
+        "spatial": 0.6506,
+        "dependency": 0.6,
+        "semantic": 0.5275,
+        "temporal": 0.8512,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 54.9,
+      "cross_category": true
+    },
+    {
+      "id": "P027",
+      "a": "C050",
+      "b": "C051",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "demo_trio"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.3153,
+      "cosine": 0.3892,
+      "total": 0.5448,
+      "components": {
+        "spatial": 0.5488,
+        "dependency": 0.6,
+        "semantic": 0.3153,
+        "temporal": 0.9405,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 65.1,
+      "cross_category": true
+    },
+    {
+      "id": "P028",
+      "a": "C052",
+      "b": "C053",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.4215,
+      "cosine": 0.4529,
+      "total": 0.5327,
+      "components": {
+        "spatial": 0.5008,
+        "dependency": 0.7,
+        "semantic": 0.4215,
+        "temporal": 0.4048,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 69.9,
+      "cross_category": true
+    },
+    {
+      "id": "P029",
+      "a": "C054",
+      "b": "C055",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.8575,
+      "total": 0.966,
+      "components": {
+        "spatial": 0.9003,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9762,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": false
+    },
+    {
+      "id": "P030",
+      "a": "C056",
+      "b": "C057",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.5908,
+      "cosine": 0.5545,
+      "total": 0.823,
+      "components": {
+        "spatial": 0.8004,
+        "dependency": 1.0,
+        "semantic": 0.5908,
+        "temporal": 0.9405,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 40.0,
+      "cross_category": false
+    },
+    {
+      "id": "P031",
+      "a": "C058",
+      "b": "C059",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.7651,
+      "cosine": 0.6591,
+      "total": 0.8311,
+      "components": {
+        "spatial": 0.7005,
+        "dependency": 1.0,
+        "semantic": 0.7651,
+        "temporal": 0.881,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 49.9,
+      "cross_category": false
+    },
+    {
+      "id": "P032",
+      "a": "C060",
+      "b": "C061",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "romanized"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.4389,
+      "cosine": 0.4634,
+      "total": 0.7625,
+      "components": {
+        "spatial": 0.8504,
+        "dependency": 0.875,
+        "semantic": 0.4389,
+        "temporal": 0.9702,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 35.0,
+      "cross_category": false
+    },
+    {
+      "id": "P033",
+      "a": "C062",
+      "b": "C063",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "romanized"
+      ],
+      "engine_pred": true,
+      "auto_eligible": true,
+      "baseline_pred": true,
+      "semantic": 0.9554,
+      "cosine": 0.7733,
+      "total": 0.9509,
+      "components": {
+        "spatial": 0.9503,
+        "dependency": 0.9375,
+        "semantic": 0.9554,
+        "temporal": 0.9821,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 25.0,
+      "cross_category": false
+    },
+    {
+      "id": "P034",
+      "a": "C064",
+      "b": "C065",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "tamil"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.7379,
+      "cosine": 0.6428,
+      "total": 0.7402,
+      "components": {
+        "spatial": 0.8004,
+        "dependency": 0.625,
+        "semantic": 0.7379,
+        "temporal": 0.9107,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 40.0,
+      "cross_category": false
+    },
+    {
+      "id": "P035",
+      "a": "C066",
+      "b": "C067",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "tamil"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.4511,
+      "cosine": 0.4707,
+      "total": 0.6664,
+      "components": {
+        "spatial": 0.7505,
+        "dependency": 0.7,
+        "semantic": 0.4511,
+        "temporal": 0.8512,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 44.9,
+      "cross_category": true
+    },
+    {
+      "id": "P036",
+      "a": "C068",
+      "b": "C069",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "missing_embedding",
+        "safety"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": null,
+      "cosine": null,
+      "total": 0.7362,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": null,
+        "temporal": 0.994,
+        "history": null
+      },
+      "missing": [
+        "semantic",
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P037",
+      "a": "C070",
+      "b": "C071",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_coords"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.8554,
+      "total": 0.6823,
+      "components": {
+        "spatial": null,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9821,
+        "history": null
+      },
+      "missing": [
+        "spatial",
+        "history"
+      ],
+      "distance_m": null,
+      "cross_category": false
+    },
+    {
+      "id": "P038",
+      "a": "C072",
+      "b": "C073",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_coords"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.8322,
+      "total": 0.6805,
+      "components": {
+        "spatial": null,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9643,
+        "history": null
+      },
+      "missing": [
+        "spatial",
+        "history"
+      ],
+      "distance_m": null,
+      "cross_category": false
+    },
+    {
+      "id": "P039",
+      "a": "C074",
+      "b": "C075",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_embedding"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": null,
+      "cosine": null,
+      "total": 0.7359,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": null,
+        "temporal": 0.9911,
+        "history": null
+      },
+      "missing": [
+        "semantic",
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P040",
+      "a": "C076",
+      "b": "C077",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "romanized",
+        "missing_embedding"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": null,
+      "cosine": null,
+      "total": 0.6646,
+      "components": {
+        "spatial": 0.9003,
+        "dependency": 0.875,
+        "semantic": null,
+        "temporal": 0.9881,
+        "history": null
+      },
+      "missing": [
+        "semantic",
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": false
+    },
+    {
+      "id": "P041",
+      "a": "C078",
+      "b": "C079",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_time"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.8366,
+      "cosine": 0.702,
+      "total": 0.8517,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 0.8366,
+        "temporal": null,
+        "history": null
+      },
+      "missing": [
+        "temporal",
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P042",
+      "a": "C080",
+      "b": "C081",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "ambiguous"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.5899,
+      "cosine": 0.554,
+      "total": 0.7705,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.625,
+        "semantic": 0.5899,
+        "temporal": 0.9702,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P043",
+      "a": "C082",
+      "b": "C083",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "ambiguous",
+        "low_dependency_rule",
+        "safety"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.3492,
+      "cosine": 0.4095,
+      "total": 0.7097,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.625,
+        "semantic": 0.3492,
+        "temporal": 0.994,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 15.0,
+      "cross_category": false
+    },
+    {
+      "id": "P044",
+      "a": "C084",
+      "b": "C085",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "ambiguous",
+        "low_dependency_rule"
+      ],
+      "engine_pred": true,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.4892,
+      "cosine": 0.4935,
+      "total": 0.7082,
+      "components": {
+        "spatial": 0.9003,
+        "dependency": 0.625,
+        "semantic": 0.4892,
+        "temporal": 0.9286,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": false
+    },
+    {
+      "id": "P045",
+      "a": "C086",
+      "b": "C087",
+      "related": false,
+      "slices": [
+        "cross_category",
+        "ambiguous",
+        "hard_negative"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0667,
+      "cosine": 0.24,
+      "total": 0.3322,
+      "components": {
+        "spatial": 0.3011,
+        "dependency": 0.6,
+        "semantic": 0.0667,
+        "temporal": 0.2857,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 89.9,
+      "cross_category": true
+    },
+    {
+      "id": "P046",
+      "a": "C088",
+      "b": "C089",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.2061,
+      "cosine": 0.3237,
+      "total": 0.5378,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.2,
+        "semantic": 0.2061,
+        "temporal": 0.994,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 10.0,
+      "cross_category": true
+    },
+    {
+      "id": "P047",
+      "a": "C090",
+      "b": "C091",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.1839,
+      "cosine": 0.3103,
+      "total": 0.4685,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.0,
+        "semantic": 0.1839,
+        "temporal": 0.9911,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P048",
+      "a": "C092",
+      "b": "C093",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.3418,
+      "cosine": 0.4051,
+      "total": 0.5097,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.0,
+        "semantic": 0.3418,
+        "temporal": 0.9881,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 15.0,
+      "cross_category": false
+    },
+    {
+      "id": "P049",
+      "a": "C094",
+      "b": "C095",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.1418,
+      "total": 0.5456,
+      "components": {
+        "spatial": 0.9003,
+        "dependency": 0.5,
+        "semantic": 0.0,
+        "temporal": 0.9821,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": true
+    },
+    {
+      "id": "P050",
+      "a": "C096",
+      "b": "C097",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.1947,
+      "total": 0.5301,
+      "components": {
+        "spatial": 0.9502,
+        "dependency": 0.4,
+        "semantic": 0.0,
+        "temporal": 0.9851,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 25.0,
+      "cross_category": true
+    },
+    {
+      "id": "P051",
+      "a": "C098",
+      "b": "C099",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": -0.1129,
+      "total": 0.3713,
+      "components": {
+        "spatial": 0.8504,
+        "dependency": 0.0,
+        "semantic": 0.0,
+        "temporal": 0.9762,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 35.0,
+      "cross_category": false
+    },
+    {
+      "id": "P052",
+      "a": "C100",
+      "b": "C101",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only",
+        "tamil"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0206,
+      "cosine": 0.2124,
+      "total": 0.4255,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.0,
+        "semantic": 0.0206,
+        "temporal": 0.9911,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P053",
+      "a": "C102",
+      "b": "C103",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only",
+        "tamil",
+        "romanized"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": -0.0264,
+      "total": 0.4204,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.0,
+        "semantic": 0.0,
+        "temporal": 0.994,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 15.0,
+      "cross_category": false
+    },
+    {
+      "id": "P054",
+      "a": "C104",
+      "b": "C105",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0107,
+      "cosine": 0.2064,
+      "total": 0.4478,
+      "components": {
+        "spatial": 0.9003,
+        "dependency": 0.1875,
+        "semantic": 0.0107,
+        "temporal": 0.9643,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 30.0,
+      "cross_category": true
+    },
+    {
+      "id": "P055",
+      "a": "C106",
+      "b": "C107",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.1982,
+      "total": 0.4437,
+      "components": {
+        "spatial": 0.8005,
+        "dependency": 0.2812,
+        "semantic": 0.0,
+        "temporal": 0.9702,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 40.0,
+      "cross_category": true
+    },
+    {
+      "id": "P056",
+      "a": "C108",
+      "b": "C109",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.6826,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9851,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 1997.8,
+      "cross_category": false
+    },
+    {
+      "id": "P057",
+      "a": "C110",
+      "b": "C111",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.6817,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9762,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 2497.2,
+      "cross_category": false
+    },
+    {
+      "id": "P058",
+      "a": "C112",
+      "b": "C113",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.6805,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9643,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 1798.0,
+      "cross_category": false
+    },
+    {
+      "id": "P059",
+      "a": "C114",
+      "b": "C115",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.9661,
+      "total": 0.6836,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.994,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 2996.6,
+      "cross_category": false
+    },
+    {
+      "id": "P060",
+      "a": "C116",
+      "b": "C117",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only",
+        "tamil"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.6823,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9821,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 1997.8,
+      "cross_category": false
+    },
+    {
+      "id": "P061",
+      "a": "C118",
+      "b": "C119",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only",
+        "beyond_radius"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.683,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9881,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 159.8,
+      "cross_category": false
+    },
+    {
+      "id": "P062",
+      "a": "C120",
+      "b": "C121",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.6839,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.997,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 1498.3,
+      "cross_category": false
+    },
+    {
+      "id": "P063",
+      "a": "C122",
+      "b": "C123",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 1.0,
+      "total": 0.6833,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9911,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 2197.5,
+      "cross_category": false
+    },
+    {
+      "id": "P064",
+      "a": "C124",
+      "b": "C125",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.6802,
+      "cosine": 0.6081,
+      "total": 0.5969,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 0.6802,
+        "temporal": 0.9702,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 399.5,
+      "cross_category": false
+    },
+    {
+      "id": "P065",
+      "a": "C126",
+      "b": "C127",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.8823,
+      "total": 0.6779,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.9405,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 299.7,
+      "cross_category": false
+    },
+    {
+      "id": "P066",
+      "a": "C128",
+      "b": "C129",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.7715,
+      "cosine": 0.6629,
+      "total": 0.6147,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 0.7715,
+        "temporal": 0.9107,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 599.3,
+      "cross_category": false
+    },
+    {
+      "id": "P067",
+      "a": "C130",
+      "b": "C131",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 0.6845,
+      "cosine": 0.6107,
+      "total": 0.5965,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 1.0,
+        "semantic": 0.6845,
+        "temporal": 0.9554,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 499.4,
+      "cross_category": false
+    },
+    {
+      "id": "P068",
+      "a": "C132",
+      "b": "C133",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0772,
+      "cosine": 0.2463,
+      "total": 0.25,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 0.4,
+        "semantic": 0.0772,
+        "temporal": 0.9821,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 299.7,
+      "cross_category": true
+    },
+    {
+      "id": "P069",
+      "a": "C134",
+      "b": "C135",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.978,
+      "total": 0.8947,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.0,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 10.0,
+      "cross_category": false
+    },
+    {
+      "id": "P070",
+      "a": "C136",
+      "b": "C137",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.8895,
+      "total": 0.8947,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.0,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": false
+    },
+    {
+      "id": "P071",
+      "a": "C138",
+      "b": "C139",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.964,
+      "total": 0.8947,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.0,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 15.0,
+      "cross_category": false
+    },
+    {
+      "id": "P072",
+      "a": "C140",
+      "b": "C141",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": true,
+      "semantic": 1.0,
+      "cosine": 0.9734,
+      "total": 0.879,
+      "components": {
+        "spatial": 0.9503,
+        "dependency": 1.0,
+        "semantic": 1.0,
+        "temporal": 0.0,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 25.0,
+      "cross_category": false
+    },
+    {
+      "id": "P073",
+      "a": "C142",
+      "b": "C143",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "low_dependency_rule"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.3329,
+      "cosine": 0.3998,
+      "total": 0.5706,
+      "components": {
+        "spatial": 1.0,
+        "dependency": 0.2,
+        "semantic": 0.3329,
+        "temporal": 0.9881,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 20.0,
+      "cross_category": true
+    },
+    {
+      "id": "P074",
+      "a": "C144",
+      "b": "C145",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "low_dependency_rule"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.1951,
+      "total": 0.4509,
+      "components": {
+        "spatial": 0.8005,
+        "dependency": 0.3,
+        "semantic": 0.0,
+        "temporal": 0.9821,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 40.0,
+      "cross_category": true
+    },
+    {
+      "id": "P075",
+      "a": "C146",
+      "b": "C147",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "low_dependency_rule"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.1043,
+      "total": 0.3468,
+      "components": {
+        "spatial": 0.6007,
+        "dependency": 0.2,
+        "semantic": 0.0,
+        "temporal": 0.8929,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 59.9,
+      "cross_category": true
+    },
+    {
+      "id": "P076",
+      "a": "C148",
+      "b": "C149",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "unrelated"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.159,
+      "total": 0.0,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 0.0,
+        "semantic": 0.0,
+        "temporal": 0.0,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 1198.6,
+      "cross_category": false
+    },
+    {
+      "id": "P077",
+      "a": "C150",
+      "b": "C151",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "unrelated"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.1552,
+      "total": 0.0896,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 0.0,
+        "semantic": 0.0,
+        "temporal": 0.8512,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 2497.2,
+      "cross_category": false
+    },
+    {
+      "id": "P078",
+      "a": "C152",
+      "b": "C153",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "unrelated"
+      ],
+      "engine_pred": false,
+      "auto_eligible": false,
+      "baseline_pred": false,
+      "semantic": 0.0,
+      "cosine": 0.1863,
+      "total": 0.1658,
+      "components": {
+        "spatial": 0.0,
+        "dependency": 0.525,
+        "semantic": 0.0,
+        "temporal": 0.0,
+        "history": null
+      },
+      "missing": [
+        "history"
+      ],
+      "distance_m": 2996.6,
+      "cross_category": true
+    }
+  ]
+}

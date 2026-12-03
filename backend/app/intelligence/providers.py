@@ -14,8 +14,8 @@ import httpx
 from pydantic import ValidationError
 
 from app.core.config import get_settings
-from app.intelligence.prompts import CLASSIFY_SYSTEM, VISION_PROMPT, fence
-from app.intelligence.schemas import ClassificationResult, TranscriptionResult, VisionResult
+from app.intelligence.prompts import CLASSIFY_SYSTEM, TRANSLATE_SYSTEM, VISION_PROMPT, fence
+from app.intelligence.schemas import ClassificationResult, TranscriptionResult, TranslationResult, VisionResult
 
 GROQ_BASE = "https://api.groq.com/openai/v1"
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
@@ -145,6 +145,29 @@ class AIProviders:
             raise ProviderError("malformed_output", False) from None
         try:
             return ClassificationResult.model_validate(_json_object(text))
+        except ValidationError:
+            raise ProviderError("malformed_output", False) from None
+
+    async def translate(self, citizen_text: str) -> TranslationResult:
+        """Translate complaint text to English for embeddings. Callers must check AI consent."""
+        payload = {
+            "model": self.settings.GROQ_TEXT_MODEL,
+            "temperature": 0,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": TRANSLATE_SYSTEM},
+                {"role": "user", "content": fence("citizen_report", citizen_text)},
+            ],
+        }
+        response = await self._post(
+            f"{GROQ_BASE}/chat/completions", headers={"Authorization": f"Bearer {self._groq_key()}"}, json=payload
+        )
+        try:
+            text = response.json()["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError, ValueError):
+            raise ProviderError("malformed_output", False) from None
+        try:
+            return TranslationResult.model_validate(_json_object(text))
         except ValidationError:
             raise ProviderError("malformed_output", False) from None
 

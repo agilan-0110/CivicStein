@@ -80,3 +80,43 @@ Limitations: the browser run used the API with stale AI keys, so AI showed as un
 - Real browser UI, synthetic guest complaint with live camera, voice and GPS: CS-2026-R7WM4ZGT reached `awaiting_review` with AI status `complete` (transcript, photo notes, Roads 90%, Drainage 40%). One earlier attempt ended `partial` after a transient non-retryable Gemini 4xx; provider errors now record the HTTP status code.
 - `gemini-3.5-flash-lite` inference returned HTTP 200 on the free-tier project.
 - Final regression: backend 227 passed, 82% coverage; frontend type-check, lint, build pass, 33 Vitest tests.
+
+## Phase 3: complaint correlation (Spec 05)
+
+- **Spec:** `.kiro/specs/05-complaint-correlation/` (requirements, design, tasks), written in that order. The design records the measured embedding memory footprint that led to choosing fastembed (ONNX) instead of PyTorch.
+- **Task orchestration:** each task from 1.1 to 6.2 was dispatched by the Kiro orchestrator to a separate spec-task-execution sub-agent, one task per sub-agent. The order followed the dependency waves in `tasks.md`.
+- **Steering applied:** the correlation weights (30/30/25/10/5) and the 100 m radius come from `ai-intelligence.md`. "Missing history is not negative evidence" became the denominator rule. "Cross-category matches require human approval" became the auto-grouping guard. `security.md` drove the coordinate rounding and the rule that responses never include reporter identity or evidence links.
+- **Property-based tests (Hypothesis):** score bounds, no proximity-only or text-only grouping, no cross-category auto-approval, and single active membership (design Properties 1 to 4).
+- **Bugs found by the live check (task 6.2):** the opt-in live test had two test-side bugs. It compared `pg_attribute.attgenerated` (PostgreSQL `"char"`, returned as bytes) with a string. Its synthetic guest rows also lacked the `tracking_binding` required by `ck_complaints_guest_binding`. Both were fixed in `tests/test_correlation_live.py`. No production code changed.
+
+| Check (task 6.2, 2026-12-03) | Result |
+|---|---|
+| Backend `pytest --cov=app` | 316 passed, 2 skipped (opt-in live DB and real-model tests), 0 failed; 82% line coverage |
+| Frontend | 47 Vitest tests pass; type-check, lint and build pass |
+| Live migration | `alembic upgrade head` 0004 → 0005 on Supabase; `verify_migration --live`: revision 0005 = head, five departments, Phase 3 tables present, no Phase 4+ tables |
+| Live PostGIS and pgvector (`CIVICSTEIN_LIVE_DB=1`, rolled-back transaction) | 1 passed: generated geography column, GiST index, `vector(384)`, ST_Distance, cosine `<=>`, engine search and an idempotent auto-grouping |
+| Real MiniLM embeddings (`CIVICSTEIN_REAL_EMBEDDINGS=1`) | 1 passed (384-d, semantic ordering) |
+| Playwright citizen part (Edge, fake camera and GPS, synthetic) | 3 guest reports (water leak, road damage, waterlogging, within about 30 m) submitted through the UI; AI `complete` for all three. The worker auto-grouped road damage and waterlogging into one incident. The advisory classifications were Roads 95% / Drainage 60% and Drainage 90% / Roads 30%. Both reports therefore carry a confident Drainage candidate, which satisfies the same-category rule; the score breakdown was not inspected because staff access was blocked. The water leak was not grouped automatically, as expected for a cross-category pair. Guest responses showed only the incident reference |
+| Playwright staff approval | NOT RUN (BLOCKED): both local servers responded, but the staff credentials file the harness reads was not present on three checks, so no staff sign-in was attempted. The harness can now reuse the three synthetic complaints above instead of submitting new ones |
+
+Limitations: all three demo photos came from the same fake camera frame, so each one is flagged as a possible duplicate. Correlation results are measured on synthetic data only.
+
+### Phase 3 final checkpoint
+
+- **Spec extension:** spec 05 was extended with group 7 (tasks 7.1 to 7.6) through the Kiro spec workflow. Each task was executed by a separate spec-task-execution sub-agent.
+- **Changes:**
+  - Auto-grouping is stricter. Both complaints need a top AI category with confidence of at least 0.7 and a margin of at least 0.2 over the second candidate, plus independent spatial, semantic and temporal evidence above the auto thresholds. Keyword-only categories never auto-approve.
+  - A pair with a missing semantic signal can only become a proposal for human review, never an automatic grouping.
+  - Incidents now have a `merged` status, enforced by migration `0006`. Merged incidents are excluded from active queries, counts, the chaining guard and background correlation; merging or splitting a merged incident returns 409.
+  - Embeddings are stored per analysis version (unique on complaint and analysis version); scoring uses only the current-version embedding and earlier rows are retained.
+  - The authorized incident reference is shown in the citizen and guest tracking UI.
+- **Live results:** migration `0006` applied to Supabase; `verify_migration` 8/8 checks passed. Live tests (`CIVICSTEIN_LIVE_DB=1`) 5/5 passed, covering scope filters, merged-incident exclusion, concurrent approval, concurrent correlation and row locks. These tests found a PostgreSQL deadlock (`40P01`) under concurrent correlation; it is now handled as a retryable conflict.
+- **Demo data:** the demo incident `INC-2026-5V6EKXAV` was auto-grouped under the earlier, looser rule (a shared secondary Drainage category). It is left in place as historical synthetic data.
+- **Staff Playwright approval flow:** NOT RUN (BLOCKED). The environment safety policy prevents the agent from accessing the local credentials file, and the user chose to skip this check. The script `correlation.e2e.mjs` (kept outside the repository) supports `STAFF_REUSE` for a later run.
+
+| Check (task 7.6, 2026-12-03) | Result |
+|---|---|
+| Backend `pytest --cov=app` (AI keys unset) | 353 passed, 6 skipped, 0 failed; 85% line coverage. Skipped: the five `test_correlation_live.py` tests (need `CIVICSTEIN_LIVE_DB=1`) and `test_real_minilm_model_is_384d_and_semantic` (needs `CIVICSTEIN_REAL_EMBEDDINGS=1`) |
+| Frontend | 51 Vitest tests in 8 files pass; type-check, lint and build pass |
+| Evaluation, MiniLM (synthetic) | Engine P 1.000, R 0.886, F1 0.940 (39/0/34/5); 14 auto-eligible, 0 unrelated, 0 cross-category. Identical to the earlier run |
+| Evaluation, fake embedder (synthetic) | Engine P 0.972, R 0.795, F1 0.875 (35/1/33/9); 2 auto-eligible. Identical metrics to the earlier run |

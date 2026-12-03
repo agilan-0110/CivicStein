@@ -31,6 +31,8 @@ export function ConsoleLayout({ section, nav }: { section: string; nav: ConsoleN
   const active = [...nav].filter((item) => item.to).sort((a, b) => (b.to?.length ?? 0) - (a.to?.length ?? 0))
     .find((item) => item.to && (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)));
 
+  const trail = active?.to ? breadcrumbTrail(location.pathname, active.to) : [];
+
   async function signOut() {
     const portalLogin = user ? loginPathFor(user.role) : "/login";
     await logout();
@@ -94,7 +96,20 @@ export function ConsoleLayout({ section, nav }: { section: string; nav: ConsoleN
             <nav aria-label="Breadcrumb" className="truncate text-sm">
               <span className="text-muted-foreground">{section}</span>
               <span className="px-2 text-muted-foreground">/</span>
-              <span className="font-semibold" aria-current="page">{active?.label ?? "Overview"}</span>
+              {trail.length > 0 && active?.to ? (
+                <>
+                  <Link to={active.to} className="text-muted-foreground underline-offset-4 hover:underline">{active.label}</Link>
+                  {trail.map((crumb, index) => (
+                    <span key={crumb}>
+                      <span className="px-2 text-muted-foreground">/</span>
+                      <span className={index === trail.length - 1 ? "font-mono font-semibold" : "text-muted-foreground"}
+                        aria-current={index === trail.length - 1 ? "page" : undefined}>{crumb}</span>
+                    </span>
+                  ))}
+                </>
+              ) : (
+                <span className="font-semibold" aria-current="page">{active?.label ?? "Overview"}</span>
+              )}
             </nav>
           </div>
           <ThemeToggle />
@@ -103,4 +118,20 @@ export function ConsoleLayout({ section, nav }: { section: string; nav: ConsoleN
       </div>
     </div>
   );
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Route segments below the active nav item, e.g. `INC-2026-7KQ4M2XA`. UUIDs are shortened. */
+export function breadcrumbTrail(pathname: string, base: string): string[] {
+  if (!pathname.startsWith(`${base}/`)) return [];
+  return pathname.slice(base.length + 1).split("/").filter(Boolean).map((segment) => {
+    let decoded = segment;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      // keep the raw segment
+    }
+    return UUID.test(decoded) ? `Proposal ${decoded.slice(0, 8)}` : decoded;
+  });
 }

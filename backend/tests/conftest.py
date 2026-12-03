@@ -73,6 +73,24 @@ TEST_ENV = {
     "GROQ_TRANSCRIPTION_MODEL": "whisper-large-v3",
     "GROQ_TEXT_MODEL": "openai/gpt-oss-20b",
     "GEMINI_VISION_MODEL": "gemini-3.5-flash-lite",
+    # Deterministic hash embedder: the suite never downloads or loads a model.
+    "EMBEDDING_BACKEND": "fake",
+    "EMBEDDING_MODEL": "sentence-transformers/all-MiniLM-L6-v2",
+    "EMBEDDING_CACHE_DIR": ".cache/fastembed",
+    "CORRELATION_RADIUS_M": "100",
+    "CORRELATION_WINDOW_HOURS": "336",
+    "CORRELATION_W_SPATIAL": "0.30",
+    "CORRELATION_W_DEPENDENCY": "0.30",
+    "CORRELATION_W_SEMANTIC": "0.25",
+    "CORRELATION_W_TEMPORAL": "0.10",
+    "CORRELATION_W_HISTORY": "0.05",
+    "CORRELATION_RECORD_THRESHOLD": "0.30",
+    "CORRELATION_PROPOSAL_THRESHOLD": "0.55",
+    "CORRELATION_MIN_DEPENDENCY": "0.40",
+    "CORRELATION_AUTO_THRESHOLD": "0.80",
+    "CORRELATION_AUTO_MIN_CATEGORY_CONFIDENCE": "0.70",
+    "CORRELATION_AUTO_MIN_CATEGORY_MARGIN": "0.20",
+    "REPROCESS_MAX_PER_HOUR": "20",
 }
 
 

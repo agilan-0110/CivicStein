@@ -41,6 +41,7 @@ from app.core.logging import RequestIDMiddleware, setup_logging
 from app.modules.auth.http_security import NoStoreMiddleware
 from app.modules.auth.router import router as auth_router
 from app.modules.complaints.router import router as complaints_router
+from app.modules.incidents.router import correlations_router, incidents_router, staff_router
 from app.modules.users.router import admin_router, users_router
 
 logger = logging.getLogger(__name__)
@@ -187,6 +188,9 @@ def create_app() -> FastAPI:
     app.include_router(users_router)
     app.include_router(admin_router)
     app.include_router(complaints_router)
+    app.include_router(staff_router)
+    app.include_router(incidents_router)
+    app.include_router(correlations_router)
 
     return app
 

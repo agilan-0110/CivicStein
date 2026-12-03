@@ -21,6 +21,7 @@ from app.modules.complaints.schemas import (
     AIInsights, ComplaintDetail, ComplaintList, ComplaintSummary, EvidenceRead, SignedUrl, StatusEntry, SubmitResponse,
 )
 from app.modules.complaints.storage import EvidenceStore, get_evidence_store
+from app.modules.incidents.service import incident_reference_for_complaint
 from app.modules.users.models import User
 
 router = APIRouter(prefix="/api/v1/complaints", tags=["complaints"])
@@ -124,6 +125,7 @@ async def complaint_detail(reference: str, requester: Requester = Depends(get_re
                   for e in evidence],
         ai=AIInsights(transcript=ok.get("transcription"), vision=ok.get("vision"),
                       classification=ok.get("classification"), steps={a.kind: a.status for a in analyses}),
+        incident_reference=await incident_reference_for_complaint(db, complaint.id),
     )
 
 

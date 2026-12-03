@@ -1,0 +1,3651 @@
+{
+  "version": "correlation_pairs_v1",
+  "synthetic": true,
+  "created": "2026-12-03",
+  "disclaimer": "SYNTHETIC evaluation data. All complaints, places and coordinates are invented; labels are author judgements, not field-verified outcomes. Results on this dataset do not represent real-world accuracy.",
+  "area": {
+    "name": "Fictional demo grid (synthetic)",
+    "origin": [
+      13.04,
+      80.23
+    ],
+    "note": "Each case uses its own site about 1.3 km from the others."
+  },
+  "fields": {
+    "english_text": "English transcript of the report, used for embedding Tamil text; null if unavailable.",
+    "category_candidates": "Synthetic AI classification candidates (domain, confidence).",
+    "image_sha256": "Placeholder digest; equal values mark duplicate evidence. Not used by the scorer.",
+    "related": "True when the author judges both reports should be reviewed as one incident."
+  },
+  "counts": {
+    "complaints": 153,
+    "pairs": 78,
+    "related": 44,
+    "unrelated": 34
+  },
+  "complaints": [
+    {
+      "id": "C001",
+      "description": "Water pipe leaking near the bus stop, water gushing onto the footpath",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-02T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C002",
+      "description": "Drinking water pipeline burst next to the bus stop, clean water flowing continuously",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.88
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0401797,
+      "longitude": 80.2301383,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-02T11:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C003",
+      "description": "Tap water leaking from underground pipe outside the school gate",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-02T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C004",
+      "description": "Continuous water leak from the roadside pipe near the school entrance",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.2423688,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T05:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C005",
+      "description": "Water supply line leaking at the corner of 3rd Cross Street",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.6
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-02T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C006",
+      "description": "Leak from water pipe at the 3rd Cross Street junction, a small pool is forming",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.7
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.040539,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C007",
+      "description": "Large pothole in the middle of the road near the temple",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-02T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C008",
+      "description": "Deep pothole on Temple Road, two-wheelers swerving to avoid it",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.86
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.2662766,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T01:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C009",
+      "description": "Road surface broken with craters after the rain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.278,
+      "gps_accuracy_m": 15,
+      "reported_at": "2026-11-02T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C010",
+      "description": "Several potholes on the main road, asphalt washed away",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0406288,
+      "longitude": 80.278,
+      "gps_accuracy_m": 15,
+      "reported_at": "2026-11-05T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C011",
+      "description": "Streetlight not working on Park Avenue for three days",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-02T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C012",
+      "description": "Street lamp near the park is off at night, area completely dark",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.2904149,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C013",
+      "description": "Three street lights in a row are off",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T00:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C014",
+      "description": "Streetlights on this stretch are not glowing",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.82
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0407186,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T04:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C015",
+      "description": "Drain overflowing with sewage on Market Lane",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C016",
+      "description": "Sewage water overflowing from the drain near the market",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.88
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.3141844,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C017",
+      "description": "Manhole cover overflowing, foul smell all along the lane",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C018",
+      "description": "Sewer manhole overflowing onto the street",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0404941,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C019",
+      "description": "Power cut in our street since morning, transformer making a loud noise",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.88
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C020",
+      "description": "No electricity since 6 am, the transformer near the corner is humming",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.04,
+      "longitude": 80.3388299,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T13:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C021",
+      "description": "Live wire hanging low from the pole near the tea shop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.92
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C022",
+      "description": "Electric cable dangling dangerously near the tea shop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0521347,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T14:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C023",
+      "description": "Waterlogging under the subway after rain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C024",
+      "description": "Rain water stagnant under the subway, vehicles getting stuck",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.2423227,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C025",
+      "description": "Water pipe leaking badly on the service road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.254,
+      "gps_accuracy_m": 40,
+      "reported_at": "2026-11-03T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C026",
+      "description": "Pipeline leak on the service road, water everywhere",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0532576,
+      "longitude": 80.254,
+      "gps_accuracy_m": 40,
+      "reported_at": "2026-11-04T02:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C027",
+      "description": "Water leaking from the main pipe near the post office",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T21:00:00Z",
+      "image_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "id": "C028",
+      "description": "Pipe leak near the post office, water flowing on road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.88
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0520449,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-03T22:00:00Z",
+      "image_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "id": "C029",
+      "description": "Streetlight off outside the library",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T00:00:00Z",
+      "image_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "id": "C030",
+      "description": "Streetlight off outside the library",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T03:00:00Z",
+      "image_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "id": "C031",
+      "description": "Pothole near the petrol bunk entrance",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T03:00:00Z",
+      "image_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "id": "C032",
+      "description": "Big pothole at the petrol bunk entrance, needs repair",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.82
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.2900922,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T05:00:00Z",
+      "image_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "id": "C033",
+      "description": "Water leaking from a pipe under the road for a week",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C034",
+      "description": "Road surface sinking and cracking near the spot where water keeps coming up",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0522695,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C035",
+      "description": "Burst water main flooding the street",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C036",
+      "description": "Big pothole has formed where water has been flowing for days",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.3144611,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C037",
+      "description": "Pipeline leak, water running straight into the drain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C038",
+      "description": "Drain overflowing even though it has not rained",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0523593,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C039",
+      "description": "Clean water leaking continuously near the park gate",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C040",
+      "description": "Waterlogging near the park entrance, stagnant water for two days",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.052,
+      "longitude": 80.3385533,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C041",
+      "description": "Blocked drain, water standing on the road for days",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C042",
+      "description": "Road damaged with potholes where the water stands",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0642246,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C043",
+      "description": "Sewage overflow on the main road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-04T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C044",
+      "description": "Road surface peeling near the overflowing manhole",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        },
+        {
+          "domain": "drainage",
+          "confidence": 0.4
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.242415,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C045",
+      "description": "Waterlogged street, water reaching the transformer base",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        },
+        {
+          "domain": "electricity",
+          "confidence": 0.4
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T00:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C046",
+      "description": "Sparking from the transformer near the flooded area",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0642695,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C047",
+      "description": "Lane is flooded after the rain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C048",
+      "description": "Power outage in the flooded lane, the feeder pillar is under water",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        },
+        {
+          "domain": "drainage",
+          "confidence": 0.4
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.2664611,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C049",
+      "description": "Water pipe leak on Gandhi Street near the ration shop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C050",
+      "description": "Road caving in near the ration shop, cracks are spreading",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0643144,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C051",
+      "description": "Waterlogging in front of the ration shop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.2785072,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C052",
+      "description": "Pothole near the junction is getting bigger every day",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C053",
+      "description": "Water pipe leaking near the junction",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0646288,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-13T17:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C054",
+      "description": "குடிநீர் குழாய் உடைந்து தண்ணீர் வீணாகிறது",
+      "description_language": "ta",
+      "english_text": "Drinking water pipe is broken and water is being wasted",
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C055",
+      "description": "Water pipe broken, drinking water wasting on the road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.88
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0642695,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T20:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C056",
+      "description": "சாலையில் பெரிய பள்ளம் உள்ளது",
+      "description_language": "ta",
+      "english_text": "There is a big pothole on the road",
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C057",
+      "description": "ரோடு நடுவில் ஆழமான குழி",
+      "description_language": "ta",
+      "english_text": "Deep pit in the middle of the road",
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.3143689,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T11:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C058",
+      "description": "தெரு விளக்கு மூன்று நாட்களாக எரியவில்லை",
+      "description_language": "ta",
+      "english_text": "Street light has not been burning for three days",
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C059",
+      "description": "Streetlight dead for the last few days",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0644492,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T10:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C060",
+      "description": "Theru vilakku eriyala, romba iruttaa irukku",
+      "description_language": "ta",
+      "english_text": "Street light is not on, it is very dark",
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.7
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-05T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C061",
+      "description": "Street lamp off near the bakery",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.064,
+      "longitude": 80.3383228,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T07:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C062",
+      "description": "Saakkadai thanni road-la odudhu",
+      "description_language": "ta",
+      "english_text": "Sewage water is flowing on the road",
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.75
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T00:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C063",
+      "description": "Sewage overflow from the drain onto the street",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0762246,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C064",
+      "description": "சாக்கடை தண்ணீர் தேங்கி நிற்கிறது",
+      "description_language": "ta",
+      "english_text": "Sewage water is stagnating",
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C065",
+      "description": "Road damaged near the stagnant sewage",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.2423689,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C066",
+      "description": "குழாய் கசிவு, தண்ணீர் வீணாகிறது",
+      "description_language": "ta",
+      "english_text": "Pipe leak, water is being wasted",
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C067",
+      "description": "சாலையில் பள்ளம், தண்ணீர் ஓடுகிறது",
+      "description_language": "ta",
+      "english_text": "Pothole on the road, water is flowing",
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0764042,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C068",
+      "description": "மின்கம்பி அறுந்து கிடக்கிறது",
+      "description_language": "ta",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C069",
+      "description": "Electric wire snapped and lying on the road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.2661844,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T11:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C070",
+      "description": "Water leaking from the valve near the water tank",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": null,
+      "longitude": null,
+      "gps_accuracy_m": null,
+      "reported_at": "2026-11-06T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C071",
+      "description": "Valve leak near the overhead water tank",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C072",
+      "description": "Drain blocked and overflowing near the bus depot",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C073",
+      "description": "Bus depot drain overflowing with sewage",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": null,
+      "longitude": null,
+      "gps_accuracy_m": null,
+      "reported_at": "2026-11-07T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C074",
+      "description": "",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": true,
+      "latitude": 13.076,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C075",
+      "description": "Water pipe leaking beside the community hall",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0761797,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C076",
+      "description": "Thanni pipe odanjiduchu",
+      "description_language": "ta",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.7
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-06T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C077",
+      "description": "Water pipe broken near the vegetable market",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.3142767,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T01:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C078",
+      "description": "Streetlight flickering and off near the bus shelter",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": null,
+      "image_sha256": null
+    },
+    {
+      "id": "C079",
+      "description": "Street lamp at the bus shelter not working",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0761797,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T05:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C080",
+      "description": "Waterlogging around the streetlight pole, the junction box is under water",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.076,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C081",
+      "description": "Streetlight not working since the flooding",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0761797,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T13:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C082",
+      "description": "Leaking pipe spraying water onto the electric pole",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C083",
+      "description": "Power fluctuations and sparks from the pole",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.2301383,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C084",
+      "description": "Road dug up for cable laying and left open",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C085",
+      "description": "Streetlights went off after the road digging",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0882695,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C086",
+      "description": "Drain blocked with plastic waste",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C087",
+      "description": "Pothole on the side of the road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.25483,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-17T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C088",
+      "description": "Streetlight not working at the bus stop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C089",
+      "description": "Pothole right next to the bus stop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.2660922,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T17:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C090",
+      "description": "Power cut in the whole street since noon",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C091",
+      "description": "Pothole outside house number 12",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0881797,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C092",
+      "description": "Water pipe leaking near the temple tank",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-07T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C093",
+      "description": "Streetlight off near the temple tank",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.2901383,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T01:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C094",
+      "description": "Transformer failed, no power in the colony",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T00:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C095",
+      "description": "Drain blocked with garbage, no overflow yet",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0882695,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C096",
+      "description": "Streetlight bulb fused near the playground",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C097",
+      "description": "Drain clogged with leaves near the playground",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.3142306,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C098",
+      "description": "Electricity meter box door broken",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C099",
+      "description": "Road shoulder eroded near the culvert",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.0883144,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T14:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C100",
+      "description": "தெரு விளக்கு எரியவில்லை",
+      "description_language": "ta",
+      "english_text": "Street light is not burning",
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C101",
+      "description": "Water pipe leak at the street corner",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.088,
+      "longitude": 80.3381845,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C102",
+      "description": "Current illa, transformer problem",
+      "description_language": "ta",
+      "english_text": "No current, transformer problem",
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C103",
+      "description": "Pothole near the milk booth",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1001347,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T14:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C104",
+      "description": "Speed breaker paint faded on the school road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.75
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C105",
+      "description": "Streetlight pole leaning slightly",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.2422767,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C106",
+      "description": "Low water pressure in the taps since yesterday",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.75
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C107",
+      "description": "Power cut in the evening for two hours",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1003593,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T04:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C108",
+      "description": "Large pothole in the middle of the road near the temple",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-08T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C109",
+      "description": "Large pothole in the middle of the road near the temple",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1179662,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T02:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C110",
+      "description": "Streetlight not working for three days",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T00:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C111",
+      "description": "Streetlight not working for three days",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.3010578,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C112",
+      "description": "Water pipe leaking near the bus stop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C113",
+      "description": "Water pipe leaking near the bus stop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1161696,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C114",
+      "description": "Drain overflowing with sewage",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C115",
+      "description": "Sewage overflowing from the drain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.3296694,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T08:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C116",
+      "description": "சாலையில் பெரிய பள்ளம் உள்ளது",
+      "description_language": "ta",
+      "english_text": "There is a big pothole on the road",
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C117",
+      "description": "சாலையில் பெரிய பள்ளம் உள்ளது",
+      "description_language": "ta",
+      "english_text": "There is a big pothole on the road",
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1179662,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C118",
+      "description": "Pothole on the main road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.326,
+      "gps_accuracy_m": 5,
+      "reported_at": "2026-11-09T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C119",
+      "description": "Pothole on the main road",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.3274757,
+      "gps_accuracy_m": 5,
+      "reported_at": "2026-11-09T16:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C120",
+      "description": "No power since morning",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C121",
+      "description": "No power since morning",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1134747,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T16:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C122",
+      "description": "Waterlogging on the road after rain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C123",
+      "description": "Waterlogging on the road after rain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.2502919,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C124",
+      "description": "Water leaking from the pipe joint near house 4",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-09T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C125",
+      "description": "Pipe leak near the apartment complex gate",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1155932,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T07:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C126",
+      "description": "Streetlight off at the north end of the street",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T00:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C127",
+      "description": "Streetlight off near the south end bus stop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.2567671,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T20:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C128",
+      "description": "Pothole near the railway gate",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C129",
+      "description": "Pothole near the flyover ramp",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1173899,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C130",
+      "description": "Drain blocked near the school",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C131",
+      "description": "Drain overflow near the hospital",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.2826118,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C132",
+      "description": "Waterlogging near the market",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C133",
+      "description": "Streetlight not working near the market",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1146949,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C134",
+      "description": "Water pipe leaking near the bus stop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C135",
+      "description": "Water pipe leaking again near the bus stop",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1120898,
+      "longitude": 80.302,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-12-10T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C136",
+      "description": "Streetlight not working near the clinic",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.314,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C137",
+      "description": "Streetlight near the clinic is off",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.3141845,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-30T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C138",
+      "description": "Pothole in front of the bank",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C139",
+      "description": "Pothole in front of the bank again",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1121347,
+      "longitude": 80.326,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-12-25T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C140",
+      "description": "Drain overflowing on 5th Street",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.338,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-10T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C141",
+      "description": "5th Street drain overflowing",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.112,
+      "longitude": 80.3382306,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-26T21:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C142",
+      "description": "Pothole near the school entrance",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.23,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T00:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C143",
+      "description": "Streetlight flickering near the school entrance",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.2301845,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T04:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C144",
+      "description": "Water leaking from the tap at the public fountain",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T03:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C145",
+      "description": "Power outage on the street since evening",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1243593,
+      "longitude": 80.242,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C146",
+      "description": "Road resurfacing left loose gravel",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.254,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T06:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C147",
+      "description": "Streetlight bulb missing",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.8
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.2545534,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-12T18:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C148",
+      "description": "Water pipe burst near the stadium",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T09:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C149",
+      "description": "Streetlight off near the college",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "streetlights",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1347797,
+      "longitude": 80.266,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-12-02T05:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C150",
+      "description": "Transformer sparking near the hospital",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "electricity",
+          "confidence": 0.9
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.278,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T12:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C151",
+      "description": "Pothole near the ferry jetty",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "roads",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.3010601,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-13T14:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C152",
+      "description": "Sewage overflow in the fish market",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "drainage",
+          "confidence": 0.85
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.124,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-11T15:00:00Z",
+      "image_sha256": null
+    },
+    {
+      "id": "C153",
+      "description": "Low water pressure in the hills colony",
+      "description_language": "en",
+      "english_text": null,
+      "category_candidates": [
+        {
+          "domain": "water_supply",
+          "confidence": 0.7
+        }
+      ],
+      "uncertain": false,
+      "latitude": 13.1509493,
+      "longitude": 80.29,
+      "gps_accuracy_m": 10.0,
+      "reported_at": "2026-11-28T07:00:00Z",
+      "image_sha256": null
+    }
+  ],
+  "pairs": [
+    {
+      "id": "P001",
+      "a": "C001",
+      "b": "C002",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same leak reported twice, 25 m apart, 5 h apart."
+    },
+    {
+      "id": "P002",
+      "a": "C003",
+      "b": "C004",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same leak outside one school gate."
+    },
+    {
+      "id": "P003",
+      "a": "C005",
+      "b": "C006",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same junction leak; moderate AI confidence."
+    },
+    {
+      "id": "P004",
+      "a": "C007",
+      "b": "C008",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same pothole on one road segment."
+    },
+    {
+      "id": "P005",
+      "a": "C009",
+      "b": "C010",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same damaged stretch of road, 70 m apart."
+    },
+    {
+      "id": "P006",
+      "a": "C011",
+      "b": "C012",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same dark stretch near the park."
+    },
+    {
+      "id": "P007",
+      "a": "C013",
+      "b": "C014",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same failed lighting circuit."
+    },
+    {
+      "id": "P008",
+      "a": "C015",
+      "b": "C016",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same drain overflow."
+    },
+    {
+      "id": "P009",
+      "a": "C017",
+      "b": "C018",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same manhole overflow."
+    },
+    {
+      "id": "P010",
+      "a": "C019",
+      "b": "C020",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same transformer fault, 90 m apart."
+    },
+    {
+      "id": "P011",
+      "a": "C021",
+      "b": "C022",
+      "related": true,
+      "slices": [
+        "same_category",
+        "safety"
+      ],
+      "rationale": "Same hanging cable."
+    },
+    {
+      "id": "P012",
+      "a": "C023",
+      "b": "C024",
+      "related": true,
+      "slices": [
+        "same_category"
+      ],
+      "rationale": "Same subway waterlogging."
+    },
+    {
+      "id": "P013",
+      "a": "C025",
+      "b": "C026",
+      "related": true,
+      "slices": [
+        "same_category",
+        "gps_uncertain"
+      ],
+      "rationale": "Same leak; 140 m apart but both fixes have 40 m accuracy."
+    },
+    {
+      "id": "P014",
+      "a": "C027",
+      "b": "C028",
+      "related": true,
+      "slices": [
+        "same_category",
+        "duplicate_evidence"
+      ],
+      "rationale": "Identical photo digest; same leak."
+    },
+    {
+      "id": "P015",
+      "a": "C029",
+      "b": "C030",
+      "related": true,
+      "slices": [
+        "same_category",
+        "duplicate_evidence"
+      ],
+      "rationale": "Identical text and photo digest."
+    },
+    {
+      "id": "P016",
+      "a": "C031",
+      "b": "C032",
+      "related": true,
+      "slices": [
+        "same_category",
+        "duplicate_evidence"
+      ],
+      "rationale": "Identical photo digest; same pothole."
+    },
+    {
+      "id": "P017",
+      "a": "C033",
+      "b": "C034",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "rationale": "Persistent leak beside new road subsidence."
+    },
+    {
+      "id": "P018",
+      "a": "C035",
+      "b": "C036",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "rationale": "Pothole formed along the leak's flow path."
+    },
+    {
+      "id": "P019",
+      "a": "C037",
+      "b": "C038",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "rationale": "Supply water feeding a dry-weather drain overflow."
+    },
+    {
+      "id": "P020",
+      "a": "C039",
+      "b": "C040",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "rationale": "Leak beside persistent waterlogging."
+    },
+    {
+      "id": "P021",
+      "a": "C041",
+      "b": "C042",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "rationale": "Standing drain water on the damaged carriageway."
+    },
+    {
+      "id": "P022",
+      "a": "C043",
+      "b": "C044",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "rationale": "Road damage next to an overflowing manhole."
+    },
+    {
+      "id": "P023",
+      "a": "C045",
+      "b": "C046",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "safety"
+      ],
+      "rationale": "Flood water at the transformer that is sparking."
+    },
+    {
+      "id": "P024",
+      "a": "C047",
+      "b": "C048",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "safety"
+      ],
+      "rationale": "Outage at a submerged feeder pillar."
+    },
+    {
+      "id": "P025",
+      "a": "C049",
+      "b": "C050",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "demo_trio"
+      ],
+      "rationale": "Demo trio: leak, road cave-in and waterlogging around one shop."
+    },
+    {
+      "id": "P026",
+      "a": "C049",
+      "b": "C051",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "demo_trio"
+      ],
+      "rationale": "Demo trio: leak, road cave-in and waterlogging around one shop."
+    },
+    {
+      "id": "P027",
+      "a": "C050",
+      "b": "C051",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "demo_trio"
+      ],
+      "rationale": "Demo trio: leak, road cave-in and waterlogging around one shop."
+    },
+    {
+      "id": "P028",
+      "a": "C052",
+      "b": "C053",
+      "related": true,
+      "slices": [
+        "cross_category"
+      ],
+      "rationale": "Growing pothole near a leak; plausible link worth review."
+    },
+    {
+      "id": "P029",
+      "a": "C054",
+      "b": "C055",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil"
+      ],
+      "rationale": "Same broken pipe reported in Tamil and English."
+    },
+    {
+      "id": "P030",
+      "a": "C056",
+      "b": "C057",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil"
+      ],
+      "rationale": "Same pothole, both Tamil."
+    },
+    {
+      "id": "P031",
+      "a": "C058",
+      "b": "C059",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil"
+      ],
+      "rationale": "Same dark streetlight."
+    },
+    {
+      "id": "P032",
+      "a": "C060",
+      "b": "C061",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "romanized"
+      ],
+      "rationale": "Romanized Tamil and English for one lamp."
+    },
+    {
+      "id": "P033",
+      "a": "C062",
+      "b": "C063",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "romanized"
+      ],
+      "rationale": "Same sewage overflow."
+    },
+    {
+      "id": "P034",
+      "a": "C064",
+      "b": "C065",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "tamil"
+      ],
+      "rationale": "Stagnant sewage beside road damage."
+    },
+    {
+      "id": "P035",
+      "a": "C066",
+      "b": "C067",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "tamil"
+      ],
+      "rationale": "Leak and pothole with flowing water."
+    },
+    {
+      "id": "P036",
+      "a": "C068",
+      "b": "C069",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "missing_embedding",
+        "safety"
+      ],
+      "rationale": "Same snapped wire; Tamil report has no English text so its embedding is missing."
+    },
+    {
+      "id": "P037",
+      "a": "C070",
+      "b": "C071",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_coords"
+      ],
+      "rationale": "Same valve leak; one report has no location."
+    },
+    {
+      "id": "P038",
+      "a": "C072",
+      "b": "C073",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_coords"
+      ],
+      "rationale": "Same drain; one report has no location."
+    },
+    {
+      "id": "P039",
+      "a": "C074",
+      "b": "C075",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_embedding"
+      ],
+      "rationale": "Photo-only report (no text) of the same leak."
+    },
+    {
+      "id": "P040",
+      "a": "C076",
+      "b": "C077",
+      "related": true,
+      "slices": [
+        "same_category",
+        "tamil",
+        "romanized",
+        "missing_embedding"
+      ],
+      "rationale": "Romanized Tamil without English text; same broken pipe."
+    },
+    {
+      "id": "P041",
+      "a": "C078",
+      "b": "C079",
+      "related": true,
+      "slices": [
+        "same_category",
+        "missing_time"
+      ],
+      "rationale": "Same lamp; one report lacks a timestamp."
+    },
+    {
+      "id": "P042",
+      "a": "C080",
+      "b": "C081",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "ambiguous"
+      ],
+      "rationale": "Judged related: water reaches the junction box."
+    },
+    {
+      "id": "P043",
+      "a": "C082",
+      "b": "C083",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "ambiguous",
+        "low_dependency_rule",
+        "safety"
+      ],
+      "rationale": "Judged related: water spraying on the sparking pole; rule strength is only 0.3."
+    },
+    {
+      "id": "P044",
+      "a": "C084",
+      "b": "C085",
+      "related": true,
+      "slices": [
+        "cross_category",
+        "ambiguous",
+        "low_dependency_rule"
+      ],
+      "rationale": "Judged related: excavation along the lighting cable route; rule strength is only 0.2."
+    },
+    {
+      "id": "P045",
+      "a": "C086",
+      "b": "C087",
+      "related": false,
+      "slices": [
+        "cross_category",
+        "ambiguous",
+        "hard_negative"
+      ],
+      "rationale": "Judged unrelated: no standing water mentioned, 90 m and 10 days apart."
+    },
+    {
+      "id": "P046",
+      "a": "C088",
+      "b": "C089",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Adjacent but unrelated: lamp failure and pothole."
+    },
+    {
+      "id": "P047",
+      "a": "C090",
+      "b": "C091",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Outage and pothole; no rule connects them."
+    },
+    {
+      "id": "P048",
+      "a": "C092",
+      "b": "C093",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Leak and lamp failure, no water near the lamp."
+    },
+    {
+      "id": "P049",
+      "a": "C094",
+      "b": "C095",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Outage and a dry blocked drain; no flooding involved."
+    },
+    {
+      "id": "P050",
+      "a": "C096",
+      "b": "C097",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Fused bulb and a clogged drain without waterlogging."
+    },
+    {
+      "id": "P051",
+      "a": "C098",
+      "b": "C099",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Unrelated electrical and road issues."
+    },
+    {
+      "id": "P052",
+      "a": "C100",
+      "b": "C101",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only",
+        "tamil"
+      ],
+      "rationale": "Lamp failure (Tamil) and a leak; no rule connects them."
+    },
+    {
+      "id": "P053",
+      "a": "C102",
+      "b": "C103",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only",
+        "tamil",
+        "romanized"
+      ],
+      "rationale": "Outage (romanized Tamil) and a pothole."
+    },
+    {
+      "id": "P054",
+      "a": "C104",
+      "b": "C105",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Road marking and leaning pole; unrelated."
+    },
+    {
+      "id": "P055",
+      "a": "C106",
+      "b": "C107",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "proximity_only"
+      ],
+      "rationale": "Pressure drop and a short outage; no evidence of a link."
+    },
+    {
+      "id": "P056",
+      "a": "C108",
+      "b": "C109",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "rationale": "Identical wording, 2 km apart: different temples and potholes."
+    },
+    {
+      "id": "P057",
+      "a": "C110",
+      "b": "C111",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "rationale": "Identical wording, 2.5 km apart."
+    },
+    {
+      "id": "P058",
+      "a": "C112",
+      "b": "C113",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "rationale": "Identical wording, 1.8 km apart."
+    },
+    {
+      "id": "P059",
+      "a": "C114",
+      "b": "C115",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "rationale": "Near-identical wording, 3 km apart."
+    },
+    {
+      "id": "P060",
+      "a": "C116",
+      "b": "C117",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only",
+        "tamil"
+      ],
+      "rationale": "Identical Tamil wording, 2 km apart."
+    },
+    {
+      "id": "P061",
+      "a": "C118",
+      "b": "C119",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only",
+        "beyond_radius"
+      ],
+      "rationale": "Two potholes 160 m apart on the same road (accurate GPS)."
+    },
+    {
+      "id": "P062",
+      "a": "C120",
+      "b": "C121",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "rationale": "Identical wording, 1.5 km apart; different feeders assumed."
+    },
+    {
+      "id": "P063",
+      "a": "C122",
+      "b": "C123",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "text_only"
+      ],
+      "rationale": "Identical wording, 2.2 km apart."
+    },
+    {
+      "id": "P064",
+      "a": "C124",
+      "b": "C125",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "rationale": "Two leaks 400 m apart on different lines."
+    },
+    {
+      "id": "P065",
+      "a": "C126",
+      "b": "C127",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "rationale": "Two lamp failures 300 m apart."
+    },
+    {
+      "id": "P066",
+      "a": "C128",
+      "b": "C129",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "rationale": "Different potholes 600 m apart."
+    },
+    {
+      "id": "P067",
+      "a": "C130",
+      "b": "C131",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "rationale": "Different drains 500 m apart."
+    },
+    {
+      "id": "P068",
+      "a": "C132",
+      "b": "C133",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "beyond_radius"
+      ],
+      "rationale": "Different issues 300 m apart."
+    },
+    {
+      "id": "P069",
+      "a": "C134",
+      "b": "C135",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "rationale": "Same spot 30 days later: a separate occurrence (recurrence belongs to history)."
+    },
+    {
+      "id": "P070",
+      "a": "C136",
+      "b": "C137",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "rationale": "Same lamp 20 days later; treated as a new failure."
+    },
+    {
+      "id": "P071",
+      "a": "C138",
+      "b": "C139",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "rationale": "45 days apart."
+    },
+    {
+      "id": "P072",
+      "a": "C140",
+      "b": "C141",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "out_of_window"
+      ],
+      "rationale": "16 days apart, just outside the 14-day window."
+    },
+    {
+      "id": "P073",
+      "a": "C142",
+      "b": "C143",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "low_dependency_rule"
+      ],
+      "rationale": "Pothole and flickering lamp; no excavation or cable damage."
+    },
+    {
+      "id": "P074",
+      "a": "C144",
+      "b": "C145",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "low_dependency_rule"
+      ],
+      "rationale": "Leak far from electrical equipment; outage is area-wide."
+    },
+    {
+      "id": "P075",
+      "a": "C146",
+      "b": "C147",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "low_dependency_rule"
+      ],
+      "rationale": "Gravel and a missing bulb; unrelated."
+    },
+    {
+      "id": "P076",
+      "a": "C148",
+      "b": "C149",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "unrelated"
+      ],
+      "rationale": "Nothing shared."
+    },
+    {
+      "id": "P077",
+      "a": "C150",
+      "b": "C151",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "unrelated"
+      ],
+      "rationale": "Nothing shared."
+    },
+    {
+      "id": "P078",
+      "a": "C152",
+      "b": "C153",
+      "related": false,
+      "slices": [
+        "hard_negative",
+        "unrelated"
+      ],
+      "rationale": "Nothing shared."
+    }
+  ]
+}

@@ -143,6 +143,28 @@ class Settings(BaseSettings):
     GEMINI_VISION_MODEL: str = "gemini-3.5-flash-lite"
 
     # ------------------------------------------------------------------ #
+    # Complaint correlation (Spec 05). Scores are heuristics, not probabilities.
+    # ------------------------------------------------------------------ #
+    # "fake" is a deterministic hash embedder for tests only; ignored in production.
+    EMBEDDING_BACKEND: Literal["fastembed", "sentence-transformers", "fake"] = "fastembed"
+    EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
+    EMBEDDING_CACHE_DIR: str = ".cache/fastembed"
+    CORRELATION_RADIUS_M: float = Field(default=100.0, gt=0, le=5000)
+    CORRELATION_WINDOW_HOURS: float = Field(default=336.0, gt=0)
+    CORRELATION_W_SPATIAL: float = Field(default=0.30, ge=0, le=1)
+    CORRELATION_W_DEPENDENCY: float = Field(default=0.30, ge=0, le=1)
+    CORRELATION_W_SEMANTIC: float = Field(default=0.25, ge=0, le=1)
+    CORRELATION_W_TEMPORAL: float = Field(default=0.10, ge=0, le=1)
+    CORRELATION_W_HISTORY: float = Field(default=0.05, ge=0, le=1)
+    CORRELATION_RECORD_THRESHOLD: float = Field(default=0.30, ge=0, le=1)
+    CORRELATION_PROPOSAL_THRESHOLD: float = Field(default=0.55, ge=0, le=1)
+    CORRELATION_MIN_DEPENDENCY: float = Field(default=0.40, ge=0, le=1)
+    CORRELATION_AUTO_THRESHOLD: float = Field(default=0.80, ge=0, le=1)
+    CORRELATION_AUTO_MIN_CATEGORY_CONFIDENCE: float = Field(default=0.70, ge=0, le=1)
+    CORRELATION_AUTO_MIN_CATEGORY_MARGIN: float = Field(default=0.20, ge=0, le=1)
+    REPROCESS_MAX_PER_HOUR: int = Field(default=20, ge=1)
+
+    # ------------------------------------------------------------------ #
     # Validators
     # ------------------------------------------------------------------ #
 

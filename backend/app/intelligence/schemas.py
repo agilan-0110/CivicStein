@@ -28,6 +28,12 @@ class TranscriptionResult(_Lenient):
     english_text: str | None = Field(default=None, max_length=6000)
 
 
+class TranslationResult(_Lenient):
+    """English rendering of a non-English complaint, used only for embeddings."""
+
+    english_text: str = Field(min_length=1, max_length=6000)
+
+
 class VisionResult(_Lenient):
     description: str = Field(max_length=1200)
     infrastructure_visible: bool
