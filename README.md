@@ -30,6 +30,25 @@ Transform isolated citizen complaints into connected infrastructure investigatio
 - **Infrastructure:** Supabase, Render
 - **Development:** Kiro Spec-Driven Development
 
+## Local development
+
+```bash
+# Backend (from backend/)
+python -m venv .venv
+.venv\Scripts\activate                 # Windows; use source .venv/bin/activate elsewhere
+pip install -r requirements.txt
+copy .env.example .env                 # set the Supabase Session pooler URL and SECRET_KEY
+python -m alembic upgrade head
+python -m scripts.bootstrap_admin --email admin@example.org   # prompts for a hidden password
+uvicorn app.main:app --reload
+
+# Frontend (from frontend/)
+npm ci
+npm run dev                           # http://localhost:5173, proxies /api to the backend on 8000
+```
+
+Staff accounts are created by an administrator in **Administration > Users**, which issues a
+single-use activation link. See `docs/ENVIRONMENT.md` for every setting.
 ## Hackathon
 
 - **Event:** Kiroween

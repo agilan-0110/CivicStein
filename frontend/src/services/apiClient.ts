@@ -1,0 +1,98 @@
+import { config } from "@/config";
+import { tokenStore } from "@/services/tokenStore";
+import type { AuthResponse } from "@/types";
+
+/** Error carrying the backend {"error": {code, message, detail}} envelope. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+    public readonly detail: unknown = null,
+    public readonly retryAfter: number | null = null,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+// Cookie-authenticated endpoints require this header (CSRF defence).
+export const CSRF_HEADERS = { "X-CivicStein-CSRF": "1" } as const;
+
+type Listener = () => void;
+const sessionEndedListeners = new Set<Listener>();
+export function onSessionEnded(listener: Listener): () => void {
+  sessionEndedListeners.add(listener);
+  return () => sessionEndedListeners.delete(listener);
+}
+
+async function parseError(response: Response): Promise<ApiError> {
+  const retry = response.headers.get("Retry-After");
+  let body: { error?: { code?: string; message?: string; detail?: unknown } } = {};
+  try {
+    body = await response.json();
+  } catch {
+    // Non-JSON error bodies fall back to a generic message.
+  }
+  return new ApiError(
+    response.status,
+    body.error?.code ?? "HTTP_ERROR",
+    body.error?.message ?? "The request failed. Try again.",
+    body.error?.detail ?? null,
+    retry ? Number.parseInt(retry, 10) || null : null,
+  );
+}
+
+async function send(path: string, init: RequestInit = {}, withToken = true): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (init.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const token = tokenStore.get();
+  if (withToken && token) headers.set("Authorization", `Bearer ${token}`);
+  return fetch(`${config.apiBaseUrl}${path}`, {
+    ...init,
+    headers,
+    credentials: "include",
+    cache: "no-store",
+  });
+}
+
+// One refresh at a time. Parallel refreshes would present the same cookie
+// twice, which the backend treats as token reuse and revokes the session.
+let refreshInFlight: Promise<AuthResponse> | null = null;
+
+export function refreshSession(): Promise<AuthResponse> {
+  if (!refreshInFlight) {
+    refreshInFlight = (async () => {
+      const response = await send("/auth/refresh", { method: "POST", headers: CSRF_HEADERS }, false);
+      if (!response.ok) {
+        tokenStore.clear();
+        throw await parseError(response);
+      }
+      const body = (await response.json()) as AuthResponse;
+      tokenStore.set(body.access_token);
+      return body;
+    })().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  return refreshInFlight;
+}
+
+/** JSON request. On a 401 it refreshes once and retries once. */
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  let response = await send(path, init);
+  if (response.status === 401 && tokenStore.get() && !path.startsWith("/auth/")) {
+    try {
+      await refreshSession();
+    } catch {
+      sessionEndedListeners.forEach((listener) => listener());
+      throw await parseError(response);
+    }
+    response = await send(path, init);
+  }
+  if (!response.ok) throw await parseError(response);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export const json = (body: unknown): RequestInit => ({ body: JSON.stringify(body) });

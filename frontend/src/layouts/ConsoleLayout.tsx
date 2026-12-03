@@ -1,0 +1,104 @@
+import { LogOut, Menu, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+
+import { BrandMark } from "@/components/BrandMark";
+import { UpcomingTag } from "@/components/States";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/AuthContext";
+import { cn } from "@/lib/utils";
+import { ROLE_LABELS } from "@/utils/messages";
+import { useArea } from "@/theme/ThemeProvider";
+
+export interface ConsoleNavItem {
+  label: string;
+  icon: LucideIcon;
+  to?: string;
+  end?: boolean;
+}
+
+/** Desktop-first, dark-first shell shared by the official and administration consoles. */
+export function ConsoleLayout({ section, nav }: { section: string; nav: ConsoleNavItem[] }) {
+  useArea("staff");
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+
+  // Breadcrumb derives from the active route, not a static label.
+  const active = [...nav].filter((item) => item.to).sort((a, b) => (b.to?.length ?? 0) - (a.to?.length ?? 0))
+    .find((item) => item.to && (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)));
+
+  async function signOut() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
+
+  const sidebar = (
+    <nav aria-label={section} className="flex h-full flex-col gap-1 p-3">
+      {nav.map((item) =>
+        item.to ? (
+          <NavLink
+            key={item.label}
+            to={item.to}
+            end={item.end}
+            onClick={() => setOpen(false)}
+            className={({ isActive }) =>
+              cn("flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium",
+                isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")
+            }
+          >
+            <item.icon className="size-4" aria-hidden="true" />{item.label}
+          </NavLink>
+        ) : (
+          <span key={item.label} aria-disabled="true" className="flex min-h-11 items-center justify-between gap-3 rounded-md px-3 text-sm text-muted-foreground/70">
+            <span className="flex items-center gap-3"><item.icon className="size-4" aria-hidden="true" />{item.label}</span>
+            <UpcomingTag />
+          </span>
+        ),
+      )}
+      <div className="mt-auto rounded-md border p-3 text-sm">
+        <p className="truncate font-semibold">{user?.display_name}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {user ? ROLE_LABELS[user.role] : ""}{user?.department_name ? ` · ${user.department_name}` : ""}
+        </p>
+        <Button variant="ghost" size="sm" className="mt-2 w-full justify-start" onClick={signOut}>
+          <LogOut />Sign out
+        </Button>
+      </div>
+    </nav>
+  );
+
+  return (
+    <div className="flex min-h-screen">
+      <aside className="hidden w-64 shrink-0 border-r bg-card lg:block">
+        <div className="flex h-16 items-center border-b px-4"><Link to="/" aria-label="CivicStein home"><BrandMark /></Link></div>
+        {sidebar}
+      </aside>
+      {open ? (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <button className="absolute inset-0 bg-black/60" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-72 border-r bg-card">
+            <div className="flex h-16 items-center border-b px-4"><BrandMark /></div>
+            {sidebar}
+          </aside>
+        </div>
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 items-center justify-between gap-3 border-b px-4 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2">
+            <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu /></Button>
+            <nav aria-label="Breadcrumb" className="truncate text-sm">
+              <span className="text-muted-foreground">{section}</span>
+              <span className="px-2 text-muted-foreground">/</span>
+              <span className="font-semibold" aria-current="page">{active?.label ?? "Overview"}</span>
+            </nav>
+          </div>
+          <ThemeToggle />
+        </header>
+        <main id="main" className="min-w-0 flex-1 p-4 lg:p-8"><Outlet /></main>
+      </div>
+    </div>
+  );
+}

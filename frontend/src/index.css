@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Graphite & Lime. Light = citizen/public-light surfaces, dark = staff consoles.
+   Values are HSL channels so Tailwind can apply opacity. */
+@layer base {
+  :root {
+    --background: 220 14% 96%;        /* #F4F5F7 canvas */
+    --foreground: 216 15% 10%;        /* #171A1F graphite */
+    --card: 0 0% 100%;
+    --card-foreground: 216 15% 10%;
+    --muted: 220 13% 91%;
+    --muted-foreground: 215 9% 34%;   /* 7.3:1 on canvas */
+    --primary: 81 85% 69%;            /* #C5F36B lime, used as fill with graphite text */
+    --primary-foreground: 216 15% 10%;
+    --accent: 216 15% 10%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 86%;
+    --input: 220 13% 82%;
+    --ring: 216 15% 10%;
+  }
+  .dark {
+    --background: 216 15% 10%;        /* #171A1F */
+    --foreground: 220 14% 96%;
+    --card: 213 14% 16%;              /* #22272E */
+    --card-foreground: 220 14% 96%;
+    --muted: 215 14% 22%;             /* #30363F gunmetal */
+    --muted-foreground: 213 10% 68%;  /* #A4ADB8, 7.9:1 on graphite */
+    --primary: 81 85% 69%;
+    --primary-foreground: 216 15% 10%;
+    --accent: 81 85% 69%;
+    --accent-foreground: 216 15% 10%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 14% 22%;
+    --input: 215 14% 26%;
+    --ring: 81 85% 69%;
+  }
+  * { @apply border-border; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-heading tracking-tight; }
+  :lang(ta) { @apply font-tamil; }
+  :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
+}
