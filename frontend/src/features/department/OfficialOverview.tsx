@@ -89,8 +89,8 @@ export function OfficialOverview() {
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Heuristic priority, not an official commitment. Analysis states:{" "}
-                {([["complete", "complete"], ["stale", "stale"], ["pending", "pending"], ["insufficient_evidence", "insufficient evidence"], ["failed", "failed"], ["none", "not analysed"]] as const)
+                Heuristic priority, not an official commitment. Incident analysis states:{" "}
+                {([["complete", "complete"], ["stale", "may be out of date"], ["pending", "pending"], ["insufficient_evidence", "more investigation needed"], ["failed", "failed"], ["none", "not analysed"]] as const)
                   .map(([key, label]) => <span key={key} data-testid={`intel-${key}`} className="mr-3">{label} {data.intelligence?.[key] ?? 0}</span>)}
               </p>
             </section>

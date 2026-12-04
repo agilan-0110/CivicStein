@@ -140,6 +140,6 @@ export function breadcrumbTrail(pathname: string, base: string): string[] {
 
 /** Readable labels for fixed route words; references such as INC-/TSK- pass through unchanged. */
 const SEGMENT_LABELS: Record<string, string> = {
-  repair: "Repair plan", closure: "Closure", intelligence: "Intelligence", graph: "Graph",
-  evidence: "Evidence", hypotheses: "Hypotheses", risks: "Risks",
+  repair: "Repair plan", closure: "Closure", analysis: "Incident analysis", intelligence: "Incident analysis", graph: "Connections",
+  evidence: "Reports and references", hypotheses: "Possible causes", risks: "Future risks",
 };

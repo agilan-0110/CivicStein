@@ -12,7 +12,7 @@ import { publicService } from "@/services/tasksService";
 import type { PublicIncidentDetail as Detail } from "@/types/tasks";
 import { errorMessage } from "@/utils/messages";
 
-export function PublicIncidentDetail() {
+export function PublicIncidentDetail({ backTo = "/map" }: { backTo?: string }) {
   const { reference = "" } = useParams();
   const [data, setData] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -32,7 +32,7 @@ export function PublicIncidentDetail() {
   const status = PUBLIC_STATUS[data.public_status];
   return (
     <div className="container max-w-2xl space-y-4 py-6">
-      <Link to="/map" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link to={backTo} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden="true" />Back to map
       </Link>
       <div>

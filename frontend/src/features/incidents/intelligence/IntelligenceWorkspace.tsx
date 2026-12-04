@@ -5,6 +5,7 @@ import { Link, NavLink, useParams } from "react-router-dom";
 import { ErrorState, InlineAlert, LoadingScreen } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { IncidentTabs } from "@/features/incidents/IncidentTabs";
 import { useConsoleBase, workflowErrorMessage } from "@/features/incidents/shared";
 import { cn } from "@/lib/utils";
 import { incidentsService } from "@/services/incidentsService";
@@ -12,17 +13,17 @@ import { intelligenceService } from "@/services/intelligenceService";
 import type { IncidentMember } from "@/types";
 import type { CitationsResponse, GraphResponse, HypothesesResponse, PriorityResponse, RisksResponse } from "@/types/intelligence";
 
-import { BandBadge, ReanalyzeButton, StaleBanner, StateNotice } from "./IntelligenceStates";
+import { BandBadge, GeneratedLine, ReanalyzeButton, StaleBanner, StateNotice } from "./IntelligenceStates";
 import { useIntelligenceSummary } from "./IntelligenceSummary";
 import { EvidenceReferences, HypothesesView, PriorityBreakdown, RisksList } from "./IntelligenceViews";
 
 const IntelligenceGraph = lazy(() => import("./IntelligenceGraph"));
 
 export const TABS = [
-  { key: "graph", label: "Intelligence graph" },
-  { key: "evidence", label: "Evidence & references" },
-  { key: "hypotheses", label: "Hypotheses" },
-  { key: "risks", label: "Risks & priority" },
+  { key: "graph", label: "How problems are connected" },
+  { key: "evidence", label: "Reports & references" },
+  { key: "hypotheses", label: "Possible causes" },
+  { key: "risks", label: "Future risks & priority" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -53,7 +54,7 @@ async function loadTab(tab: TabKey, reference: string, version: number | null): 
   }
 }
 
-/** Screens 17-20: intelligence workspace for one master incident, using real API results only. */
+/** Screens 17-20: focused views of one incident analysis (the full page is IncidentAnalysisPage), real API results only. */
 export function IntelligenceWorkspace() {
   const { reference = "", tab: rawTab = "graph" } = useParams();
   const tab: TabKey = (TABS.find((t) => t.key === rawTab)?.key ?? "graph");
@@ -83,9 +84,10 @@ export function IntelligenceWorkspace() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Button asChild variant="ghost" size="sm"><Link to={detailPath}><ArrowLeft />Back to incident</Link></Button>
+          <Button asChild variant="ghost" size="sm"><Link to={`${detailPath}/analysis`}><ArrowLeft />Back to Incident Analysis</Link></Button>
           <h1 className="mt-2 font-mono text-3xl font-bold">{reference.toUpperCase()}</h1>
-          <p className="text-muted-foreground">Intelligence workspace · advisory analysis; field inspection confirms causes.</p>
+          <p className="text-muted-foreground">Focused view of the incident analysis · advisory; field inspection confirms causes.</p>
+          {summary ? <GeneratedLine summary={summary} /> : null}
         </div>
         {summary ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -95,17 +97,17 @@ export function IntelligenceWorkspace() {
         ) : null}
       </div>
 
-      <nav aria-label="Intelligence sections" className="flex flex-wrap gap-1 border-b">
-        <NavLink to={detailPath} end className="px-3 py-2 text-sm text-muted-foreground">Overview</NavLink>
+      <IncidentTabs reference={reference.toUpperCase()} current="analysis" />
+      <nav aria-label="Analysis views" className="flex flex-wrap gap-1">
         {TABS.map((t) => (
           <NavLink key={t.key} to={`${detailPath}/intelligence/${t.key}`}
-            className={({ isActive }) => cn("border-b-2 px-3 py-2 text-sm", isActive ? "border-lime font-semibold" : "border-transparent text-muted-foreground")}>
+            className={({ isActive }) => cn("rounded-md border px-3 py-1.5 text-sm", isActive ? "border-lime font-semibold" : "text-muted-foreground")}>
             {t.label}
           </NavLink>
         ))}
       </nav>
 
-      {error && !summary ? <ErrorState message={error} onRetry={reload} /> : !summary ? <LoadingScreen label="Loading intelligence" /> : (
+      {error && !summary ? <ErrorState message={error} onRetry={reload} /> : !summary ? <LoadingScreen label="Loading incident analysis" /> : (
         <>
           <StateNotice summary={summary} />
           <StaleBanner summary={summary} />
@@ -120,11 +122,11 @@ export function IntelligenceWorkspace() {
           ) : (
             <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <Card>
-                <CardHeader><CardTitle>Cascading risks</CardTitle></CardHeader>
+                <CardHeader><CardTitle>Problems that could happen next</CardTitle></CardHeader>
                 <CardContent><RisksList items={data.risks.items} /></CardContent>
               </Card>
               <Card className="h-fit">
-                <CardHeader><CardTitle>Priority breakdown</CardTitle></CardHeader>
+                <CardHeader><CardTitle>Priority and its explanation</CardTitle></CardHeader>
                 <CardContent><PriorityBreakdown priority={data.priority.priority} /></CardContent>
               </Card>
             </div>

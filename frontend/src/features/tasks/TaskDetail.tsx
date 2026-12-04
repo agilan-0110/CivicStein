@@ -12,7 +12,7 @@ import { domainLabel, ReasonDialog, useConsoleBase, workflowErrorMessage } from 
 import { tasksService } from "@/services/tasksService";
 import type { Assignee, TaskAction, TaskDetail as Detail } from "@/types/tasks";
 
-import { BAND_TONE, TASK_STATUS, TASK_TYPE } from "./labels";
+import { BAND_TONE, TASK_STATUS, TASK_TYPE, verifierText } from "./labels";
 
 type Dialog = "verify" | "reject" | "cancel" | "exception" | "submit" | null;
 type Fix = { latitude: number; longitude: number; accuracy: number };
@@ -133,6 +133,8 @@ export function TaskDetail() {
   const status = TASK_STATUS[task.status];
   const missing = [task.requires_before && !task.evidence.some((e) => e.phase === "before") && "before",
     task.requires_after && !task.evidence.some((e) => e.phase === "after") && "after"].filter(Boolean) as string[];
+  const needed = [task.requires_before && "before", task.requires_after && "after"].filter(Boolean) as string[];
+  const pending = task.prerequisites.filter((p) => !p.satisfied && p.kind !== "advisory");
 
   return (
     <div className="space-y-6">
@@ -145,7 +147,7 @@ export function TaskDetail() {
             <Badge tone={status.tone}>{status.label}</Badge>
             <Badge tone={task.safety ? "critical" : "neutral"}>{TASK_TYPE[task.task_type]}</Badge>
             <Badge tone={BAND_TONE[task.priority_band]}>{task.priority_band}</Badge>
-            {task.mandatory ? <Badge tone="warning">Mandatory</Badge> : null}
+            {task.mandatory ? <Badge tone="warning">Required for closure</Badge> : null}
             {task.conditional ? <Badge>Conditional on inspection</Badge> : null}
           </div>
           <h1 className="mt-2 font-mono text-2xl font-bold">{task.reference}</h1>
@@ -163,13 +165,35 @@ export function TaskDetail() {
       </div>
 
       {task.blocked_by.length ? (
-        <InlineAlert tone="info"><Lock className="mr-1 inline size-4" aria-hidden="true" />Blocked until: {task.blocked_by.join("; ")}</InlineAlert>
+        <InlineAlert tone="info">
+          <Lock className="mr-1 inline size-4" aria-hidden="true" />Blocked until: {task.blocked_by.join("; ")}
+          <span className="mt-1 block text-xs">A task waits until every step it depends on is completed, or cancelled as not required. Safety interventions never wait for routine work.</span>
+        </InlineAlert>
       ) : null}
       {actionError ? <InlineAlert>{actionError}</InlineAlert> : null}
       {task.status_reason ? <InlineAlert tone="info">Last decision: {task.status_reason}</InlineAlert> : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-6">
+          <Card>
+            <CardHeader><CardTitle>At a glance</CardTitle></CardHeader>
+            <CardContent>
+              <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+                <dt className="font-semibold">What needs to be done</dt>
+                <dd>{task.title}</dd>
+                <dt className="font-semibold">Responsible</dt>
+                <dd>{task.department_name}{task.assignee_name ? ` · assigned to ${task.assignee_name}` : " · not assigned yet (a department supervisor assigns it)"}</dd>
+                <dt className="font-semibold">Can it start?</dt>
+                <dd>{pending.length ? `Not yet: ${pending.length} step${pending.length === 1 ? "" : "s"} must be completed first.` : task.blocked_by.length ? "Not yet: see the blocking reason above." : "Yes. Nothing blocks it."}</dd>
+                <dt className="font-semibold">Must be completed first</dt>
+                <dd>{pending.length ? pending.map((p) => `${p.title} (${p.reference})`).join("; ") : "Nothing outstanding."}</dd>
+                <dt className="font-semibold">Evidence required</dt>
+                <dd>{needed.length ? `Live photos ${needed.join(" and ")} the work${missing.length && !task.evidence_exception_reason ? `; still missing: ${missing.join(" and ")}` : "; provided or excepted"}.` : "Work notes when submitting; photos are optional."}</dd>
+                <dt className="font-semibold">Verified by</dt>
+                <dd>{verifierText(task.department)}</dd>
+              </dl>
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader><CardTitle>Work description</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
@@ -236,14 +260,14 @@ export function TaskDetail() {
             <CardHeader><CardTitle>Dependencies</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div>
-                <p className="font-semibold">Prerequisites</p>
+                <p className="font-semibold">Must be completed first</p>
                 {task.prerequisites.length ? task.prerequisites.map((p) => (
                   <p key={p.reference}><Link className="font-mono text-xs hover:underline" to={`${base}/tasks/${p.reference}`}>{p.reference}</Link> {p.title}{" "}
-                    <Badge tone={p.satisfied ? "success" : "warning"}>{p.satisfied ? "satisfied" : p.kind}</Badge></p>
+                    <Badge tone={p.satisfied ? "success" : "warning"}>{p.satisfied ? "done" : p.kind === "advisory" ? "recommended first" : "not done yet"}</Badge></p>
                 )) : <p className="text-muted-foreground">None</p>}
               </div>
               <div>
-                <p className="font-semibold">Unlocks</p>
+                <p className="font-semibold">Waiting for this task</p>
                 {task.dependents.length ? task.dependents.map((d) => (
                   <p key={d.reference}><Link className="font-mono text-xs hover:underline" to={`${base}/tasks/${d.reference}`}>{d.reference}</Link> {d.title} · {domainLabel(d.department)}</p>
                 )) : <p className="text-muted-foreground">None</p>}

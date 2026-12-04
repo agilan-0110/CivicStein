@@ -62,14 +62,15 @@ describe("IntelligenceSummaryPanel", () => {
     expect(screen.getByText("Unverified — field inspection required")).toBeInTheDocument();
     expect(screen.getByText("Heuristic priority, not an official commitment")).toBeInTheDocument();
     expect(screen.getByText(/high · 64.2\/100/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Open intelligence graph/ }))
-      .toHaveAttribute("href", "/official/incidents/INC-2026-TEST0001/intelligence/graph");
+    expect(screen.getByRole("link", { name: /View Incident Analysis/ }))
+      .toHaveAttribute("href", "/official/incidents/INC-2026-TEST0001/analysis");
+    expect(screen.getByText(/generated/)).toBeInTheDocument();
   });
 
   it.each([
     ["none", /No analysis yet/],
     ["pending", /is queued/],
-    ["insufficient_evidence", /Insufficient evidence/],
+    ["insufficient_evidence", /More investigation needed/],
     ["provider_failed", /did not respond in time/],
     ["failed", /Analysis failed/],
   ] as const)("renders the %s state", async (state, text) => {
@@ -123,9 +124,11 @@ describe("IntelligenceSummaryPanel", () => {
 describe("IntelligenceGraph", () => {
   it("renders the legend, nodes and the selected node details", async () => {
     render(<IntelligenceGraph graph={graph} />);
-    expect(screen.getByRole("list", { name: "Graph legend" })).toHaveTextContent("AI-inferred hypothesis");
+    expect(screen.getByRole("list", { name: "Graph legend" })).toHaveTextContent("AI suggestion (unverified)");
+    expect(screen.getByRole("list", { name: "Node types" })).toHaveTextContent("Suspected cause");
+    expect(screen.getByRole("region", { name: "How to read this graph" })).toHaveTextContent("None of them is a confirmed cause");
     expect(screen.getByText("flow:Pipe joint failure")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Possible mechanism: Pipe joint failure/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Possible cause: Pipe joint failure/ }));
     const panel = screen.getByRole("complementary", { name: "Selected node details" });
     expect(panel).toHaveTextContent("MAY_CAUSE · G1");
     expect(panel).toHaveTextContent("joint deterioration");
@@ -134,7 +137,7 @@ describe("IntelligenceGraph", () => {
 
   it("filters nodes by kind", async () => {
     render(<IntelligenceGraph graph={graph} />);
-    await userEvent.click(screen.getByRole("button", { name: "Risks" }));
+    await userEvent.click(screen.getByRole("button", { name: "Future risks" }));
     expect(screen.queryByText("flow:CS-2026-0000001")).not.toBeInTheDocument();
     expect(screen.getByText("flow:Pipe joint failure")).toBeInTheDocument();
   });
@@ -168,7 +171,8 @@ describe("Risks and priority", () => {
     expect(screen.getByText(/Scenario-based conditional risk, not a forecast or probability/)).toBeInTheDocument();
     expect(screen.getByText("Severity high")).toBeInTheDocument();
     expect(screen.getByText("Missing")).toBeInTheDocument();
-    expect(screen.getByText(/Missing signals: Affected population/)).toBeInTheDocument();
+    expect(screen.getByText(/Missing signals: People affected/)).toBeInTheDocument();
+    expect(screen.getByText("Severity: high")).toBeInTheDocument();
     expect(screen.getByText(/Heuristic priority, not an official commitment/)).toBeInTheDocument();
   });
 });
@@ -186,7 +190,7 @@ describe("IntelligenceWorkspace", () => {
         citation_refs: [], contradicting_evidence: [], missing_evidence: ["Valve inspection"], recommended_inspections: [] }],
     });
     renderAt(<IntelligenceWorkspace />, "/official/incidents/INC-2026-TEST0001/intelligence/hypotheses");
-    expect(await screen.findByText("Hypothesis 1: Leaking pipe joint")).toBeInTheDocument();
+    expect(await screen.findByText("Possible cause 1: Leaking pipe joint")).toBeInTheDocument();
     expect(hyps).toHaveBeenCalledWith("INC-2026-TEST0001", 1);
     expect(screen.getByText(/G1 · joint MAY_CAUSE leak/)).toBeInTheDocument();
   });

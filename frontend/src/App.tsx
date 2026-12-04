@@ -20,6 +20,7 @@ import { OfficialOverview } from "@/features/department/OfficialOverview";
 import { CorrelationWorkspace } from "@/features/incidents/CorrelationWorkspace";
 import { IncidentDetail } from "@/features/incidents/IncidentDetail";
 import { IncidentList } from "@/features/incidents/IncidentList";
+import { IncidentAnalysisPage } from "@/features/incidents/intelligence/IncidentAnalysisPage";
 import { IntelligenceWorkspace } from "@/features/incidents/intelligence/IntelligenceWorkspace";
 import { LandingPage } from "@/features/public/LandingPage";
 import { PublicIncidentDetail } from "@/features/public/PublicIncidentDetail";
@@ -99,6 +100,8 @@ export function App() {
       </Route>
       <Route path="citizen" element={<RequireRole roles={["citizen"]}><CitizenLayout /></RequireRole>}>
         <Route index element={<CitizenHome />} />
+        <Route path="map" element={<PublicMap variant="citizen" />} />
+        <Route path="map/:reference" element={<PublicIncidentDetail backTo="/citizen/map" />} />
         <Route path="profile" element={<CitizenProfile />} />
         <Route path="reports" element={<MyReports />} />
         <Route path="reports/:reference" element={<CitizenReportDetail />} />
@@ -107,6 +110,7 @@ export function App() {
         <Route index element={<OfficialOverview />} />
         <Route path="incidents" element={<IncidentList />} />
         <Route path="incidents/:reference" element={<IncidentDetail />} />
+        <Route path="incidents/:reference/analysis" element={<IncidentAnalysisPage />} />
         <Route path="incidents/:reference/intelligence/:tab" element={<IntelligenceWorkspace />} />
         <Route path="correlations" element={<CorrelationWorkspace />} />
         <Route path="correlations/:candidateId" element={<CorrelationWorkspace />} />
@@ -119,6 +123,7 @@ export function App() {
         <Route path="command" element={<OfficialOverview />} />
         <Route path="incidents" element={<IncidentList />} />
         <Route path="incidents/:reference" element={<IncidentDetail />} />
+        <Route path="incidents/:reference/analysis" element={<IncidentAnalysisPage />} />
         <Route path="incidents/:reference/intelligence/:tab" element={<IntelligenceWorkspace />} />
         <Route path="correlations" element={<CorrelationWorkspace />} />
         <Route path="correlations/:candidateId" element={<CorrelationWorkspace />} />

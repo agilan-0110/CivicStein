@@ -16,7 +16,7 @@ export default function IncidentMap({ incidents, selected, onSelect }: {
 }) {
   const center: [number, number] = incidents.length ? [incidents[0].latitude, incidents[0].longitude] : DEFAULT_CENTER;
   return (
-    <MapContainer center={center} zoom={14} scrollWheelZoom className="h-full w-full rounded-lg" aria-label="Public infrastructure map">
+    <MapContainer center={center} zoom={14} scrollWheelZoom className="isolate h-full w-full rounded-lg" aria-label="Public infrastructure map">
       <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={18}
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
       {incidents.map((i) => (

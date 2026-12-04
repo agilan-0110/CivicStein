@@ -59,13 +59,23 @@ export function GroupingNote({ text, className }: { text?: string; className?: s
     <div role="note" className={cn("flex gap-3 rounded-lg border border-info/40 bg-info/10 p-4 text-sm", className)}>
       <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
       <p>
-        {text ?? "Grouping organises related reports. It does not establish a root cause or authorize a repair plan; field inspection confirms causes."}
+        {text ?? "Grouping organises related reports. It does not confirm an underlying cause or authorize a repair plan; field inspection confirms causes."}
       </p>
     </div>
   );
 }
 
-/** Mandatory reason textarea with client validation that mirrors the server rule. */
+/** Collapsed section for numerical scores, identifiers and engineering terms behind a plain-language summary. */
+export function TechnicalDetails({ children, label = "Technical details", className }: { children: ReactNode; label?: string; className?: string }) {
+  return (
+    <details className={cn("group rounded-md border border-dashed px-3 py-2 text-xs", className)}>
+      <summary className="cursor-pointer select-none font-semibold text-muted-foreground hover:text-foreground">{label}</summary>
+      <div className="mt-2 space-y-2">{children}</div>
+    </details>
+  );
+}
+
+/** Required reason textarea with client validation that mirrors the server rule. */
 export function ReasonField({ value, onChange, error, label = "Reason", hint }: {
   value: string;
   onChange: (value: string) => void;

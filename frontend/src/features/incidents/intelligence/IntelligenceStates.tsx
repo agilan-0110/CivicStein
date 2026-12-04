@@ -2,6 +2,7 @@ import { AlertTriangle, Loader2, RefreshCw, ShieldAlert, Sparkles } from "lucide
 import { useState } from "react";
 
 import { EmptyState, InlineAlert } from "@/components/States";
+import { formatTime } from "@/features/complaints/labels";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ReasonDialog } from "@/features/incidents/shared";
@@ -31,20 +32,20 @@ export const PROVIDER_REASONS: Record<string, string> = {
 
 export const COMPONENT_LABELS: Record<string, string> = {
   severity: "Severity",
-  cascading_risk: "Cascading risk",
+  cascading_risk: "Problems that could happen next",
   public_safety: "Public safety",
-  affected_population: "Affected population",
+  affected_population: "People affected",
   critical_infrastructure: "Critical infrastructure",
-  recurrence: "Recurrence",
-  waiting_time: "Waiting time",
+  recurrence: "Has happened here before",
+  waiting_time: "Time already waiting",
 };
 
 const STALE_TEXT: Record<string, string> = {
-  membership_changed: "complaints were added or removed",
-  reanalysis_requested: "a reanalysis was requested",
-  graph_version_changed: "the knowledge graph changed",
-  knowledge_version_changed: "the engineering source index changed",
-  analysis_version_changed: "a member complaint was reprocessed",
+  membership_changed: "complaints were added or removed since it was generated",
+  reanalysis_requested: "an update was requested and has not finished yet",
+  graph_version_changed: "the engineering relationships it relies on were updated",
+  knowledge_version_changed: "the library of engineering references was updated",
+  analysis_version_changed: "one of the reports was reprocessed",
 };
 
 export const staleText = (reasons: string[]) => reasons.map((r) => STALE_TEXT[r] ?? r.replace(/_/g, " ")).join("; ");
@@ -58,13 +59,32 @@ export function BandBadge({ band, score }: { band: PriorityBand | null | undefin
   );
 }
 
-/** Message for every non-complete state, or null when a complete result exists. */
+/**
+ * Message for every non-complete state, plus an "update in progress" notice when a reanalysis runs while an earlier
+ * version is still shown (the API then reports that version's state with an active job).
+ */
 export function StateNotice({ summary }: { summary: IntelligenceSummary }) {
+  const updating = summary.job_status !== null && summary.version !== null && summary.state !== "pending";
+  return (
+    <>
+      {updating ? (
+        <div role="status" className="flex items-center gap-3 rounded-lg border p-4 text-sm">
+          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+          An update (analysis version {summary.latest_version}) is {summary.job_status === "running" ? "running" : "queued"}. This page
+          refreshes automatically; version {summary.version} stays visible until the update finishes.
+        </div>
+      ) : null}
+      <StateBody summary={summary} />
+    </>
+  );
+}
+
+function StateBody({ summary }: { summary: IntelligenceSummary }) {
   switch (summary.state) {
     case "none":
       return (
         <EmptyState icon={Sparkles} title="No analysis yet">
-          Analysis runs automatically when complaints are grouped into this incident. Nothing here is simulated.
+          Analysis starts automatically when reports are grouped into this incident. Nothing here is simulated.
         </EmptyState>
       );
     case "pending":
@@ -77,19 +97,21 @@ export function StateNotice({ summary }: { summary: IntelligenceSummary }) {
     case "insufficient_evidence":
       return (
         <InlineAlert tone="info">
-          Insufficient evidence: no relevant engineering source or curated graph path supported a hypothesis. Priority is still shown. Field inspection is needed.
+          More investigation needed: no relevant engineering reference or known connection between problems supported a possible
+          cause. Priority is still shown. A field inspection should establish what is happening.
         </InlineAlert>
       );
     case "provider_failed":
       return (
         <InlineAlert>
           {PROVIDER_REASONS[summary.error_code ?? ""] ?? `The reasoning model was unavailable (${summary.error_code ?? "unknown error"}).`}{" "}
-          Retrieved sources, graph paths, template risks and priority are shown without hypotheses. Automatic retries
-          stopped after the attempt limit; request a reanalysis later.
+          Engineering references, known connections, standard future-risk wording and priority are still shown, but no
+          possible causes. Automatic retries stopped after the attempt limit; an authorized official can request a
+          reanalysis later.
         </InlineAlert>
       );
     case "failed":
-      return <InlineAlert>Analysis failed ({summary.error_code ?? "internal error"}). Request a reanalysis or try later.</InlineAlert>;
+      return <InlineAlert>Analysis failed ({summary.error_code ?? "internal error"}). An authorized official can request a reanalysis, or try again later.</InlineAlert>;
     default:
       return null;
   }
@@ -100,7 +122,17 @@ export function StaleBanner({ summary }: { summary: IntelligenceSummary }) {
   return (
     <div role="note" className="flex gap-3 rounded-lg border border-warning/50 bg-warning/10 p-3 text-sm">
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-      <p>Showing version {summary.version}, which may be out of date because {staleText(summary.stale_reasons)}.</p>
+      <div className="space-y-1">
+        <p>
+          <strong>This analysis may be out of date.</strong> Version {summary.version}
+          {summary.generated_at ? ` was generated ${formatTime(summary.generated_at)}` : ""}, and since then {staleText(summary.stale_reasons)}.
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Officials of an involved department, supervisors and administrators can use <em>Request reanalysis</em> (a reason
+          is recorded). Until the new version finishes, this version stays visible. If the AI provider is unavailable, the
+          update shows references, connections and priority without possible causes.
+        </p>
+      </div>
     </div>
   );
 }
@@ -128,7 +160,7 @@ export function ReanalyzeButton({ summary, onQueued }: { summary: IntelligenceSu
         open={open}
         onOpenChange={setOpen}
         title={`Reanalyze ${summary.incident_reference}`}
-        description="Queues a new advisory analysis version. It changes no incident status, approval, assignment or closure."
+        description="Queues a new advisory analysis version. Requests are rate limited per person and per incident, and only open incidents can be reanalyzed. The current version stays visible until the new one finishes. It changes no incident status, approval, assignment or closure."
         submitLabel="Queue reanalysis"
         onSubmit={async (reason) => {
           await intelligenceService.generate(summary.incident_reference, reason);
@@ -136,5 +168,17 @@ export function ReanalyzeButton({ summary, onQueued }: { summary: IntelligenceSu
         }}
       />
     </>
+  );
+}
+
+/** When and how the shown analysis was produced. */
+export function GeneratedLine({ summary, className }: { summary: IntelligenceSummary; className?: string }) {
+  if (summary.version === null) return null;
+  return (
+    <p className={className ?? "text-xs text-muted-foreground"}>
+      Version {summary.version}
+      {summary.generated_at ? ` · generated ${formatTime(summary.generated_at)}` : ""}
+      {summary.model_name ? ` · model ${summary.model_name}` : ""}
+    </p>
   );
 }

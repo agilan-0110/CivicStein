@@ -16,7 +16,7 @@ import { errorMessage } from "@/utils/messages";
 
 const IncidentMap = lazy(() => import("./IncidentMap"));
 
-export function IncidentCard({ incident, active, onSelect }: { incident: PublicIncident; active?: boolean; onSelect?: () => void }) {
+export function IncidentCard({ incident, active, onSelect, basePath = "/map" }: { incident: PublicIncident; active?: boolean; onSelect?: () => void; basePath?: string }) {
   const status = PUBLIC_STATUS[incident.public_status];
   return (
     <li className={`rounded-lg border p-3 ${active ? "border-primary" : ""}`}>
@@ -25,6 +25,11 @@ export function IncidentCard({ incident, active, onSelect }: { incident: PublicI
           <Badge tone={status.tone}>{status.label}</Badge>
           <span className="text-sm font-semibold">{domainLabel(incident.primary_domain)}</span>
         </div>
+        {incident.domains.length > 1 ? (
+          <p className="text-xs text-muted-foreground">
+            Also involves {incident.domains.filter((d) => d !== incident.primary_domain).map(domainLabel).join(", ")}
+          </p>
+        ) : null}
         <p className="mt-1 font-mono text-xs text-muted-foreground">{incident.reference}</p>
         <p className="text-xs text-muted-foreground">
           {incident.report_count} report{incident.report_count === 1 ? "" : "s"} · opened {new Date(incident.opened_at).toLocaleDateString()}
@@ -33,12 +38,18 @@ export function IncidentCard({ incident, active, onSelect }: { incident: PublicI
           <p className="mt-2 flex gap-1 text-xs text-critical"><AlertTriangle className="size-3 shrink-0" aria-hidden="true" />{incident.public_notice}</p>
         ) : null}
       </button>
-      {active ? <Button asChild size="sm" variant="outline" className="mt-2"><Link to={`/map/${incident.reference}`}>View progress</Link></Button> : null}
+      {active ? <Button asChild size="sm" variant="outline" className="mt-2"><Link to={`${basePath}/${incident.reference}`}>View progress</Link></Button> : null}
     </li>
   );
 }
 
-export function PublicMap() {
+/**
+ * Sanitized public incident map. `variant="citizen"` renders it inside the citizen shell (single column,
+ * detail links stay under /citizen/map); the data, rounding and privacy rules are identical.
+ */
+export function PublicMap({ variant = "public" }: { variant?: "public" | "citizen" }) {
+  const citizen = variant === "citizen";
+  const basePath = citizen ? "/citizen/map" : "/map";
   const [domain, setDomain] = useState("");
   const [status, setStatus] = useState<PublicStatus | "">("");
   const [data, setData] = useState<PublicIncidentList | null>(null);
@@ -56,16 +67,16 @@ export function PublicMap() {
   useEffect(() => { void load(); }, [load]);
 
   return (
-    <div className="container space-y-4 py-6">
+    <div className={citizen ? "space-y-4" : "container space-y-4 py-6"}>
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold"><MapPinned className="size-6" aria-hidden="true" />Public infrastructure map</h1>
         <p className="text-sm text-muted-foreground">{data?.disclaimer ?? "Simulated workflow for demonstration. Locations are approximate."}</p>
       </div>
       <div className="flex flex-wrap items-end gap-4">
         <div className="space-y-1">
-          <Label htmlFor="map-domain">Category</Label>
+          <Label htmlFor="map-domain">Department</Label>
           <select id="map-domain" value={domain} onChange={(e) => setDomain(e.target.value)} className="h-9 rounded-md border border-input bg-card px-2 text-sm">
-            <option value="">All categories</option>
+            <option value="">All departments</option>
             {DOMAINS.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}
           </select>
         </div>
@@ -78,7 +89,7 @@ export function PublicMap() {
         </div>
       </div>
       {error ? <ErrorState message={error} onRetry={load} /> : !data ? <LoadingScreen label="Loading map" /> : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className={citizen ? "grid gap-4" : "grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"}>
           <Card className="h-[55vh] min-h-[320px] overflow-hidden lg:h-[70vh]">
             <Suspense fallback={<LoadingScreen label="Loading map" />}>
               <IncidentMap incidents={data.items} selected={selected} onSelect={setSelected} />
@@ -91,7 +102,7 @@ export function PublicMap() {
               ) : (
                 <ul className="space-y-2" aria-label="Incidents">
                   {data.items.map((i) => (
-                    <IncidentCard key={i.reference} incident={i} active={selected === i.reference} onSelect={() => setSelected(i.reference)} />
+                    <IncidentCard key={i.reference} incident={i} basePath={basePath} active={selected === i.reference} onSelect={() => setSelected(i.reference)} />
                   ))}
                 </ul>
               )}

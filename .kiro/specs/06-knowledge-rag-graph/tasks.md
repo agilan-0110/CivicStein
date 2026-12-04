@@ -67,6 +67,7 @@ Audit and schema first, then parsing and chunking, then ingestion against Supaba
 
 - Ingestion and evaluation run locally against Supabase; the deployed API only embeds queries.
 - Edges are never added to reach a count; an edge exists only if its excerpt is verified in an ingested chunk.
+- Phase 7 licensing change: edges citing sources with `github_redistributable: false` (33 of 45 engineering edges) store an independently worded `summary` instead of the verbatim `excerpt`. The loader rejects quotations from restricted sources; verification still checks chunk id, source and pages and that the summary is not verbatim (45/45 pass). Curation still started from verbatim excerpts located in the chunks.
 - Spec 07 imports `hybrid_search`, `get_knowledge_graph` and the `KnowledgeGraph` methods named in the design; keep those signatures stable.
 - 1.1 and 1.2 run in parallel (`.gitignore` versus `requirements.txt`, `config.py`, `.env.example`). 2.1 and 4.1 run in parallel: the graph engine needs only `sources.json`, not ingested chunks. 4.2 needs ingested chunks and the retriever.
 

@@ -1,5 +1,5 @@
 import { AlertTriangle, ArrowRight, Check, Copy, Loader2, LocateFixed, MapPin, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import { LiveCamera } from "@/components/media/LiveCamera";
@@ -13,6 +13,9 @@ import { complaintsService } from "@/services/complaintsService";
 import { errorMessage } from "@/utils/messages";
 
 import { buildReportForm, needsSafetyReason, useReportDraft, type ReportLanguage } from "./ReportDraft";
+
+// Leaflet is loaded only when the reporter reaches the location step.
+const LocationMap = lazy(() => import("./LocationMap"));
 
 const SAFETY_REASONS = [
   "Approaching the hazard to take a photo is unsafe",
@@ -144,11 +147,25 @@ export function LocationStep() {
             <span>{draft.device.latitude.toFixed(5)}, {draft.device.longitude.toFixed(5)} · accuracy about {draft.device.accuracy} m
               {draft.device.accuracy > 100 ? <span className="block text-warning">Accuracy is low. Move into the open or add a landmark.</span> : null}</span></p>
         ) : <p className="text-sm text-muted-foreground">Location not captured yet.</p>}
-        {state === "denied" ? <p role="alert" className="text-sm">Location permission was denied. Enter the place below or use a safety exception.</p> : null}
-        {state === "unavailable" ? <p role="alert" className="text-sm">Location is unavailable right now. Try again, enter the place below or use a safety exception.</p> : null}
+        {state === "denied" ? <p role="alert" className="text-sm">Location permission was denied. Tap the map below, enter the coordinates or use a safety exception.</p> : null}
+        {state === "unavailable" ? <p role="alert" className="text-sm">Location is unavailable right now. Try again, tap the map below, enter the coordinates or use a safety exception.</p> : null}
         <Button variant="secondary" className="w-full" onClick={locate} disabled={state === "locating"}>
           {state === "locating" ? <Loader2 className="animate-spin" /> : <LocateFixed />}{draft.device ? "Update my location" : "Use my current location"}
         </Button>
+      </div>
+      <div className="space-y-2">
+        <Suspense fallback={<div className="flex h-64 items-center justify-center rounded-lg border bg-muted text-sm text-muted-foreground">Loading map…</div>}>
+          <LocationMap
+            device={draft.device ? { latitude: draft.device.latitude, longitude: draft.device.longitude } : null}
+            accuracy={draft.device?.accuracy ?? null}
+            pin={elsewhere ? draft.manual : null}
+            onPick={(point) => { setElsewhere(true); setManual(String(point.latitude), String(point.longitude)); }}
+          />
+        </Suspense>
+        <p className="text-xs text-muted-foreground">
+          Tap the map to mark where the problem is. You can do this from where you are; never move closer to a hazard.
+          The public map shows only an approximate area, never your exact pin.
+        </p>
       </div>
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" className="mt-1 size-4" checked={elsewhere} onChange={(e) => { setElsewhere(e.target.checked); if (!e.target.checked) update({ manual: null }); }} />

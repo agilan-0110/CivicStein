@@ -2,7 +2,7 @@ import { ArrowRight, FileText, Map, Mic } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { EmptyState, ErrorState, LoadingScreen, SafetyNotice, SimulatedNotice, UpcomingTag } from "@/components/States";
+import { EmptyState, ErrorState, LoadingScreen, SafetyNotice, SimulatedNotice } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthContext";
 import { ReportList } from "@/features/citizen/MyReports";
@@ -41,9 +41,9 @@ export function CitizenHome() {
         <Link to="/citizen/reports" className="space-y-2 rounded-lg border bg-card p-4 hover:border-primary">
           <FileText className="size-5" aria-hidden="true" /><p className="font-semibold">Track a report</p><p className="text-sm text-muted-foreground">Status and updates</p>
         </Link>
-        <div aria-disabled="true" className="space-y-2 rounded-lg border bg-card p-4">
-          <Map className="size-5" aria-hidden="true" /><p className="font-semibold">Nearby issues</p><p className="text-sm text-muted-foreground">Public infrastructure map</p><UpcomingTag />
-        </div>
+        <Link to="/citizen/map" className="space-y-2 rounded-lg border bg-card p-4 hover:border-primary">
+          <Map className="size-5" aria-hidden="true" /><p className="font-semibold">Nearby issues</p><p className="text-sm text-muted-foreground">Public infrastructure map</p>
+        </Link>
       </section>
 
       <section aria-labelledby="categories-heading" className="space-y-3">

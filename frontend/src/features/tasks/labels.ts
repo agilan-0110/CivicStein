@@ -1,3 +1,4 @@
+import { domainLabel } from "@/features/incidents/shared";
 import type { PublicStatus, TaskStatus, TaskType } from "@/types/tasks";
 
 type Tone = "neutral" | "info" | "success" | "warning" | "critical" | "brand";
@@ -33,3 +34,7 @@ export const BAND_TONE: Record<string, Tone> = { critical: "critical", high: "wa
 
 export const actionError = (status: number) =>
   status === 403 ? "Not permitted for your role or department." : status === 409 ? "The task changed or a rule blocks this step." : "";
+
+/** Who confirms a finished step: the owning department's supervisor (never the submitter) or an administrator. */
+export const verifierText = (department: string) =>
+  `A ${domainLabel(department)} supervisor (not the person who submitted the work) or an administrator reviews the evidence and verifies completion.`;

@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Megaphone, XCircle } from "lucide-react";
+import { CheckCircle2, Megaphone, XCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { IncidentTabs } from "@/features/incidents/IncidentTabs";
 import { ReasonDialog, useConsoleBase, workflowErrorMessage } from "@/features/incidents/shared";
 import { tasksService } from "@/services/tasksService";
 import type { ClosureCheck } from "@/types/tasks";
@@ -15,7 +16,7 @@ const GATE_LABELS: Record<string, string> = {
   incident_open: "Incident is open",
   approved_plan: "Repair plan approved",
   all_tasks_finished: "All tasks finished",
-  mandatory_tasks_satisfied: "Mandatory tasks satisfied",
+  mandatory_tasks_satisfied: "Required tasks done",
   required_evidence: "Required repair evidence",
   verification: "Supervisor verification recorded",
 };
@@ -46,19 +47,20 @@ export function ClosurePage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to={`${base}/incidents/${reference}/repair`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" aria-hidden="true" />Repair plan
-        </Link>
-        <h1 className="mt-2 text-2xl font-bold">Resolution verification and closure</h1>
         <p className="font-mono text-sm text-muted-foreground">{check.incident_reference} · {check.status}</p>
+        <h1 className="mt-1 text-2xl font-bold">Resolution verification and closure</h1>
       </div>
+      <IncidentTabs reference={check.incident_reference} current="closure" />
       {notice ? <InlineAlert tone="success">{notice}</InlineAlert> : null}
       {error ? <InlineAlert>{error}</InlineAlert> : null}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader>
             <CardTitle>Closure gates</CardTitle>
-            <CardDescription>Checked on the server. Every gate must pass before an authorized supervisor can close the incident.</CardDescription>
+            <CardDescription>
+              Checked on the server. Every check must pass: an approved plan, every required task finished and verified by a
+              supervisor, and the required repair evidence. Then a supervisor of an involved department or an administrator can close the incident.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="space-y-3">
@@ -83,7 +85,7 @@ export function ClosurePage() {
             </ul>
             {check.cancelled_mandatory.length ? (
               <InlineAlert tone="info" className="mt-4">
-                Mandatory tasks cancelled as not required (recorded in the closure decision): {check.cancelled_mandatory.join(", ")}
+                Required tasks cancelled as not needed (recorded in the closure decision): {check.cancelled_mandatory.join(", ")}
               </InlineAlert>
             ) : null}
             <div className="mt-4 flex flex-wrap items-center gap-3">

@@ -58,7 +58,7 @@ describe("OfficialOverview", () => {
     expect(screen.getByTestId("band-high")).toHaveTextContent("2");
     expect(screen.getByTestId("band-unscored")).toHaveTextContent("1");
     expect(screen.getByTestId("intel-complete")).toHaveTextContent("complete 2");
-    expect(screen.getByTestId("intel-stale")).toHaveTextContent("stale 1");
+    expect(screen.getByTestId("intel-stale")).toHaveTextContent("may be out of date 1");
     expect(screen.getByRole("link", { name: "View by priority" })).toHaveAttribute("href", "/official/incidents?sort=priority");
   });
   it("shows an error with retry when the API fails", async () => {

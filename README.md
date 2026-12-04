@@ -48,7 +48,8 @@ npm run dev                           # http://localhost:5173, proxies /api to t
 ```
 
 Staff accounts are created by an administrator in **Administration > Users**, which issues a
-single-use activation link. See `docs/ENVIRONMENT.md` for every setting.
+single-use activation link. See `docs/ENVIRONMENT.md` for every setting and `docs/DEPLOYMENT.md`
+for the Render deployment, judge accounts and free-tier limitations.
 ## Hackathon
 
 - **Event:** Kiroween
@@ -65,6 +66,7 @@ Under active development. Implemented so far (Specs 01 to 10 in `.kiro/specs/`):
 
 - Phase 6: stabilization. A synthetic leak, road damage and waterlogging scenario passed all 20 steps on the live stack (real API, Supabase, Groq and Gemini). Browser acceptance checks passed 28/28. Retrieval now abstains on unrelated queries.
 - Pre-deployment checkpoint: supervisors can correct the departments in a repair plan before approval (AI classification is advisory). Live PostgreSQL races for plan approval, task transitions and closure each have exactly one winner. Browser tests cover plan approval, repair photo upload and independent verification.
+- Release readiness: Render free-tier configuration (`render.yaml`, build-time model download, one process) and a deployment guide in `docs/DEPLOYMENT.md`. The public deployment has not been smoke-tested yet. Graph edges citing sources without redistribution rights now carry independently worded summaries, not quotations.
 
 Not yet done: community "I'm also affected" participation, notifications, SLA escalation records and deployment. See `docs/KIRO_USAGE.md` for actual test results and limitations.
 

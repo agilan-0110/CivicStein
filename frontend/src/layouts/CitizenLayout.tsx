@@ -8,9 +8,9 @@ import { useArea } from "@/theme/ThemeProvider";
 
 const NAV = [
   { to: "/citizen", label: "Home", icon: Home, end: true },
-  { to: null, label: "Map", icon: Map },
-  { to: "/citizen/reports", label: "Reports", icon: FileText },
-  { to: "/citizen/profile", label: "Profile", icon: UserRound },
+  { to: "/citizen/map", label: "Map", icon: Map, end: false },
+  { to: "/citizen/reports", label: "Reports", icon: FileText, end: false },
+  { to: "/citizen/profile", label: "Profile", icon: UserRound, end: false },
 ] as const;
 
 /** Mobile-first citizen shell with a bottom tab bar. */
@@ -27,30 +27,23 @@ export function CitizenLayout() {
         <ul className="mx-auto grid max-w-2xl grid-cols-4">
           {NAV.map((item) => (
             <li key={item.label}>
-              {item.to ? (
-                <NavLink
-                  to={item.to}
-                  end={"end" in item}
-                  className={({ isActive }) =>
-                    cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium",
-                      isActive ? "text-foreground" : "text-muted-foreground")
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span className={cn("rounded-full px-4 py-1", isActive && "bg-primary text-primary-foreground")}>
-                        <item.icon className="size-5" aria-hidden="true" />
-                      </span>
-                      {item.label}
-                    </>
-                  )}
-                </NavLink>
-              ) : (
-                <span className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs text-muted-foreground/70" aria-disabled="true" title="Available in a later release">
-                  <span className="px-4 py-1"><item.icon className="size-5" aria-hidden="true" /></span>
-                  {item.label}
-                </span>
-              )}
+              <NavLink
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn("flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium",
+                    isActive ? "text-foreground" : "text-muted-foreground")
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className={cn("rounded-full px-4 py-1", isActive && "bg-primary text-primary-foreground")}>
+                      <item.icon className="size-5" aria-hidden="true" />
+                    </span>
+                    {item.label}
+                  </>
+                )}
+              </NavLink>
             </li>
           ))}
         </ul>

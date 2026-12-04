@@ -69,7 +69,9 @@ describe("breadcrumbTrail", () => {
     expect(breadcrumbTrail("/official/incidents/INC-2026-AAAA2222/repair", "/official/incidents"))
       .toEqual(["INC-2026-AAAA2222", "Repair plan"]);
     expect(breadcrumbTrail("/official/incidents/INC-2026-AAAA2222/intelligence/risks", "/official/incidents"))
-      .toEqual(["INC-2026-AAAA2222", "Intelligence", "Risks"]);
+      .toEqual(["INC-2026-AAAA2222", "Incident analysis", "Future risks"]);
+    expect(breadcrumbTrail("/official/incidents/INC-2026-AAAA2222/analysis", "/official/incidents"))
+      .toEqual(["INC-2026-AAAA2222", "Incident analysis"]);
   });
 });
 

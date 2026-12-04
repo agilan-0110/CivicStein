@@ -28,8 +28,8 @@ function TaskNode({ data }: NodeProps<Node<TaskNodeData>>) {
         <Badge tone={status.tone}>{status.label}</Badge>
       </div>
       <p className="mt-1 font-semibold text-foreground">{t.title}</p>
-      <p className="mt-1 text-muted-foreground">{domainLabel(t.department)} · {TASK_TYPE[t.task_type]}{t.mandatory ? " · mandatory" : ""}</p>
-      {t.blocked_by.length ? <p className="mt-1 text-amber-700 dark:text-amber-300">Waiting on {t.blocked_by.join(", ")}</p> : null}
+      <p className="mt-1 text-muted-foreground">{domainLabel(t.department)} · {TASK_TYPE[t.task_type]}{t.mandatory ? " · required" : ""}</p>
+      {t.blocked_by.length ? <p className="mt-1 text-amber-700 dark:text-amber-300">Waiting for: {t.blocked_by.join(", ")}</p> : null}
       <Handle type="source" position={Position.Right} />
     </div>
   );
@@ -61,7 +61,7 @@ export default function RepairGraphView({ graph, base }: { graph: RepairGraph; b
       markerEnd: { type: MarkerType.ArrowClosed },
       animated: d.kind === "mandatory" && !d.satisfied,
       style: { strokeDasharray: d.kind === "advisory" ? "6 4" : undefined, stroke: d.satisfied ? "#16A34A" : "#9CA3AF" },
-      label: d.kind === "advisory" ? "advisory" : undefined,
+      label: d.kind === "advisory" ? "recommended first" : undefined,
     }));
     return { nodes, edges };
   }, [graph]);
@@ -77,8 +77,8 @@ export default function RepairGraphView({ graph, base }: { graph: RepairGraph; b
       </div>
       <ul className="flex flex-wrap gap-4 text-xs text-muted-foreground" aria-label="Legend">
         <li><span className="mr-1 inline-block h-0.5 w-6 bg-[#16A34A] align-middle" />Prerequisite satisfied</li>
-        <li><span className="mr-1 inline-block h-0.5 w-6 bg-[#9CA3AF] align-middle" />Mandatory, not yet satisfied</li>
-        <li><span className="mr-1 inline-block w-6 border-t-2 border-dashed border-[#9CA3AF] align-middle" />Advisory</li>
+        <li><span className="mr-1 inline-block h-0.5 w-6 bg-[#9CA3AF] align-middle" />Must be completed first (not done yet)</li>
+        <li><span className="mr-1 inline-block w-6 border-t-2 border-dashed border-[#9CA3AF] align-middle" />Recommended first (advisory)</li>
         <li><span className="mr-1 inline-block size-3 rounded border border-critical align-middle" />Safety intervention</li>
         <li>Click a task to open it. Tasks in the same column can run in parallel.</li>
       </ul>

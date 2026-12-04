@@ -55,8 +55,8 @@ export function IncidentList() {
           <option value="merged">Merged</option>
           <option value="all">All statuses</option>
         </Select>
-        <Select aria-label="Domain" value={filters.domain} onChange={(e) => setFilters({ ...filters, domain: e.target.value, page: 1 })}>
-          <option value="">All domains</option>
+        <Select aria-label="Department" value={filters.domain} onChange={(e) => setFilters({ ...filters, domain: e.target.value, page: 1 })}>
+          <option value="">All departments</option>
           {DOMAINS.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}
         </Select>
         <Select aria-label="Sort" value={filters.sort}

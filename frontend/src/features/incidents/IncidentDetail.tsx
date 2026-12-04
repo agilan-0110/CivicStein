@@ -1,4 +1,4 @@
-import { GitMerge, History, RefreshCw, Scissors, Users, Wrench } from "lucide-react";
+import { GitMerge, History, RefreshCw, Scissors, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -13,6 +13,7 @@ import { AI_LABELS, formatTime, STATUS_LABELS } from "@/features/complaints/labe
 import { incidentsService } from "@/services/incidentsService";
 import type { Candidate, HistoryEntry, IncidentDetail as Detail, IncidentMember } from "@/types";
 
+import { IncidentTabs } from "./IncidentTabs";
 import { IntelligenceSummaryPanel } from "./intelligence/IntelligenceSummary";
 import {
   CANDIDATE_STATUS, canManageIncidents, domainLabel, formatDistance, formatPercent, GroupingNote, ReasonDialog, useConsoleBase, workflowErrorMessage,
@@ -48,7 +49,7 @@ function MembersTable({ members, canManage, selected, onToggle, onReprocess }: {
         <thead className="bg-muted/60 text-xs uppercase tracking-wider text-muted-foreground">
           <tr>
             {canManage ? <th scope="col" className="px-4 py-3"><span className="sr-only">Select for split</span></th> : null}
-            {["Complaint", "Domain", "Distance from centre", "GPS accuracy", "Received", "Status", "Joined"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}
+            {["Complaint", "Department", "Distance from centre", "GPS accuracy", "Received", "Status", "Joined"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}
             {canManage ? <th scope="col" className="px-4 py-3 font-semibold">Actions</th> : null}
           </tr>
         </thead>
@@ -88,7 +89,7 @@ function MembersTable({ members, canManage, selected, onToggle, onReprocess }: {
 }
 
 function CandidatesList({ candidates, base }: { candidates: Candidate[]; base: string }) {
-  if (candidates.length === 0) return <p className="text-sm text-muted-foreground">No correlation candidates involve this incident.</p>;
+  if (candidates.length === 0) return <p className="text-sm text-muted-foreground">No pairwise comparison involves this incident.</p>;
   return (
     <ul className="space-y-2">
       {candidates.map((c) => (
@@ -96,12 +97,12 @@ function CandidatesList({ candidates, base }: { candidates: Candidate[]; base: s
           <div>
             <p className="font-mono font-semibold">{c.complaint.reference} ↔ {c.related_complaint.reference}</p>
             <p className="text-xs text-muted-foreground">
-              Heuristic score {formatPercent(c.total_score)}/100 · {formatDistance(c.distance_m)} apart{c.cross_category ? " · cross-category" : ""}
+              Strength of connection {formatPercent(c.total_score)}/100 · {formatDistance(c.distance_m)} apart{c.cross_category ? " · different departments" : ""}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Badge tone={CANDIDATE_STATUS[c.status].tone}>{CANDIDATE_STATUS[c.status].label}</Badge>
-            <Button asChild size="sm" variant="outline"><Link to={`${base}/correlations/${c.id}`}>Open breakdown</Link></Button>
+            <Button asChild size="sm" variant="outline"><Link to={`${base}/correlations/${c.id}`}>Open review</Link></Button>
           </div>
         </li>
       ))}
@@ -128,7 +129,7 @@ function Timeline({ items }: { items: HistoryEntry[] }) {
   );
 }
 
-/** Screen 16: incident detail with members, candidates, history and supervisor actions. */
+/** Screen 16: incident overview with members, connections, history and supervisor actions. */
 export function IncidentDetail() {
   const { reference = "" } = useParams();
   const base = useConsoleBase();
@@ -199,12 +200,6 @@ export function IncidentDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           {detail.pending_candidates > 0 ? <Button asChild><Link to={`${base}/correlations`}>Review proposals</Link></Button> : null}
-          {detail.status !== "merged" ? (
-            <>
-              <Button asChild variant="outline"><Link to={`${base}/incidents/${detail.reference}/repair`}><Wrench />Repair plan</Link></Button>
-              <Button asChild variant="outline"><Link to={`${base}/incidents/${detail.reference}/closure`}>Closure</Link></Button>
-            </>
-          ) : null}
           {canManage && open ? (
             <>
               <Button variant="outline" onClick={() => setDialog("merge")}><GitMerge />Merge into…</Button>
@@ -217,6 +212,7 @@ export function IncidentDetail() {
         </div>
       </div>
 
+      <IncidentTabs reference={detail.reference} current="overview" merged={detail.status === "merged"} />
       <GroupingNote text={detail.note} />
       {notice ? <InlineAlert tone="success">{notice}</InlineAlert> : null}
       {error ? <InlineAlert>{error}</InlineAlert> : null}
@@ -239,14 +235,16 @@ export function IncidentDetail() {
           </Card>
           <Card>
             <CardHeader>
-              <CardTitle>Correlation candidates</CardTitle>
-              <CardDescription>Scores are explainable heuristics, not probabilities.</CardDescription>
+              <CardTitle>Why these reports are grouped</CardTitle>
+              <CardDescription>
+                Strength of connection is an explainable heuristic, not a probability. The Incident Analysis tab explains each signal in plain language.
+              </CardDescription>
             </CardHeader>
             <CardContent><CandidatesList candidates={candidates} base={base} /></CardContent>
           </Card>
         </div>
         <div className="min-w-0 space-y-6">
-          <IntelligenceSummaryPanel reference={detail.reference} base={base} />
+          <IntelligenceSummaryPanel reference={detail.reference} base={base} reanalyzable={open} />
           <Card className="h-fit">
             <CardHeader>
               <CardTitle className="flex items-center gap-2"><History className="size-4" aria-hidden="true" />History and audit</CardTitle>

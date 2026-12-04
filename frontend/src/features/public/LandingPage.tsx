@@ -31,7 +31,8 @@ const PORTAL_LINKS: { to: string; title: string; text: string; icon: LucideIcon 
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
               CivicStein turns separate citizen observations into connected infrastructure investigations, so departments
-              can find root causes, anticipate cascading risks and coordinate evidence-based repairs.
+              can investigate possible underlying causes, anticipate problems that could happen next and coordinate
+              evidence-based repairs.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg"><Link to="/register">Create a citizen account<ArrowRight /></Link></Button>

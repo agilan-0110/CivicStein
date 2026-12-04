@@ -1,0 +1,20 @@
+# Repository-root build context for backend/Dockerfile. Only backend/ and knowledge metadata are copied,
+# but exclude everything sensitive or bulky so it never enters the build context.
+**/.env
+**/.env.*
+!**/.env.example
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.hypothesis/
+**/.coverage
+**/htmlcov/
+**/.cache/
+**/node_modules/
+frontend/
+knowledge/documents/
+backend/tests/
+evaluation/
+docs/
+.git/

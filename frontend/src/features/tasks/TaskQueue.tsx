@@ -77,7 +77,7 @@ export function TaskQueue() {
                       <td className="p-2">{domainLabel(t.department)}</td>
                       <td className="p-2">
                         <Badge tone={t.safety ? "critical" : "neutral"}>{TASK_TYPE[t.task_type]}</Badge>
-                        {t.mandatory ? <span className="ml-1 text-xs text-muted-foreground">mandatory</span> : null}
+                        {t.mandatory ? <span className="ml-1 text-xs text-muted-foreground">required for closure</span> : null}
                       </td>
                       <td className="p-2"><Badge tone={BAND_TONE[t.priority_band]}>{t.priority_band}</Badge></td>
                       <td className="p-2"><Badge tone={TASK_STATUS[t.status].tone}>{TASK_STATUS[t.status].label}</Badge></td>

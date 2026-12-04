@@ -18,7 +18,7 @@
         "page_start": null,
         "page_end": null,
         "section": "About water main breaks > Reporting water main breaks and water quality issues",
-        "excerpt": "If you see water running from streets or sidewalks, it could be a main break!"
+        "summary": "Water flowing out of a street or footpath is described as a possible sign of a water main break."
       }
     },
     {
@@ -37,7 +37,7 @@
         "page_start": 93,
         "page_end": 93,
         "section": "CHAPTER 4 > 4.3 TRANSMISSION THROUGH PIPES > 4.3.1 PROBLEMS IN TRANSMISSION MAINS > 4.3.1.1 Leakage",
-        "excerpt": "This leads to reduced supply and loss of pressure."
+        "summary": "Leakage in the distribution system is described as reducing supply and lowering pressure."
       }
     },
     {
@@ -57,7 +57,7 @@
         "page_start": null,
         "page_end": null,
         "section": "About water main breaks",
-        "excerpt": "In extreme cases, the water can cause sinkholes and flooding."
+        "summary": "The page notes that, in extreme cases, water from a main break can produce sinkholes and flooding."
       }
     },
     {
@@ -76,7 +76,7 @@
         "page_start": null,
         "page_end": null,
         "section": "About water main breaks",
-        "excerpt": "On the surface, main breaks can look like water bubbling up out of the street. In extreme cases, the water can cause sinkholes and flooding."
+        "summary": "A main break may show as water rising out of the street, and in extreme cases can cause flooding."
       }
     },
     {
@@ -97,7 +97,7 @@
         "page_start": 34,
         "page_end": 34,
         "section": "CHAPTER 1 > 1.2 OPERATION & MAINTENANCE SCENARIO > 1.2.1 UNACCOUNTED FOR WATER (UFW)",
-        "excerpt": "the external pollution may get sucked into the system through points of leak, during nonsupply hours when the system is not under pressure, causing health hazards."
+        "summary": "When pipes are not pressurised during intermittent supply, outside pollution can enter through leak points and create a health hazard."
       }
     },
     {
@@ -117,7 +117,7 @@
         "page_start": null,
         "page_end": null,
         "section": "About water main breaks > How water main breaks happen",
-        "excerpt": "Other factors that can contribute to a main break include pipe age, pipe material, soil conditions, pipe corrosion, and ground movement."
+        "summary": "Pipe age, material, corrosion, soil conditions and ground movement are listed as factors that can contribute to a main break."
       }
     },
     {
@@ -136,7 +136,7 @@
         "page_start": 93,
         "page_end": 93,
         "section": "CHAPTER 4 > 4.3 TRANSMISSION THROUGH PIPES > 4.3.1 PROBLEMS IN TRANSMISSION MAINS > 4.3.1.1 Leakage",
-        "excerpt": "The leakages can be either visible or invisible. In the case of invisible leaks sections of pipeline can be isolated and search carried out for location of leaks."
+        "summary": "Leaks may be visible or hidden; for hidden leaks the manual describes isolating pipeline sections and searching them to locate the leak."
       }
     },
     {
@@ -155,7 +155,7 @@
         "page_start": 98,
         "page_end": 98,
         "section": "CHAPTER 4 > 4.3 TRANSMISSION THROUGH PIPES > 4.3.4 MAINTENANCE OF PIPELINES > 4.3.4.1 Main Breaks",
-        "excerpt": "After a pipe break is located, determine which valve is to be closed to isolate the section where the break has occurred."
+        "summary": "Once a break is located, the manual describes choosing which valve to close so the damaged section can be isolated."
       }
     },
     {
@@ -175,7 +175,7 @@
         "page_start": 1,
         "page_end": 1,
         "section": null,
-        "excerpt": "Leaks or breaks are repaired with clamping devices while the water main(s) remain under positive pressure. This practice presents a low potential for contamination."
+        "summary": "The guidance describes repairing leaks with clamps while the main stays under positive pressure, which it rates as a low contamination risk."
       }
     },
     {
@@ -194,7 +194,7 @@
         "page_start": null,
         "page_end": null,
         "section": "About water main breaks",
-        "excerpt": "A water main break is a crack or hole in one of these pipes."
+        "summary": "A main break is described as a crack or hole in a distribution pipe."
       }
     },
     {
@@ -232,7 +232,7 @@
         "page_start": 83,
         "page_end": 84,
         "section": "4 Technical considerations > 4.4 Drainage",
-        "excerpt": "if surface water penetrates into the road body, it reduces the load bearing capacity of the pavement, which may cause further damage to the road."
+        "summary": "Surface water that enters the road body is described as lowering the pavement's load-bearing capacity and possibly causing further damage."
       }
     },
     {
@@ -350,7 +350,7 @@
         "page_start": 84,
         "page_end": 85,
         "section": "4 Technical considerations > 4.4 Drainage",
-        "excerpt": "Standing water at the edge of the road softens the shoulders and also causes water to penetrate the road pavement, resulting in loss of bearing capacity of the shoulders and the road carriageway."
+        "summary": "Water standing at the road edge is described as softening the shoulders and seeping into the pavement, reducing the bearing capacity of shoulder and carriageway."
       }
     },
     {
@@ -390,7 +390,7 @@
         "page_start": 73,
         "page_end": 74,
         "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.4 Removal of Sediment > 4.12.4.1 Sediment is present on all urban",
-        "excerpt": "As with solid waste, sediments also greatly reduce flows. The duration of local flooding increases proportionately, with the extent to which the cross-section of the channel was filled with sediment."
+        "summary": "Sediment and solid waste in drains are described as reducing flow, with local flooding lasting longer the more the channel cross-section is filled."
       }
     },
     {
@@ -410,7 +410,7 @@
         "page_start": 74,
         "page_end": 74,
         "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.4 Removal of Sediment > 4.12.4.2 Due to non-availability of adequate",
-        "excerpt": "frequent deposit of sediments will result and ultimately result in a loss of capacity to accommodate the flows during high intensity monsoon rainfall"
+        "summary": "Repeated sediment deposits are described as gradually reducing drain capacity during intense monsoon rainfall."
       }
     },
     {
@@ -429,7 +429,7 @@
         "page_start": 73,
         "page_end": 73,
         "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.3 Removal of Solid Waste > 4.12.3.1 Solid waste disposal and its proper",
-        "excerpt": "Solid waste increases hydraulic roughness, causes blockage and generally reduces flow capacity."
+        "summary": "Solid waste in drains is described as increasing roughness, causing blockages and reducing flow capacity."
       }
     },
     {
@@ -448,7 +448,7 @@
         "page_start": 82,
         "page_end": 83,
         "section": "4 Technical considerations > 4.4 Drainage",
-        "excerpt": "When carrying out drainage maintenance, it is important that the reasons for the damages are fully understood. When surveying, it is essential to establish the exact cause and effect of any drainage failures."
+        "summary": "The manual advises understanding why drainage has failed and establishing the cause and effect during the survey before maintenance."
       }
     },
     {
@@ -468,7 +468,7 @@
         "page_start": 74,
         "page_end": 74,
         "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.4 Removal of Sediment > 4.12.4.3 Lack of preventive maintenance of",
-        "excerpt": "Pre-monsoon desilting of all major drains will be completed by March 31 each year, ii) Besides the pre-monsoon de-silting of drains, the periodicity of cleaning drains should be worked out, based on the local conditions."
+        "summary": "The guidelines call for pre-monsoon desilting of major drains and regular drain cleaning set by local conditions."
       }
     },
     {
@@ -506,7 +506,7 @@
         "page_start": 22,
         "page_end": 23,
         "section": "CHAPTER – 5 > 32.4 The routine maintenance standards shall meet the following minimum",
-        "excerpt": "Potholes on the road surface to be repaired soon after these appear or brought to his notice"
+        "summary": "The procedure requires potholes to be repaired promptly after they appear or are reported."
       }
     },
     {
@@ -584,7 +584,7 @@
         "page_start": 88,
         "page_end": 89,
         "section": "4 Technical considerations > 4.4 Drainage",
-        "excerpt": "surface water often carries a lot of silt and if not properly built, the drain can silt up quickly"
+        "summary": "Surface water often carries silt, and drains that are not built properly can silt up quickly."
       }
     },
     {
@@ -668,7 +668,7 @@
         "page_start": 7,
         "page_end": 8,
         "section": "Chapter III",
-        "excerpt": "All electrical equipment shall be installed above the Highest Flood Level and where such equipment is not possible to be installed above Highest Flood Level, it shall be ensured that there is no seepage or leakage or logging of water."
+        "summary": "The regulations require electrical equipment above the highest flood level, or protection against water seepage, leakage or logging where that is not possible."
       }
     },
     {
@@ -687,7 +687,7 @@
         "page_start": 10,
         "page_end": 10,
         "section": "Chapter III",
-        "excerpt": "The street or pillar boxes shall be erected with the live parts at least 0.6 metre above the ground level or above the flood level of the local site condition, whichever is higher."
+        "summary": "Street and pillar boxes must have live parts at least 0.6 m above ground or above the local flood level, whichever is higher."
       }
     },
     {
@@ -707,7 +707,7 @@
         "page_start": 2,
         "page_end": 2,
         "section": "Chapter I",
-        "excerpt": "“danger” means risk to health or life or any part of body from electric shock, burn or other injuries to person, or property, or from fire or explosion"
+        "summary": "The regulations define danger as risk to people or property from electric shock, burns, other injury, fire or explosion."
       }
     },
     {
@@ -726,7 +726,7 @@
         "page_start": 8,
         "page_end": 8,
         "section": "Chapter III",
-        "excerpt": "shall be so insulated and protected by the supplier as to be secured under all ordinary conditions against electrical, mechanical, chemical or other injury to the insulation."
+        "summary": "Supply lines must be insulated and protected so that ordinary conditions do not damage the insulation."
       }
     },
     {
@@ -746,7 +746,7 @@
         "page_start": 2,
         "page_end": 2,
         "section": "Chapter I",
-        "excerpt": "“covered with insulating material” means adequately covered with insulating material of such quality and thickness as to prevent danger"
+        "summary": "The regulations define adequate insulating cover as material of a quality and thickness that prevents danger."
       }
     },
     {
@@ -765,7 +765,7 @@
         "page_start": 8,
         "page_end": 8,
         "section": "Chapter III",
-        "excerpt": "The service lines placed by the supplier on the premises of a consumer which are underground or which are accessible shall be so insulated and protected by the supplier"
+        "summary": "Underground or accessible service lines on consumer premises must be insulated and protected by the supplier."
       }
     },
     {
@@ -785,7 +785,7 @@
         "page_start": 10,
         "page_end": 10,
         "section": "Chapter III",
-        "excerpt": "such electric supply line shall be periodically inspected and tested where accessible, and the result of each such inspection and test shall be duly recorded by the supplier or the owner."
+        "summary": "Accessible supply lines must be inspected and tested periodically, and each result recorded."
       }
     },
     {
@@ -805,7 +805,7 @@
         "page_start": 5,
         "page_end": 5,
         "section": "Chapter II",
-        "excerpt": "the Electrical Safety Officer shall carryout recommended periodic tests as per the relevant standards, and inspect such installations at intervals not exceeding one year"
+        "summary": "An electrical safety officer is to carry out periodic tests and inspect installations at least once a year."
       }
     },
     {
@@ -824,7 +824,7 @@
         "page_start": 7,
         "page_end": 8,
         "section": "Chapter III",
-        "excerpt": "All electrical equipment shall be installed above the Highest Flood Level and where such equipment is not possible to be installed above Highest Flood Level, it shall be ensured that there is no seepage or leakage or logging of water."
+        "summary": "Electrical equipment should sit above the highest flood level or be protected against water seepage and logging."
       }
     },
     {
@@ -843,7 +843,7 @@
         "page_start": 8,
         "page_end": 8,
         "section": "Chapter III",
-        "excerpt": "shall be so insulated and protected by the supplier as to be secured under all ordinary conditions against electrical, mechanical, chemical or other injury to the insulation."
+        "summary": "Supply lines must be insulated and protected against electrical, mechanical or chemical damage under ordinary conditions."
       }
     },
     {
@@ -862,7 +862,7 @@
         "page_start": 29,
         "page_end": 29,
         "section": "Chapter 10 provides the chapter-wise > 1.2 Urban Flooding is Different > 1.2.3 Urban areas are also centres of",
-        "excerpt": "Major cities in India have witnessed loss of life and property, disruption in transport and power and incidence of epidemics."
+        "summary": "Urban flooding in Indian cities is described as causing loss of life and property and disrupting transport and power."
       }
     },
     {
@@ -881,7 +881,7 @@
         "page_start": 9,
         "page_end": 9,
         "section": "2 EESL Managing Director told ET",
-        "excerpt": "it must be determined whether existing poles can be used with replacement of only luminaires, or if the ground needs to be dug up for laying cables."
+        "summary": "Projects must decide whether existing poles can be reused with new luminaires or whether new cables need to be laid underground."
       }
     },
     {
@@ -901,7 +901,7 @@
         "page_start": 12,
         "page_end": 12,
         "section": "3 Source: New York State Energy Research and Development Authority",
-        "excerpt": "highlights the importance and purpose of street and outdoor lighting in: Allowing users of vehicles to proceed safely, leading to fewer accidents and fatalities"
+        "summary": "Street lighting is described as helping vehicle users travel safely, with fewer accidents and deaths."
       }
     },
     {
@@ -921,7 +921,7 @@
         "page_start": 21,
         "page_end": 22,
         "section": "8 Warranty certificate for performance",
-        "excerpt": "EESL can collect samples from Field or from the lot offered for inspection at manufacturer’s works for testing as per IS: 16107 in a NABL Accredited Lab."
+        "summary": "Luminaire samples may be taken from the field or from a supply lot and tested to IS 16107 in an accredited laboratory."
       }
     },
     {

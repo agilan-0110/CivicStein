@@ -234,3 +234,47 @@ Done directly in a regular Kiro agent chat. Phases 4 to 6 had already been commi
 Remaining notes:
 - `knowledge/graph/edges.json` quotes excerpts of up to 300 characters from sources marked non-redistributable. These are short attributed quotations, but they should be reviewed before a public release.
 - The running dev backend must be restarted to pick up the department-correction endpoint and the Phase 6 retrieval and provider fixes.
+
+## Phase 7: production deployment preparation (Spec 12, tasks 10 and 11)
+
+Done directly in a regular Kiro agent chat. Latest commit before this work: `ff1473c`. Nothing below is committed, and **no public deployment has been made or tested yet**.
+
+- **Licensing:** 33 of the 45 engineering graph edges cited sources marked `github_redistributable: false`. Their verbatim excerpts were replaced with independently worded summaries that keep the same source, chunk, page and conditions. The loader now rejects a quotation from a restricted source (`restricted_excerpt`). Verification checks the cited chunk, source and pages, and that the summary is not verbatim (45/45 pass). The graph UI labels these as "Source summary (paraphrased)". The three public-domain US federal sources keep verbatim excerpts. The graph version changed, so earlier intelligence results show as stale (`graph_version_changed`).
+- **Public map filter:** the category filter matched only the primary department. It now matches any involved department, with a test.
+- **Retrieval documentation:** the code comment, `docs/ENVIRONMENT.md` and Spec 12 claimed the Phase 6 evidence-gate thresholds were fixed before evaluation. They now say the thresholds were chosen after inspecting the existing evaluation queries.
+- **Browser check of the supervisor department correction** (`civicstein-e2e/correction.e2e.mjs`, synthetic incident `INC-2026-LYXMTUV4`): passed. The default proposal had no water-supply steps, the dialog refused to submit without a reason, and version 2 added water-supply inspection and repair.
+- **Render configuration** (`render.yaml`): native Python 3.11.9 runtime (so `knowledge/` at the repository root is available), build filters, a build-time model download (`scripts/prefetch_embedding_model.py`), `--workers 1`, proxy headers, health check, bounded pool, worker enabled, and all secrets as `sync: false` (adding `GROQ_API_KEY` and `GEMINI_API_KEY`). The static site gets a `Permissions-Policy` for camera, microphone and location. Referrer-Policy changed from `no-referrer` to `strict-origin-when-cross-origin`, so OpenStreetMap tile requests carry an origin as its tile policy asks.
+- **Dockerfile:** now built from the repository root so `knowledge/sources.json` and `knowledge/graph/` are included, with the model baked in. Restricted documents are excluded by a root `.dockerignore`. Not built: Docker is not installed here.
+- **Cold-start UX:** gateway, network and 503 errors now say the service may be starting up after a pause; storage and other server messages are unchanged. New `messages.test.ts`.
+- **Guide:** new `docs/DEPLOYMENT.md` covers the dashboard steps, environment variables, deployment order, smoke tests, judge accounts, troubleshooting, rollback and free-tier behaviour.
+
+| Check (Phase 7) | Result |
+|---|---|
+| Requirements install on Python 3.11.15 (temporary venv), `pip check` | no broken requirements |
+| `scripts/check_production_config.py` on 3.11 | production settings valid, docs disabled; debug, http origin, `*` origin, weak secret and insecure cookie each rejected |
+| `scripts/measure_runtime.py` on 3.11 (cold model cache) | app ready 8.3 s and 112 MB; graph 0.07 s and 114 MB; model download, load and first embed 36.6 s; peak 303 MB after one live hybrid search (6 hits). Measured on Windows, not on Render |
+| `scripts/prefetch_embedding_model.py` | model cached in 29.6 s; tokenizer then found offline |
+| Backend full suite | 594 passed, 10 skipped (opt-in live tests), 0 failed |
+| Frontend | 80 Vitest tests in 12 files; type-check, lint and production build pass |
+| Secret and tracked-file scan | no credentials, environment files, logs, media, screenshots or restricted documents tracked or pending; 5 pattern hits are test fixtures and placeholders |
+
+Not done: the Render services, the real API URL in the static-site rewrite, the public smoke tests and memory measurement on Render all require the dashboard and are listed in `docs/DEPLOYMENT.md`.
+
+## Final usability and release polish (Spec 12, task 12)
+Done directly in a regular Kiro agent chat, without sub-agents. Starting point: commit `bd1b1c0` plus the still-uncommitted Phase 7 files. Nothing below is committed. No backend code, API contract, algorithm, database schema or dependency changed.
+- **Citizen map, reproduced in the browser first:** the citizen "Map" tab was a disabled placeholder ("Available in a later release"), the home "Nearby issues" card was not a link, and the report location step (Screen 08) had no map at all. Leaflet itself worked: the public `/map` loaded OpenStreetMap tiles and markers. Fix: `/citizen/map` (and `/citizen/map/{ref}`) reuses the sanitized public map inside the citizen shell, with the same API and 3-decimal public coordinates. Screen 08 gained a lazily loaded map that shows only the reporter's own position, accuracy circle and pin; tapping it sets the problem location, which also gives a path when GPS permission is denied or unavailable. Leaflet maps are isolated stacking contexts so they never cover the fixed navigation.
+- **Incident navigation:** Overview | Incident Analysis | Repair Plan | Closure tabs on the four incident pages. New full-width `/incidents/{ref}/analysis` page (official and admin consoles) with eight sections, built only from the existing incident and intelligence endpoints. The Overview keeps a compact summary with a "View Incident Analysis" button; merge, split, proposal review and the earlier `intelligence/{tab}` views are retained.
+- **Plain language:** UI labels follow the agreed terminology table (for example "Reports are close together", "Strength of connection", "Possible underlying cause", "Problems that could happen next", "Supporting engineering references", "Must be completed first", "More investigation needed", "Department"). Numeric scores, weights, edge types and identifiers moved into collapsed "Technical details" sections. The public map filter is labelled "Department", and each card lists the other departments involved, so a match on a secondary department is visible. Signal words such as "Strong" or "Moderate" use display thresholds (0.67 and 0.34) chosen for wording only; they are not calibrated.
+- **Graph:** columns read reports → symptoms → possible causes → consequences and infrastructure → future risks, departments and actions; columns are vertically centred with one deterministic crossing-reduction pass (Property 18 still holds). Edges carry plain labels ("may cause", "may indicate", "may affect", "requires inspection", "handled by", "could lead to"); node colours separate observed, suspected (dashed, unverified) and conditional future items; edges can be selected; a "How to read this graph" box sits beside the selection details.
+- **Repair workflow wording:** every plan step and task states the responsible department, what must be completed first, the evidence required and who verifies (a supervisor of the owning department who did not submit the work, or an administrator). Task pages gained an "At a glance" block. All server-side constraints are unchanged.
+- **Stale and provider states:** the generated time is shown; the stale notice explains why the result may be out of date, who can request an update and what happens meanwhile; a running update over an existing version is announced while that version stays visible.
+- **One reanalysis:** the running backend reported `graph_version_changed` for synthetic demo incident `INC-2026-5V6EKXAV`, so a short-lived synthetic water-supply supervisor requested one reanalysis through `POST /incidents/{ref}/intelligence/generate` with a recorded reason, then was deactivated. Result: version 2, complete, graph `1:e4ab6209267fd194`, model `openai/gpt-oss-20b`, 2 possible causes, 5 references, 2 candidate risks, priority high; no longer stale. No other incident was reanalyzed. Closed incidents `INC-2026-DH6PZECV` and `INC-2026-PHCZL6J9` remain stale because only open incidents can be reanalyzed.
+
+| Check (release polish) | Result |
+|---|---|
+| Citizen map browser suite (`civicstein-e2e/citizen_map.e2e.mjs`; mobile and desktop; GPS granted, denied and unavailable) | 48 passed |
+| Analysis, graph, repair, roles, department correction dialog, public department filter, light and dark, mobile (`polish.e2e.mjs`) | 83 passed |
+| Loading, pending-update and provider-failure states (`polish_states.e2e.mjs`, intercepted responses in the browser only) | 3 passed |
+| Frontend Vitest | 84 passed in 13 files (new `IncidentAnalysisPage.test.tsx`) |
+| Type-check, lint, production build | pass |
+| Backend tests | not re-run: no backend code changed |

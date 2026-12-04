@@ -1,5 +1,5 @@
 import { CheckCircle2, Loader2, ShieldAlert, XCircle } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { EmptyState, ErrorState, InlineAlert, LoadingScreen } from "@/components/States";
@@ -16,18 +16,12 @@ import type { Candidate, CandidateStatus, ComplaintBrief, ComponentScore, Paged,
 import { errorMessage } from "@/utils/messages";
 
 import {
-  CANDIDATE_STATUS, domainLabel, formatDistance, formatPercent, GroupingNote, Pagination, ReasonField, useConsoleBase, workflowErrorMessage,
+  CANDIDATE_STATUS, domainLabel, formatDistance, formatPercent, GroupingNote, Pagination, ReasonField, TechnicalDetails, useConsoleBase, workflowErrorMessage,
 } from "./shared";
+import { describeSignal, signalStrength, SIGNALS } from "./signals";
 
 const PAGE_SIZE = 20;
 
-const COMPONENTS: { key: string; label: string; core: boolean }[] = [
-  { key: "spatial", label: "Spatial proximity", core: true },
-  { key: "dependency", label: "Infrastructure dependency", core: true },
-  { key: "semantic", label: "Text similarity", core: true },
-  { key: "temporal", label: "Time proximity", core: true },
-  { key: "history", label: "Historical pattern", core: false },
-];
 
 function evidenceText(value: unknown): string {
   if (value === null || value === undefined) return "—";
@@ -36,8 +30,14 @@ function evidenceText(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/** One component row: score bar, weight, missing flag, explanation and evidence. */
-export function ComponentRow({ label, core, component }: { label: string; core: boolean; component: ComponentScore | undefined }) {
+/**
+ * One signal: plain label and sentence first; the numeric score, weight, engine explanation and raw evidence sit in
+ * Technical details. Without `signal`, the engine explanation is shown as the sentence. `inline` drops the collapsible
+ * wrapper when the row is already inside a Technical details section.
+ */
+export function ComponentRow({ label, core, component, signal, technical, inline = false }: {
+  label: string; core: boolean; component: ComponentScore | undefined; signal?: string; technical?: string; inline?: boolean;
+}) {
   const missing = !component || component.missing || component.score === null;
   const score = missing ? 0 : component.score ?? 0;
   const pct = Math.round(score * 100);
@@ -46,10 +46,9 @@ export function ComponentRow({ label, core, component }: { label: string; core: 
     <li className="space-y-2 rounded-md border p-3" aria-label={label}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-semibold">{label}</p>
-        <p className="text-xs text-muted-foreground">
-          Weight {component?.weight !== null && component?.weight !== undefined ? `${Math.round(component.weight * 100)}%` : "—"}
-        </p>
+        {signal ? <Badge tone={signalStrength(component) === "Strong" ? "success" : "neutral"}>{signalStrength(component)}</Badge> : null}
       </div>
+      {signal ? <p className="text-sm text-muted-foreground">{describeSignal(signal, component)}</p> : null}
       {missing ? (
         <div>
           <Badge tone="warning">missing — not counted as evidence</Badge>
@@ -58,26 +57,36 @@ export function ComponentRow({ label, core, component }: { label: string; core: 
           </p>
         </div>
       ) : (
-        <div className="flex items-center gap-3">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-          </div>
-          <span className="w-14 text-right font-mono text-sm">{pct}/100</span>
+        <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
         </div>
       )}
-      {component?.explanation ? <p className="text-sm text-muted-foreground">{component.explanation}</p> : null}
-      {evidence.length > 0 ? (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-          {evidence.map(([key, value]) => (
-            <div key={key} className="contents">
-              <dt className="text-muted-foreground">{key.replace(/_/g, " ")}</dt>
-              <dd className="break-all font-mono">{evidenceText(value)}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+      {!signal && component?.explanation ? <p className="text-sm text-muted-foreground">{component.explanation}</p> : null}
+      <Technical inline={inline}>
+        <p className="flex flex-wrap justify-between gap-2">
+          <span>{technical ?? label}{missing ? "" : <> · <span className="font-mono">{pct}/100</span></>}</span>
+          <span className="text-muted-foreground">
+            Weight {component?.weight !== null && component?.weight !== undefined ? `${Math.round(component.weight * 100)}%` : "—"}
+          </span>
+        </p>
+        {signal && component?.explanation ? <p className="text-muted-foreground">{component.explanation}</p> : null}
+        {evidence.length > 0 ? (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            {evidence.map(([key, value]) => (
+              <div key={key} className="contents">
+                <dt className="text-muted-foreground">{key.replace(/_/g, " ")}</dt>
+                <dd className="break-all font-mono">{evidenceText(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </Technical>
     </li>
   );
+}
+
+function Technical({ inline, children }: { inline: boolean; children: ReactNode }) {
+  return inline ? <div className="space-y-2 text-xs">{children}</div> : <TechnicalDetails>{children}</TechnicalDetails>;
 }
 
 function ComplaintCard({ title, complaint, incidentReference, base }: {
@@ -194,8 +203,9 @@ export function CandidateBreakdown({ candidate, role, base, onDecided }: {
             </CardDescription>
           </div>
           <p className="text-right">
+            <span className="block text-xs text-muted-foreground">Strength of connection</span>
             <span className="font-heading text-3xl font-bold text-primary">{formatPercent(candidate.total_score)}</span>
-            <span className="text-sm text-muted-foreground"> / 100 heuristic</span>
+            <span className="text-sm text-muted-foreground"> / 100 (heuristic)</span>
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -205,7 +215,7 @@ export function CandidateBreakdown({ candidate, role, base, onDecided }: {
           </div>
           <p role="note" className="rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">{candidate.note}</p>
           <ul className="space-y-3" aria-label="Score components">
-            {COMPONENTS.map((c) => <ComponentRow key={c.key} label={c.label} core={c.core} component={candidate.components[c.key]} />)}
+            {SIGNALS.map((c) => <ComponentRow key={c.key} label={c.label} technical={c.technical} signal={c.key} core={c.core} component={candidate.components[c.key]} />)}
           </ul>
           <p className="text-xs text-muted-foreground">
             Engine {candidate.engine_version} · dependency rules {candidate.rules_version} · scored {formatTime(candidate.created_at)}
@@ -303,8 +313,8 @@ export function CorrelationWorkspace() {
               <option value="false">Same category</option>
               <option value="true">Cross-category</option>
             </Select>
-            <Select aria-label="Domain" value={filters.domain} onChange={(e) => setFilters({ ...filters, domain: e.target.value, page: 1 })}>
-              <option value="">All domains</option>
+            <Select aria-label="Department" value={filters.domain} onChange={(e) => setFilters({ ...filters, domain: e.target.value, page: 1 })}>
+              <option value="">All departments</option>
               {DOMAINS.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}
             </Select>
           </form>

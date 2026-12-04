@@ -1,14 +1,23 @@
-# Render Blueprint (free tier). Every secret uses sync: false and is entered
-# in the Render dashboard; no real values belong in this file.
+# Render Blueprint (free tier). Every secret uses sync: false and is entered in the Render dashboard;
+# no real values belong in this file. See docs/DEPLOYMENT.md for the full procedure.
 services:
   - type: web
     name: civicstein-api
     runtime: python
     plan: free
+    # Native runtime: the build can read the repository-level knowledge/ folder (graph + sources.json),
+    # which a Docker service with rootDir backend could not.
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    # Apply migrations manually before deploying: python -m alembic upgrade head
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
+    buildFilter:
+      paths:
+        - backend/**
+        - knowledge/graph/**
+        - knowledge/sources.json
+    # The embedding model is downloaded at build time so cold starts do not fetch ~90 MB.
+    buildCommand: pip install -r requirements.txt && python -m scripts.prefetch_embedding_model
+    # Migrations are applied manually before deploying (python -m alembic upgrade head); the database is at 0009.
+    # One process keeps one copy of the embedding model in memory.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips='*'
     healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION
@@ -19,39 +28,59 @@ services:
         value: "false"
       - key: LOG_LEVEL
         value: INFO
-      # Supabase Session pooler URLs from the Supabase Connect dialog.
+      # Supabase Session pooler URLs (Connect dialog). ALEMBIC_DATABASE_URL is only needed for migrations.
       - key: DATABASE_URL
         sync: false
       - key: ALEMBIC_DATABASE_URL
         sync: false
+      - key: DB_POOL_SIZE
+        value: "2"
+      - key: DB_MAX_OVERFLOW
+        value: "3"
       - key: SECRET_KEY
         sync: false
-      # HTTPS origin of the civicstein-web static site.
+      # HTTPS origin of the civicstein-web static site, e.g. https://civicstein-web.onrender.com
       - key: FRONTEND_ORIGIN
         sync: false
       - key: COOKIE_SECURE
         value: "true"
       # lax works because the static site proxies /api (same origin).
-      # Use none only if the browser calls the API origin directly.
       - key: COOKIE_SAMESITE
         value: lax
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_KEY
         sync: false
-
+      - key: EVIDENCE_BUCKET
+        value: complaint-evidence
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: EMBEDDING_BACKEND
+        value: fastembed
+      - key: EMBEDDING_CACHE_DIR
+        value: .cache/fastembed
+      # In-process durable worker (no Redis/Celery). It runs only while the instance is awake.
+      - key: WORKER_ENABLED
+        value: "true"
+      - key: JOB_MAX_ATTEMPTS
+        value: "3"
   - type: web
     name: civicstein-web
     runtime: static
     rootDir: frontend
+    buildFilter:
+      paths:
+        - frontend/**
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
         value: /api/v1
     routes:
-      # Same-origin API proxy keeps the refresh cookie first-party.
-      # Replace the destination with your civicstein-api service URL.
+      # Same-origin API proxy keeps the refresh cookie first-party. Rules are applied in order.
+      # REQUIRED MANUAL STEP: replace the destination with the real civicstein-api URL after it is assigned.
       - type: rewrite
         source: /api/*
         destination: https://YOUR-CIVICSTEIN-API.onrender.com/api/*
@@ -62,6 +91,12 @@ services:
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
+      # Origin only, never paths: OpenStreetMap's tile policy asks for a Referer, and route paths
+      # (e.g. incident references) stay private.
       - path: /*
         name: Referrer-Policy
-        value: no-referrer
+        value: strict-origin-when-cross-origin
+      # Camera, microphone and location only for this origin (they also require HTTPS, which Render provides).
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(self), microphone=(self), geolocation=(self)

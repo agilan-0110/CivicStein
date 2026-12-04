@@ -21,7 +21,13 @@ export function errorMessage(error: unknown): string {
       const wait = error.retryAfter ? Math.ceil(error.retryAfter / 60) : null;
       return wait ? `Too many attempts. Try again in about ${wait} minute${wait === 1 ? "" : "s"}.` : "Too many attempts. Try again later.";
     }
-    if (error.status === 0 || error.code === "HTTP_ERROR") return "The service could not be reached. Try again.";
+    // Free hosting sleeps when idle; the first request after a pause can fail while the server starts.
+    if (error.status === 0 || error.status === 502 || error.status === 504 || error.code === "HTTP_ERROR") {
+      return "The service could not be reached. It may be starting up after a pause (free hosting can take about a minute). Try again shortly.";
+    }
+    if (error.status === 503 && error.code !== "STORAGE_UNAVAILABLE") {
+      return "The service is temporarily unavailable, possibly while it starts up or reconnects to the database. Try again shortly.";
+    }
     return error.message;
   }
   return "Something went wrong. Check your connection and try again.";
