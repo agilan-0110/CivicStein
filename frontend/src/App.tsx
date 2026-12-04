@@ -22,6 +22,7 @@ import { IncidentDetail } from "@/features/incidents/IncidentDetail";
 import { IncidentList } from "@/features/incidents/IncidentList";
 import { IncidentAnalysisPage } from "@/features/incidents/intelligence/IncidentAnalysisPage";
 import { IntelligenceWorkspace } from "@/features/incidents/intelligence/IntelligenceWorkspace";
+import { DemoAccessPage } from "@/features/public/DemoAccessPage";
 import { LandingPage } from "@/features/public/LandingPage";
 import { PublicIncidentDetail } from "@/features/public/PublicIncidentDetail";
 import { PublicMap } from "@/features/public/PublicMap";
@@ -77,6 +78,7 @@ export function App() {
         <Route index element={<LandingPage />} />
         <Route path="map" element={<PublicMap />} />
         <Route path="map/:reference" element={<PublicIncidentDetail />} />
+        <Route path="demo" element={<DemoAccessPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route element={<PublicLayout area="citizen" />}>

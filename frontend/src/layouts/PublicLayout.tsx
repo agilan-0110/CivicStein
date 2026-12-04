@@ -1,4 +1,4 @@
-import { MapPinned } from "lucide-react";
+import { FlaskConical, MapPinned } from "lucide-react";
 import { Link, Outlet } from "react-router-dom";
 
 import { BrandMark } from "@/components/BrandMark";
@@ -25,12 +25,19 @@ export function PublicLayout({ area = "public" }: { area?: Area }) {
             <Button asChild variant="ghost" size="sm">
               <Link to="/map" aria-label="Public map"><MapPinned aria-hidden="true" /><span className="hidden sm:inline">Public map</span></Link>
             </Button>
+            <Button asChild size="sm">
+              <Link to="/demo" aria-label="Demo Access">
+                <FlaskConical aria-hidden="true" className="hidden sm:block" /><span className="sm:hidden">Demo</span><span className="hidden sm:inline">Demo Access</span>
+              </Link>
+            </Button>
             {status === "authenticated" && user ? (
-              <Button asChild size="sm"><Link to={homeFor(user.role)}>My workspace</Link></Button>
+              <Button asChild variant="outline" size="sm"><Link to={homeFor(user.role)}>My workspace</Link></Button>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm"><Link to="/login">Citizen login</Link></Button>
-                <Button asChild size="sm" className="hidden sm:inline-flex"><Link to="/register">Create account</Link></Button>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/login" aria-label="Citizen login"><span className="sm:hidden">Login</span><span className="hidden sm:inline">Citizen login</span></Link>
+                </Button>
+                <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex"><Link to="/register">Create account</Link></Button>
               </>
             )}
           </nav>

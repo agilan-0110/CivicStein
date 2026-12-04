@@ -51,9 +51,11 @@ function PortalLoginForm({ portal, children }: { portal: Portal; children?: Reac
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const location = useLocation();
-  const notice = (location.state as { notice?: string } | null)?.notice;
+  const navState = location.state as { notice?: string; email?: string } | null;
+  const notice = navState?.notice;
   const copy = COPY[portal];
-  const [email, setEmail] = useState("");
+  // In-app navigation (for example the Demo Access page) may suggest an email. History state cannot be set by a URL.
+  const [email, setEmail] = useState(() => (typeof navState?.email === "string" ? navState.email.slice(0, 320) : ""));
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
