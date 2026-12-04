@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, InlineAlert, LoadingScreen } from "@/components
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DOMAINS } from "@/features/domains";
 import { domainLabel, ReasonDialog, useConsoleBase, workflowErrorMessage } from "@/features/incidents/shared";
 import { tasksService } from "@/services/tasksService";
 import type { PlanList, PlanStep, RepairGraph, RepairPlan } from "@/types/tasks";
@@ -71,7 +72,8 @@ export function RepairPlanPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [removed, setRemoved] = useState<Set<string>>(new Set());
-  const [dialog, setDialog] = useState<"approve" | "revise" | null>(null);
+  const [dialog, setDialog] = useState<"approve" | "revise" | "departments" | null>(null);
+  const [depts, setDepts] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     setError(null);
@@ -128,6 +130,11 @@ export function RepairPlanPage() {
         <div className="flex flex-wrap gap-2">
           {plans.can_propose ? <Button variant="outline" onClick={propose} disabled={busy}><Wand2 />{latest ? "Regenerate proposal" : "Propose plan"}</Button> : null}
           {editable && removed.size ? <Button variant="outline" onClick={() => setDialog("revise")}>Save adjusted version</Button> : null}
+          {editable && latest ? (
+            <Button variant="outline" onClick={() => { setDepts(new Set(latest.departments)); setDialog("departments"); }}>
+              Correct departments
+            </Button>
+          ) : null}
           {editable && !removed.size ? <Button onClick={() => setDialog("approve")}><CheckCircle2 />Approve plan</Button> : null}
           {approved ? <Button asChild variant="outline"><Link to={`${base}/incidents/${reference}/closure`}>Resolution and closure</Link></Button> : null}
         </div>
@@ -219,6 +226,29 @@ export function RepairPlanPage() {
               setNotice("Plan approved. Department tasks were created.");
               await load();
             }} />
+          <ReasonDialog open={dialog === "departments"} onOpenChange={(o) => setDialog(o ? "departments" : null)}
+            title="Correct departments involved" submitLabel="Regenerate proposal" extraValid={depts.size > 0}
+            description="AI classification is advisory. Choose the departments that field evidence shows are involved; the proposal is rebuilt from the same templates and the change is audited."
+            onSubmit={async (reason) => {
+              await tasksService.propose(reference, { departments: [...depts].sort(), reason });
+              setRemoved(new Set());
+              setNotice("Proposal regenerated for the corrected departments. Review it before approval.");
+              await load();
+            }}>
+            <fieldset className="space-y-1">
+              <legend className="text-sm font-medium">Departments</legend>
+              {DOMAINS.map((d) => (
+                <label key={d.code} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={depts.has(d.code)} onChange={() => setDepts((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(d.code)) next.delete(d.code); else next.add(d.code);
+                    return next;
+                  })} />
+                  {d.name}
+                </label>
+              ))}
+            </fieldset>
+          </ReasonDialog>
           <ReasonDialog open={dialog === "revise"} onOpenChange={(o) => setDialog(o ? "revise" : null)}
             title="Save adjusted plan" submitLabel="Save as new version"
             description={`Removes ${removed.size} step(s) and their dependency links. The current version is superseded.`}

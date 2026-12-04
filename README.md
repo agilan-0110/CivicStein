@@ -64,6 +64,7 @@ Under active development. Implemented so far (Specs 01 to 10 in `.kiro/specs/`):
 - Phase 5: deterministic repair plan proposals that a supervisor must approve, department tasks with a dependency DAG and controlled transitions, field repair evidence, server-side closure gates, demonstration SLA indicators and a public map at `/map` with coarse, sanitized incident data.
 
 - Phase 6: stabilization. A synthetic leak, road damage and waterlogging scenario passed all 20 steps on the live stack (real API, Supabase, Groq and Gemini). Browser acceptance checks passed 28/28. Retrieval now abstains on unrelated queries.
+- Pre-deployment checkpoint: supervisors can correct the departments in a repair plan before approval (AI classification is advisory). Live PostgreSQL races for plan approval, task transitions and closure each have exactly one winner. Browser tests cover plan approval, repair photo upload and independent verification.
 
 Not yet done: community "I'm also affected" participation, notifications, SLA escalation records and deployment. See `docs/KIRO_USAGE.md` for actual test results and limitations.
 

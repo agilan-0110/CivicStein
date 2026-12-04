@@ -18,6 +18,17 @@ export const BAND_TONE: Record<PriorityBand, Tone> = { critical: "critical", hig
 export const SEVERITY_TONE: Record<Severity, Tone> = BAND_TONE;
 export const STRENGTH_TONE: Record<string, Tone> = { strong: "success", moderate: "info", weak: "neutral" };
 
+/** Plain-language provider failure reasons (codes from backend/app/intelligence/providers.py). */
+export const PROVIDER_REASONS: Record<string, string> = {
+  provider_rate_limited: "The free-tier AI provider rate limit was reached.",
+  provider_invalid_json: "The AI model returned malformed structured output.",
+  provider_timeout: "The AI provider did not respond in time.",
+  provider_error: "The AI provider reported a server error.",
+  model_unavailable: "The configured AI model is not available.",
+  provider_context_too_long: "The incident context was too large for the AI model.",
+  malformed_output: "The AI model's answer failed validation.",
+};
+
 export const COMPONENT_LABELS: Record<string, string> = {
   severity: "Severity",
   cascading_risk: "Cascading risk",
@@ -72,7 +83,9 @@ export function StateNotice({ summary }: { summary: IntelligenceSummary }) {
     case "provider_failed":
       return (
         <InlineAlert>
-          The reasoning model was unavailable ({summary.error_code ?? "unknown error"}). Retrieved sources, graph paths, template risks and priority are shown without hypotheses.
+          {PROVIDER_REASONS[summary.error_code ?? ""] ?? `The reasoning model was unavailable (${summary.error_code ?? "unknown error"}).`}{" "}
+          Retrieved sources, graph paths, template risks and priority are shown without hypotheses. Automatic retries
+          stopped after the attempt limit; request a reanalysis later.
         </InlineAlert>
       );
     case "failed":

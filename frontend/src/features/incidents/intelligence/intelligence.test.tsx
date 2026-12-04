@@ -70,7 +70,7 @@ describe("IntelligenceSummaryPanel", () => {
     ["none", /No analysis yet/],
     ["pending", /is queued/],
     ["insufficient_evidence", /Insufficient evidence/],
-    ["provider_failed", /reasoning model was unavailable/],
+    ["provider_failed", /did not respond in time/],
     ["failed", /Analysis failed/],
   ] as const)("renders the %s state", async (state, text) => {
     vi.spyOn(intelligenceService, "summary").mockResolvedValue(summary({
@@ -81,6 +81,14 @@ describe("IntelligenceSummaryPanel", () => {
     expect(await screen.findByText(text)).toBeInTheDocument();
   });
 
+  it("explains a rate-limited provider failure and that retries stopped", async () => {
+    vi.spyOn(intelligenceService, "summary").mockResolvedValue(summary({
+      state: "provider_failed", version: 1, job_status: null, top_hypotheses: [], error_code: "provider_rate_limited",
+    }));
+    renderAt(<IntelligenceSummaryPanel reference="INC-2026-TEST0001" base="/official" />);
+    expect(await screen.findByText(/rate limit was reached/)).toBeInTheDocument();
+    expect(screen.getByText(/Automatic retries stopped/)).toBeInTheDocument();
+  });
   it("shows the stale banner and safety override", async () => {
     vi.spyOn(intelligenceService, "summary").mockResolvedValue(summary({
       is_stale: true, stale_reasons: ["membership_changed"],

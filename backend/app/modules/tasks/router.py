@@ -23,7 +23,7 @@ from app.modules.incidents.service import StaffScope
 from app.modules.tasks import service
 from app.modules.tasks.schemas import (
     Assignee, AssignBody, CancelBody, ClosureCheck, ClosureResult, NoticeBody, NoticeResult, OptionalNote, PlanList,
-    PlanRead, PlanStepsBody, RepairGraph, TaskDetail, TaskList,
+    PlanRead, PlanStepsBody, ProposeBody, RepairGraph, TaskDetail, TaskList,
 )
 
 tasks_router = APIRouter(prefix="/api/v1/tasks", tags=["tasks"])
@@ -140,9 +140,12 @@ async def list_plans(reference: str, scope: StaffScope = Depends(get_scope), db:
 
 
 @repair_router.post("/{reference}/repair-plans", response_model=PlanRead, status_code=201)
-async def propose_plan(reference: str, scope: StaffScope = Depends(get_scope), db: AsyncSession = Depends(get_db)):
-    """Deterministic proposal. It authorizes nothing until approved."""
-    return await service.propose_plan(db, scope, reference)
+async def propose_plan(reference: str, body: ProposeBody | None = None, scope: StaffScope = Depends(get_scope),
+                       db: AsyncSession = Depends(get_db)):
+    """Deterministic proposal. It authorizes nothing until approved. Supervisors may correct the departments."""
+    departments = body.departments if body else None
+    return await service.propose_plan(db, scope, reference, departments=departments,
+                                      reason=(body.reason or "").strip() or None if body else None)
 
 
 @repair_router.put("/{reference}/repair-plans/{version}", response_model=PlanRead)

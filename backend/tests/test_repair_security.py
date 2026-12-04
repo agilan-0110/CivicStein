@@ -115,6 +115,38 @@ async def test_evidence_exception_and_invalid_cancellation_rules(client, auth_db
     await _do(client, vc, "cancel", h["water_sup"], {"reason": "again", "kind": "not_required"}, expect=409)
 
 
+async def test_supervisor_corrects_departments_before_approval(client, auth_db):
+    """AI classified a leak report as roads/drainage; a supervisor adds water supply before approving (audited)."""
+    from app.modules.audit.models import AuditLog
+
+    h = await _staff(client, auth_db)
+    inc, _ = await _incident(auth_db, ["roads", "drainage"])
+    base = f"/api/v1/incidents/{inc.reference}/repair-plans"
+    default = (await client.post(base, headers=h["roads_off"])).json()
+    assert {s["department"] for s in default["steps"]} == {"roads", "drainage"}
+    body = {"departments": ["roads", "drainage", "water_supply"], "reason": "SYNTHETIC: water surfacing seen on site"}
+    assert (await client.post(base, headers=h["roads_off"], json=body)).status_code == 403  # officials cannot
+    assert (await client.post(base, headers=h["roads_sup"], json={"departments": body["departments"]})).status_code == 422
+    assert (await client.post(base, headers=h["roads_sup"], json={**body, "departments": ["bogus"]})).status_code == 422
+    r = await client.post(base, headers=h["roads_sup"], json=body)
+    assert r.status_code == 201, r.text
+    plan = r.json()
+    keys = [s["key"] for s in plan["steps"]]
+    assert {"inspect_water", "repair_water"} <= set(keys) and plan["version"] == default["version"] + 1
+    roads = next(s for s in plan["steps"] if s["key"] == "repair_roads")
+    assert "repair_water" in {d["key"] for d in roads["depends_on"]}  # subsurface work first, from templates
+    assert plan["basis"]["department_override"]["incident_domains"] == ["drainage", "roads"]
+    approved = await client.post(f"{base}/{plan['version']}/approve", headers=h["roads_sup"],
+                                 json={"reason": "SYNTHETIC corrected plan reviewed"})
+    assert approved.status_code == 200
+    queue = (await client.get("/api/v1/tasks", headers=h["water_off"])).json()
+    assert {t["title"] for t in queue["items"]} >= {"Inspect suspected underground water leakage"}
+    async with auth_db() as s:
+        entries = list(await s.scalars(select(AuditLog).where(AuditLog.action_code == "repair_plan.proposed")))
+        overrides = [e.detail.get("department_override") for e in entries]
+        assert ["drainage", "roads", "water_supply"] in overrides and None in overrides
+
+
 async def test_task_owning_department_can_view_plan_of_incident_outside_its_domains(client, auth_db):
     """Electricity owns the safety step of a water+streetlights incident without being in its domains."""
     h = await _staff(client, auth_db)

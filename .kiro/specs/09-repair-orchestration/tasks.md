@@ -29,9 +29,11 @@ Deterministic planner and DAG validation first, then approval and task materiali
 - [x] 5. Screens 24, 25 and 26
   - [x] 5.1 Repair plan page with React Flow dependency graph, field evidence capture in task detail, closure page
     - _Requirements: 1.5, 2.3, 4.1, 5.2_
-- [ ] 6. Live verification
-  - [ ] 6.1 Apply `0009` to Supabase and run `verify_migration.py --live` (user runs; agent shell may be blocked)
-  - [ ] 6.2 Browser walk-through of the staff repair flow (needs staff credentials)
+- [x] 6. Live verification
+  - [x] 6.1 Apply `0009` to Supabase (user) and run `verify_migration.py --live` (14/14 checks pass)
+  - [x] 6.2 Browser walk-through of the staff repair flow (Playwright: propose, approve, inspection, fake-camera before/after upload with GPS, independent verification; 4/4 pass)
+  - [x] 6.3 Live PostgreSQL races for plan approval, task transition and closure (`tests/test_repair_live.py`, 1 passed)
+  - [x] 6.4 Supervisor correction of departments before approval (`POST /repair-plans` with `departments` and a reason; audited)
 
 ## Notes
 

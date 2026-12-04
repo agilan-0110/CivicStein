@@ -22,5 +22,6 @@
 ## Notes
 
 - Live speech, Tamil normalization and evidence-consistency checks ran only inside the end-to-end scenario (English text with one voice clip); no dedicated Tamil live provider test was run.
-- Browser checks ran against the user's running dev servers with short-lived synthetic accounts; interactive repair actions in the browser (approve, upload, verify through the UI) were not clicked, the API scenario covers them.
-- Live PostgreSQL row-lock tests for repair tasks were not written; concurrency is tested on file SQLite with separate connections.
+- Browser checks ran against the user's running dev servers with short-lived synthetic accounts.
+- [x] 9. Pre-deployment checkpoint: classification investigation, supervisor department correction, live PostgreSQL repair races, browser repair interactions, provider-failure UI states, commit review
+  - _Requirements: 3.1, 5.1, 6.1_

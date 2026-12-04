@@ -34,6 +34,14 @@ class CancelBody(ReasonBody):
     kind: Literal["not_required", "invalid"]
 
 
+class ProposeBody(BaseModel):
+    """Optional supervisor correction of the departments involved; a reason is then required."""
+
+    departments: list[Literal["roads", "water_supply", "drainage", "streetlights", "electricity"]] | None = Field(
+        default=None, min_length=1, max_length=5)
+    reason: str | None = Field(default=None, max_length=MAX_REASON_LENGTH)
+
+
 class PlanStepsBody(ReasonBody):
     steps: list[dict[str, Any]] = Field(min_length=1, max_length=20)
 

@@ -207,25 +207,46 @@ async def _supersede_proposed(session: AsyncSession, incident_id: uuid.UUID) -> 
     return (plans[0].version if plans else 0) + 1
 
 
-async def propose_plan(session: AsyncSession, scope: StaffScope, reference: str) -> PlanRead:
+async def propose_plan(session: AsyncSession, scope: StaffScope, reference: str, *,
+                       departments: Sequence[str] | None = None, reason: str | None = None) -> PlanRead:
+    """Template proposal for the incident's domains, or for a supervisor-corrected department set.
+
+    AI classification is advisory and can miss a department (for example a leak reported as road damage).
+    A supervisor of an involved department, or an administrator, may regenerate the proposal for the
+    departments they judge involved; the same source-backed templates are used and the override is audited.
+    """
     incident = await get_incident(session, scope, reference, lock=True)
     _open_or_conflict(incident)
     from app.knowledge.graph import get_knowledge_graph
 
+    domains = list(incident.domains or [])
+    if departments is not None:
+        if not _supervisor_of(scope, set(domains) | set(departments)):
+            raise ForbiddenError("Correcting departments needs a supervisor of an involved department or an "
+                                 "administrator.")
+        if not (reason or "").strip():
+            raise AppValidationError("A reason is required when correcting the departments involved.")
+        domains = sorted(set(departments))
     intelligence = await _latest_intelligence(session, incident.id)
     observed = await _observed(session, incident.id)
-    steps, basis = propose_steps(domains=incident.domains or [], band=incident.priority_band,
+    steps, basis = propose_steps(domains=domains, band=incident.priority_band,
                                  intelligence=intelligence, graph=get_knowledge_graph(), observed=observed)
+    if departments is not None:
+        basis["department_override"] = {"incident_domains": sorted(incident.domains or []), "departments": domains,
+                                        "reason": reason}
     version = await _supersede_proposed(session, incident.id)
     raw = [s.model_dump() for s in steps]
     plan = RepairPlan(incident_id=incident.id, version=version, status=PLAN_PROPOSED, rules_version=RULES_VERSION,
                       intelligence_version=intelligence.version if intelligence is not None else None,
                       steps=raw, basis=basis, cross_department=len(_plan_departments(raw)) > 1,
-                      created_by_user_id=scope.user.id, change_reason="Generated from templates")
+                      created_by_user_id=scope.user.id,
+                      change_reason=reason if departments is not None else "Generated from templates")
     session.add(plan)
     await session.flush()
     await audit.record(session, action_code="repair_plan.proposed", actor_user_id=scope.user.id,
-                       detail={"incident": incident.reference, "version": version, "steps": len(raw)})
+                       detail={"incident": incident.reference, "version": version, "steps": len(raw),
+                               "department_override": domains if departments is not None else None,
+                               "reason": reason if departments is not None else None})
     await _commit_or_conflict(session)
     return _plan_read(incident, plan)
 

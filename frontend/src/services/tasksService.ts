@@ -73,7 +73,9 @@ export const tasksService = {
     apiRequest<{ url: string; expires_in: number }>(task(reference, `/evidence/${enc(evidenceId)}/url`)),
 
   plans: (reference: string) => apiRequest<PlanList>(incident(reference, "/repair-plans")),
-  propose: (reference: string) => post<RepairPlan>(incident(reference, "/repair-plans")),
+  propose: (reference: string, correction?: { departments: string[]; reason: string }) =>
+    post<RepairPlan>(incident(reference, "/repair-plans"),
+      correction ? { departments: correction.departments, reason: correction.reason.trim() } : {}),
   revise: (reference: string, version: number, steps: PlanStep[], reason: string) =>
     apiRequest<RepairPlan>(incident(reference, `/repair-plans/${version}`), { method: "PUT", ...json({ steps, reason: reason.trim() }) }),
   approve: (reference: string, version: number, reason: string) =>

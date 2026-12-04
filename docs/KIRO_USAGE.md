@@ -214,3 +214,23 @@ Limitations found in Phase 6:
 - The evidence gate thresholds were chosen after looking at the existing evaluation queries; the improvement is optimistic.
 - Groq's free tier rate-limited 2 of 5 reasoning calls in a burst; the job system retries with backoff.
 - Not run: a dedicated live Tamil speech test; clicking approve, upload and verify through the browser (covered through the API scenario); live PostgreSQL row-lock tests for repair tasks; deployment.
+
+### Final pre-deployment checkpoint
+
+Done directly in a regular Kiro agent chat. Phases 4 to 6 had already been committed and pushed by the user as `d07a874`; this checkpoint's changes are uncommitted.
+
+- **Why the water-leak report had no water-supply tasks:** the stored classification for the synthetic leak report was roads 0.8, drainage 0.7, water_supply 0.6. Gemini vision correctly described the generated photo as pure noise and returned no domains. The pipeline uses only the top category as each complaint's domain, so the incident's domains became roads and drainage, and the planner built templates for those. No bug in the planner or grouping; the gap was that a supervisor had no way to correct the departments.
+- **Fix (existing architecture, no scenario hardcoding):** `POST /incidents/{ref}/repair-plans` accepts an optional `departments` list with a mandatory reason. Only a supervisor of an involved department or an administrator may use it. The proposal is rebuilt from the same templates, recorded in `basis.department_override` and the audit log, and still needs normal approval. The repair plan page has a "Correct departments" dialog. Water-related complaints are not automatically treated as pipe failures.
+- **Provider failures in the UI:** `provider_failed` results now show a plain reason per error code (rate limit, malformed JSON, timeout, model unavailable and others) and say that automatic retries stopped. Retries are bounded by `JOB_MAX_ATTEMPTS` (3) with backoff of 30 s, 60 s and so on; the final attempt stores `provider_failed` while retrieval, graph paths and priority are kept.
+
+| Check (pre-deployment) | Kind | Result |
+|---|---|---|
+| `test_repair_live.py` (committed synthetic rows, separate sessions, cleanup by id) | live PostgreSQL | 1 passed: 3 concurrent approvals gave 1 ok and 2 × 409; 3 concurrent acknowledges gave 1 ok and 2 × 409; 2 concurrent closures gave 1 ok and 1 × 409; cleanup removed every synthetic row |
+| Browser interactions (`interactions.e2e.mjs`, fake camera and GPS, incident `INC-2026-3SSSZP7C`) | end-to-end UI | 4/4: propose and approve plan, inspection submit and verify, before and after photo upload, official cannot verify own work, supervisor verifies |
+| Targeted backend regression (repair, retrieval, provider, intelligence, incidents, config) | unit and integration | 170 passed |
+| Frontend Vitest, type-check, lint | unit and static | 77 passed; type-check and lint pass |
+| Commit `d07a874` review | repository | 168 files; no environment files, credentials, logs, screenshots, media, restricted documents or secret patterns |
+
+Remaining notes:
+- `knowledge/graph/edges.json` quotes excerpts of up to 300 characters from sources marked non-redistributable. These are short attributed quotations, but they should be reviewed before a public release.
+- The running dev backend must be restarted to pick up the department-correction endpoint and the Phase 6 retrieval and provider fixes.
