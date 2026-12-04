@@ -205,7 +205,9 @@ def _write(directory: Path, nodes_doc=None, edges_doc=None, sources=True) -> Non
     (directory / "graph").mkdir(parents=True, exist_ok=True)
     if sources:
         (directory / "sources.json").write_text(
-            json.dumps({"metadata": {}, "sources": [{"id": s} for s in sorted(SOURCES)]}), encoding="utf-8"
+            # Synthetic sources marked redistributable so synthetic verbatim excerpts are allowed.
+            json.dumps({"metadata": {}, "sources": [{"id": s, "github_redistributable": True} for s in sorted(SOURCES)]}),
+            encoding="utf-8"
         )
     if nodes_doc is not None:
         (directory / "graph" / "nodes.json").write_text(json.dumps(nodes_doc), encoding="utf-8")
@@ -233,6 +235,26 @@ def test_load_files_missing_partial_and_valid(tmp_path):
     with pytest.raises(GraphValidationError) as exc:
         load_knowledge_graph(tmp_path)
     assert "unknown_source_id" in exc.value.codes
+
+
+def test_restricted_sources_need_a_summary_instead_of_a_quotation():
+    nodes_doc, edges_doc = base_docs()
+    with pytest.raises(GraphValidationError) as exc:
+        build_knowledge_graph(nodes_doc, edges_doc, source_ids=SOURCES, restricted_sources={SRC})
+    assert "restricted_excerpt" in exc.value.codes
+    for edge in edges_doc["edges"]:
+        ev = edge.get("evidence") or {}
+        if ev.get("source_id") == SRC:
+            ev["summary"] = "Independently worded synthetic summary."
+            ev.pop("excerpt")
+    graph = build_knowledge_graph(nodes_doc, edges_doc, source_ids=SOURCES, restricted_sources={SRC})
+    summarized = [e for e in graph.edges.values() if e.evidence is not None and getattr(e.evidence, "summary", None)]
+    assert summarized and all(e.evidence.excerpt is None for e in summarized)
+    both = edges_doc["edges"][0]["evidence"]
+    both["excerpt"] = "quoted"
+    with pytest.raises(GraphValidationError) as exc:
+        build_knowledge_graph(nodes_doc, edges_doc, source_ids=SOURCES)
+    assert "invalid_excerpt" in exc.value.codes  # exactly one of excerpt or summary
 
 
 def test_cache_only_successful_loads_and_reload(tmp_path, monkeypatch):

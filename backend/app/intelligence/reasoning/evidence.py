@@ -96,6 +96,7 @@ class EdgeCitation:
             "ref": self.ref, "type": e.type, "from": labels.get(e.source, e.source), "to": labels.get(e.target, e.target),
             "conditions": list(e.conditions), "explanation": e.explanation, "verification": e.verification_status,
             "source_excerpt": (e.excerpt or "")[:EXCERPT_CHARS] or None,
+            "source_summary": (getattr(e, "summary", None) or "")[:EXCERPT_CHARS] or None,
         }
 
     def snapshot(self) -> dict[str, Any]:
@@ -106,6 +107,7 @@ class EdgeCitation:
             "verification_status": e.verification_status, "source_id": e.source_id, "chunk_id": e.chunk_id,
             "page_start": e.page_start, "page_end": e.page_end, "section": e.section,
             "excerpt": (e.excerpt or "")[:EXCERPT_CHARS] or None, "department_code": e.department_code,
+            "summary": (getattr(e, "summary", None) or "")[:EXCERPT_CHARS] or None,
         }
 
 

@@ -322,7 +322,7 @@ def build_graph(row: IncidentIntelligence) -> tuple[list[GraphNodeRead], list[Gr
                 kind="managed_by" if e.get("type") == "MANAGED_BY" else "knowledge", edge_type=e.get("type"),
                 citation_id=g, verification_status=e.get("verification_status"),
                 detail={k: e.get(k) for k in ("conditions", "explanation", "source_id", "chunk_id", "page_start",
-                                              "page_end", "section", "excerpt")},
+                                              "page_end", "section", "excerpt", "summary")},
             ))
     for m in (row.graph_paths or {}).get("managed_by", []):
         if m["source"] in nodes and m["target"] in nodes:

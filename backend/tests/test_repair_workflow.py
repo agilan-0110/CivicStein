@@ -323,3 +323,9 @@ async def test_public_notice_and_merged_incidents_hidden(client, auth_db):
     refs = {i["reference"] for i in (await client.get("/api/v1/public/incidents")).json()["items"]}
     assert inc.reference in refs and other.reference not in refs
     assert (await client.get("/api/v1/public/incidents?status=bogus")).status_code == 422
+    # Category filter matches any involved department, not only the primary one.
+    for domain in ("drainage", "electricity"):
+        listed = (await client.get(f"/api/v1/public/incidents?domain={domain}")).json()["items"]
+        assert inc.reference in {i["reference"] for i in listed}, domain
+    assert inc.reference not in {i["reference"] for i in
+                                 (await client.get("/api/v1/public/incidents?domain=streetlights")).json()["items"]}

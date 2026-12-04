@@ -166,6 +166,12 @@ def check_edge_evidence(edge_id: str, evidence: dict[str, Any], chunk: ChunkReco
         return ExcerptCheck(edge_id, False, "source_mismatch")
     if (evidence.get("page_start"), evidence.get("page_end")) != (chunk.page_start, chunk.page_end):
         return ExcerptCheck(edge_id, False, "pages_mismatch")
+    if evidence.get("summary") and not evidence.get("excerpt"):
+        # Restricted sources carry an independently worded summary instead of a quotation. The cited chunk,
+        # source and pages are still checked; the summary must not reproduce the chunk verbatim.
+        if excerpt_in_text(evidence["summary"], chunk.text):
+            return ExcerptCheck(edge_id, False, "summary_is_verbatim")
+        return ExcerptCheck(edge_id, True, "ok_summary")
     if not excerpt_in_text(evidence.get("excerpt", ""), chunk.text):
         return ExcerptCheck(edge_id, False, "excerpt_not_found")
     return ExcerptCheck(edge_id, True, "ok")

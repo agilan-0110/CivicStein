@@ -11,7 +11,8 @@ Two candidate lists are built and fused with Reciprocal Rank Fusion:
   (`websearch_to_tsquery('english', ...)` over up to 16 query words joined with
   `or`, ranked by `ts_rank_cd`, top KNOWLEDGE_KEYWORD_K).
 
-Gates (fixed defaults, not tuned on evaluation data): a vector candidate counts
+Candidate gates (Phase 4 defaults, fixed before evaluation; the later usable-evidence gate
+below was chosen after inspecting the evaluation queries): a vector candidate counts
 when its similarity is at least KNOWLEDGE_MIN_VECTOR_SIMILARITY; a keyword
 candidate counts when it matches at least min(KNOWLEDGE_MIN_KEYWORD_TERMS,
 query lexemes) distinct query lexemes and its rank is positive. Chunks that pass
@@ -170,7 +171,8 @@ def keyword_gate(matched_terms: int, query_terms: int, score: float, min_terms: 
 
 # Usable-evidence gate (Spec 12, Requirement 4). The candidate gates above decide what is ranked; this
 # stricter gate decides what may be used as evidence at all, so unrelated queries can abstain. Defaults are
-# round values fixed before the Phase 6 evaluation run and are configurable.
+# round, configurable values chosen after inspecting similarities and matched-term counts of the existing
+# evaluation queries, so the Phase 6 before/after comparison on that dataset is optimistic, not independent.
 EVIDENCE_MIN_SIMILARITY = 0.5
 EVIDENCE_MIN_KEYWORD_TERMS = 3
 EVIDENCE_MIN_KEYWORD_COVERAGE = 0.5

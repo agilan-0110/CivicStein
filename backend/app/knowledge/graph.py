@@ -91,7 +91,10 @@ class SourceEvidence(_Strict):
     page_start: int | None = Field(default=None, ge=1)
     page_end: int | None = Field(default=None, ge=1)
     section: str | None = None
-    excerpt: str
+    # A verbatim excerpt only for sources whose licence allows redistribution; otherwise an independently
+    # worded `summary` of the cited chunk (the chunk id, source and page are still verified locally).
+    excerpt: str | None = None
+    summary: str | None = None
 
 
 class DepartmentEvidence(_Strict):
@@ -153,6 +156,7 @@ class EdgeRef:
     section: str | None
     excerpt: str | None
     department_code: str | None = None
+    summary: str | None = None  # independently worded summary for non-redistributable sources
 
     @classmethod
     def of(cls, edge: GraphEdge) -> EdgeRef:
@@ -166,7 +170,7 @@ class EdgeRef:
             source_id=src.source_id if src else None, chunk_id=src.chunk_id if src else None,
             page_start=src.page_start if src else None, page_end=src.page_end if src else None,
             section=src.section if src else None, excerpt=src.excerpt if src else None,
-            department_code=dep.department_code if dep else None,
+            department_code=dep.department_code if dep else None, summary=src.summary if src else None,
         )
 
 
@@ -419,10 +423,12 @@ def build_knowledge_graph(
     *,
     source_ids: Iterable[str],
     department_codes: Iterable[str] = DEPARTMENT_CODES,
+    restricted_sources: Iterable[str] = (),
 ) -> KnowledgeGraph:
     """Validate nodes/edges documents and build the graph; raise GraphValidationError listing every problem."""
     problems: list[GraphProblem] = []
     known_sources = frozenset(source_ids)
+    restricted = frozenset(restricted_sources)
     known_departments = frozenset(department_codes)
     raw_nodes = _entries(nodes_doc, "nodes", NODES_FILE, problems)
     raw_edges = _entries(edges_doc, "edges", EDGES_FILE, problems)
@@ -500,11 +506,14 @@ def build_knowledge_graph(
                 edge_problems.append(
                     GraphProblem("unknown_source_id", ref, f"source {ev.source_id!r} not in sources.json")
                 )
-            excerpt = ev.excerpt.strip()
-            if not excerpt or len(excerpt) > MAX_EXCERPT_CHARS:
-                edge_problems.append(
-                    GraphProblem("invalid_excerpt", ref, f"excerpt must be 1-{MAX_EXCERPT_CHARS} characters")
-                )
+            excerpt, summary = (ev.excerpt or "").strip(), (ev.summary or "").strip()
+            text = excerpt or summary
+            if bool(excerpt) == bool(summary) or len(text) > MAX_EXCERPT_CHARS:
+                edge_problems.append(GraphProblem(
+                    "invalid_excerpt", ref, f"needs exactly one of excerpt or summary, 1-{MAX_EXCERPT_CHARS} characters"))
+            if excerpt and ev.source_id in restricted:
+                edge_problems.append(GraphProblem(
+                    "restricted_excerpt", ref, f"source {ev.source_id!r} is not redistributable; use a summary"))
             if ev.page_start is None and not (ev.section or "").strip():
                 edge_problems.append(GraphProblem("missing_reference", ref, "needs a page or section reference"))
             if ev.page_start is not None and ev.page_end is not None and ev.page_start > ev.page_end:
@@ -537,6 +546,16 @@ def load_source_ids(sources_path: Path) -> frozenset[str]:
     return frozenset(s["id"] for s in entries if isinstance(s, Mapping) and isinstance(s.get("id"), str))
 
 
+def load_restricted_source_ids(sources_path: Path) -> frozenset[str]:
+    """Sources whose `github_redistributable` is not true: their text must not be quoted in committed files."""
+    if not sources_path.is_file():
+        return frozenset()
+    data = json.loads(sources_path.read_text(encoding="utf-8"))
+    entries = data.get("sources", []) if isinstance(data, Mapping) else []
+    return frozenset(s["id"] for s in entries if isinstance(s, Mapping) and isinstance(s.get("id"), str)
+                     and s.get("github_redistributable") is not True)
+
+
 def load_knowledge_graph(directory: Path | None = None) -> KnowledgeGraph:
     """Load and validate the graph files.
 
@@ -559,12 +578,14 @@ def load_knowledge_graph(directory: Path | None = None) -> KnowledgeGraph:
             problems.append(GraphProblem("invalid_json", label, type(exc).__name__))
     try:
         source_ids = load_source_ids(base / "sources.json")
+        restricted = load_restricted_source_ids(base / "sources.json")
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         problems.append(GraphProblem("invalid_json", "sources.json", type(exc).__name__))
-        source_ids = frozenset()
+        source_ids, restricted = frozenset(), frozenset()
     if problems:
         raise GraphValidationError(problems)
-    return build_knowledge_graph(docs[NODES_FILE], docs[EDGES_FILE], source_ids=source_ids)
+    return build_knowledge_graph(docs[NODES_FILE], docs[EDGES_FILE], source_ids=source_ids,
+                                 restricted_sources=restricted)
 
 
 _cache: KnowledgeGraph | None = None

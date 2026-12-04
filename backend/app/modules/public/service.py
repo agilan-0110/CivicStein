@@ -14,12 +14,13 @@ from datetime import datetime
 from typing import Any, Sequence
 
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError
 from app.modules.departments.models import Department
 from app.modules.incidents.models import INCIDENT_CLOSED, INCIDENT_OPEN, Incident, IncidentComplaint
+from app.modules.incidents.service import MAX_DOMAINS
 from app.modules.tasks.models import (
     ACKNOWLEDGED, AWAITING_VERIFICATION, CANCELLED, COMPLETED, IN_PROGRESS, PLAN_APPROVED, REJECTED, DepartmentTask,
     RepairPlan,
@@ -143,7 +144,8 @@ async def list_public(session: AsyncSession, *, domain: str | None, status: str 
                       page_size: int) -> PublicIncidentList:
     conditions = list(_visible())
     if domain:
-        conditions.append(Incident.primary_domain == domain)
+        # Any involved department, not only the primary one (portable JSON index filter, as in incidents).
+        conditions.append(or_(*[Incident.domains[i].as_string() == domain for i in range(MAX_DOMAINS)]))
     rows = list(await session.scalars(select(Incident).where(*conditions)
                                       .order_by(Incident.updated_at.desc(), Incident.id)))
     built = await _build(session, rows)
