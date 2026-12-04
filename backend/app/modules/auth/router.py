@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.exceptions import AppError, app_error_handler
+from app.core.exceptions import AppError, ConflictError, app_error_handler
 from app.modules.auth.dependencies import CurrentUser, get_current_user, require_route_group
 from app.modules.auth.http_security import (
     REFRESH_COOKIE_NAME,
@@ -22,10 +22,11 @@ from app.modules.auth.schemas import (
     ActivateResponse,
     AuthResponse,
     ChangePasswordRequest,
+    SandboxLoginRequest,
     LoginRequest,
     RegisterRequest,
 )
-from app.modules.auth.service import AuthService, IssuedSession, portal_for_role
+from app.modules.auth.service import AuthService, IssuedSession, SANDBOX_TTL_SECONDS, portal_for_role
 from app.modules.users.schemas import UserRead
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -35,10 +36,11 @@ def _session_response(issued: IssuedSession) -> JSONResponse:
     body = AuthResponse(
         access_token=issued.access_token,
         expires_in=get_settings().ACCESS_TOKEN_TTL_SECONDS,
+        sandbox=issued.is_sandbox,
         user=UserRead.from_user(issued.user),
     )
     response = JSONResponse(body.model_dump(mode="json"))
-    set_refresh_cookie(response, issued.refresh_token)
+    set_refresh_cookie(response, issued.refresh_token, ttl_limit=SANDBOX_TTL_SECONDS if issued.is_sandbox else None)
     return response
 
 
@@ -65,11 +67,28 @@ async def login(payload: LoginRequest, request: Request, db: AsyncSession = Depe
     return _session_response(issued)
 
 
+@router.post("/sandbox-login", response_model=AuthResponse)
+async def sandbox_login(payload: SandboxLoginRequest, request: Request, db: AsyncSession = Depends(get_db)) -> JSONResponse:
+    verify_cookie_request(request)
+    issued = await AuthService(db).sandbox_login(
+        role=payload.role,
+        client_ip=client_ip(request),
+        previous_token=request.cookies.get(REFRESH_COOKIE_NAME),
+    )
+    return _session_response(issued)
+
+
 @router.post("/refresh", response_model=AuthResponse)
 async def refresh(request: Request, db: AsyncSession = Depends(get_db)) -> JSONResponse:
     verify_cookie_request(request)
     try:
-        issued = await AuthService(db).refresh(request.cookies.get(REFRESH_COOKIE_NAME))
+        issued = await AuthService(db).refresh(
+            request.cookies.get(REFRESH_COOKIE_NAME),
+            expected_session=request.headers.get("X-CivicStein-Session"),
+        )
+    except ConflictError:
+        # Another tab changed accounts. Leave its cookie intact.
+        raise
     except AppError as exc:
         response = await app_error_handler(request, exc)
         clear_refresh_cookie(response)

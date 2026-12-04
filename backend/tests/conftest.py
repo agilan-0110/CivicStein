@@ -45,6 +45,7 @@ TEST_ENV = {
     "SUPABASE_ANON_KEY": "",
     "SUPABASE_SERVICE_KEY": "",
     "SECRET_KEY": "test-secret-key-not-real-32-chars-exactly!!",
+    "PUBLIC_SANDBOX_ENABLED": "false",
     "FRONTEND_ORIGIN": "http://localhost:5173",
     "ALLOWED_ORIGINS": "http://localhost:5173",
     "GROQ_API_KEY": "",

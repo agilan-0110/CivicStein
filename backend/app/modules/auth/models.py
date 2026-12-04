@@ -8,7 +8,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, PrimaryKeyConstraint, String, Uuid
+from sqlalchemy import Boolean, DateTime, ForeignKey, Index, Integer, PrimaryKeyConstraint, String, Uuid, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
@@ -27,6 +27,7 @@ class AuthSession(Base):
         Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     token_family_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, default=uuid.uuid4)
+    is_sandbox: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
     current_token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     # Kept to detect replay of the token that the last rotation replaced.
     previous_token_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)

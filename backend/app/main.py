@@ -38,6 +38,7 @@ from app.core.exceptions import (
     validation_error_handler,
 )
 from app.core.logging import RequestIDMiddleware, setup_logging
+from app.modules.auth.dependencies import enforce_sandbox_read_only
 from app.modules.auth.http_security import NoStoreMiddleware
 from app.modules.auth.router import router as auth_router
 from app.modules.complaints.router import router as complaints_router
@@ -117,6 +118,7 @@ def create_app() -> FastAPI:
     setup_logging(settings.effective_log_level)
 
     app = CivicSteinApp(
+        dependencies=[Depends(enforce_sandbox_read_only)],
         title=settings.APP_NAME,
         version=settings.APP_VERSION,
         description=(

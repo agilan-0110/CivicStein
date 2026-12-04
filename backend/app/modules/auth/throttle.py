@@ -136,3 +136,10 @@ async def registration_retry_after(db: AsyncSession, ip: str) -> int | None:
     window = _window(settings.REGISTRATION_WINDOW_SECONDS)
     count = await _increment(db, SCOPE_REGISTER, _key(SCOPE_REGISTER, ip), window)
     return window.retry_after if count > settings.REGISTRATION_MAX_PER_IP else None
+
+
+async def judge_login_retry_after(db: AsyncSession, ip: str) -> int | None:
+    """Count all judge attempts across roles, independently of manual login."""
+    window = _window(300)
+    count = await _increment(db, "judge_login_ip", _key("judge_login_ip", ip), window)
+    return window.retry_after if count > 15 else None

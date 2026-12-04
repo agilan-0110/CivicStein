@@ -1,8 +1,9 @@
 import { FileText, Home, Map, UserRound } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { useAuth } from "@/features/auth/AuthContext";
 import { cn } from "@/lib/utils";
 import { useArea } from "@/theme/ThemeProvider";
 
@@ -16,12 +17,17 @@ const NAV = [
 /** Mobile-first citizen shell with a bottom tab bar. */
 export function CitizenLayout() {
   useArea("citizen");
+  const { user } = useAuth();
   return (
     <div className="mx-auto flex min-h-screen max-w-2xl flex-col">
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/95 px-4 backdrop-blur">
         <BrandMark />
         <ThemeToggle />
       </header>
+      {user?.sandbox && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-lime/40 bg-lime/10 px-4 py-2 text-sm">
+        <span>Public sandbox · Read-only</span>
+        <Link className="font-semibold underline" to="/demo">Switch demo role</Link>
+      </div>}
       <main id="main" className="flex-1 px-4 pb-28 pt-5"><Outlet /></main>
       <nav aria-label="Citizen" className="fixed inset-x-0 bottom-0 z-30 border-t bg-card">
         <ul className="mx-auto grid max-w-2xl grid-cols-4">

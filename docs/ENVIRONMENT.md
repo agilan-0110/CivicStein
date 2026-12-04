@@ -59,6 +59,7 @@ Never commit either copy. All values below are placeholders.
 | `SLA_RESPONSE_MINUTES_CRITICAL` / `_HIGH` / `_MODERATE` / `_LOW` | no | 15 / 120 / 1440 / 2880 | Spec 08 demonstration response targets per task priority band (until acknowledgement). Not official commitments; computed on read, no scheduler. |
 | `SLA_RESOLUTION_HOURS_CRITICAL` / `_HIGH` / `_MODERATE` / `_LOW` | no | 24 / 24 / 72 / 168 | Spec 08 demonstration resolution targets per task priority band (until completion or cancellation). |
 | `BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD` | no | – | Read only by `scripts/bootstrap_admin.py`. Prefer the hidden prompt. |
+| `PUBLIC_SANDBOX_ENABLED` | no | `false` | Enables passwordless, read-only sandbox sessions for the five fixed accounts. Set only on a synthetic-data deployment. |
 
 Argon2 uses the `argon2-cffi` defaults (64 MiB memory, time cost 3), which fit Render's free instance.
 

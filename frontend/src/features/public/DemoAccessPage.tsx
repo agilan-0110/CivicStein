@@ -6,7 +6,9 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PORTALS } from "@/features/auth/routeGuard";
+import { useAuth } from "@/features/auth/AuthContext";
+import { homeFor, PORTALS } from "@/features/auth/routeGuard";
+import { ApiError } from "@/services/apiClient";
 import type { Portal } from "@/types";
 
 /** Featured synthetic incident for the guided evaluation (public, sanitized view on the map). */
@@ -25,11 +27,11 @@ interface DemoRole {
 export const DEMO_ROLES: DemoRole[] = [
   {
     key: "citizen", title: "Citizen", email: "judge.citizen@example.com", portal: "citizen", icon: UserRound,
-    description: "Report an issue with a live photo, voice and GPS, then follow your reports and the citizen map.",
+    description: "Follow sample reports at different stages and explore the citizen map.",
   },
   {
     key: "roads", title: "Roads Official", email: "judge.roads@example.com", portal: "department", icon: TrafficCone,
-    description: "Roads department queue: open assigned tasks, add live repair evidence and submit work for verification.",
+    description: "Open assigned Roads tasks and inspect their repair and evidence requirements.",
   },
   {
     key: "water", title: "Water Supply Official", email: "judge.water@example.com", portal: "department", icon: Droplets,
@@ -37,11 +39,11 @@ export const DEMO_ROLES: DemoRole[] = [
   },
   {
     key: "supervisor", title: "Roads Supervisor", email: "judge.supervisor@example.com", portal: "department", icon: ShieldCheck,
-    description: "Review correlation proposals, read the Incident Analysis and graph, approve repair plans and verify work.",
+    description: "Review correlation proposals, incident analysis, knowledge graphs and approved repair plans.",
   },
   {
     key: "admin", title: "Administrator", email: "judge.admin@example.com", portal: "admin", icon: KeyRound,
-    description: "Operational dashboards plus synthetic user and department management. Every privileged action is audited.",
+    description: "Explore the operational dashboard, synthetic user directory and departments in read-only mode.",
   },
 ];
 
@@ -74,7 +76,12 @@ function CopyEmail({ email }: { email: string }) {
   );
 }
 
-function RoleCard({ role }: { role: DemoRole }) {
+function RoleCard({ role, onLaunch, disabled, busy }: {
+  role: DemoRole;
+  onLaunch: () => void;
+  disabled: boolean;
+  busy: boolean;
+}) {
   const navigate = useNavigate();
   const Icon = role.icon;
   return (
@@ -93,9 +100,13 @@ function RoleCard({ role }: { role: DemoRole }) {
         <p className="break-all rounded-md border bg-muted/40 px-3 py-2 font-mono text-sm" aria-label={`${role.title} email`}>{role.email}</p>
         <div className="flex flex-wrap items-center gap-2">
           <CopyEmail email={role.email} />
-          <Button type="button" size="sm" onClick={() => navigate(PORTALS[role.portal].loginPath, { state: { email: role.email } })}
+          <Button type="button" size="sm" disabled={disabled} onClick={onLaunch} aria-label={`Launch Demo as ${role.title}`}>
+            {busy ? "Launching…" : "Launch Demo"}<ArrowRight />
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled={busy}
+            onClick={() => navigate(PORTALS[role.portal].loginPath, { state: { email: role.email } })}
             aria-label={`Open ${PORTAL_LABEL[role.portal]} as ${role.title}`}>
-            Open portal<ArrowRight />
+            Manual login
           </Button>
         </div>
       </div>
@@ -104,31 +115,54 @@ function RoleCard({ role }: { role: DemoRole }) {
 }
 
 const SEQUENCE: { who: string; what: string }[] = [
-  { who: "Citizen", what: "Report an issue with the in-app camera, voice and location, then track it and open the citizen map." },
+  { who: "Citizen", what: "Compare the three sample reports in My Reports, then open the citizen map." },
   { who: "Roads Supervisor", what: `Open Correlations to review a proposal, then incident ${FEATURED_INCIDENT} and its Incident Analysis: possible causes, connection graph and engineering references.` },
   { who: "Roads Supervisor", what: "Open the Repair Plan tab to see coordinated department tasks and what must be completed first." },
-  { who: "Roads or Water Supply Official", what: "Open an assigned task, add live photo evidence and submit it for verification." },
-  { who: "Roads Supervisor", what: "Verify the submitted task and check the Closure tab: every gate is enforced on the server." },
+  { who: "Roads or Water Supply Official", what: "Open an assigned task and inspect its evidence requirements and dependencies." },
+  { who: "Roads Supervisor", what: "Open the Closure tab to see which checks must pass before the incident can close." },
   { who: "Administrator", what: "Review the dashboards, users and departments; then see sanitized progress on the public map." },
 ];
 
-/** /demo: public guide for hackathon judges. It shows emails only; it never signs anyone in. */
 export function DemoAccessPage() {
+  const { sandboxLogin, status, user } = useAuth();
+  const navigate = useNavigate();
+  const [pending, setPending] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const submitting = useRef(false);
+
+  async function signIn(role: DemoRole) {
+    if (submitting.current || status === "loading") return;
+    submitting.current = true;
+    setPending(role.key);
+    setError("");
+    try {
+      const signedIn = await sandboxLogin(role.key);
+      navigate(homeFor(signedIn.role), { replace: true });
+    } catch (failure) {
+      setError(failure instanceof ApiError && failure.status === 429
+        ? "Too many launches. Wait a few minutes and try again."
+        : "The sandbox is unavailable. Reload and try again.");
+    } finally {
+      submitting.current = false;
+      setPending(null);
+    }
+  }
+
   return (
     <div className="container space-y-8 py-8 sm:py-12">
       <section className="max-w-3xl space-y-3">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Hackathon judging · Prototype sandbox</p>
         <h1 className="text-3xl font-bold sm:text-4xl">Demo Access</h1>
         <p className="text-muted-foreground">
-          Explore CivicStein with five synthetic judge accounts. Choose a role, copy its email and open the matching portal; the
-          email is filled in for you.
+          Launch one of five synthetic roles to explore its read-only dashboard.
+          {user && " Launching a role replaces this browser’s current session."}
         </p>
       </section>
 
       <section aria-label="Before you start" className="grid gap-3 md:grid-cols-3">
         <div className="flex gap-3 rounded-lg border border-lime/40 bg-lime/10 p-4 text-sm">
           <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <p><strong>Passwords</strong> are provided in the private hackathon judging instructions. They are never shown on this page or stored in the app.</p>
+          <p><strong>Read-only sandbox.</strong> Explore cases and workflows without changing shared data.</p>
         </div>
         <div className="flex gap-3 rounded-lg border p-4 text-sm">
           <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -140,8 +174,11 @@ export function DemoAccessPage() {
         </div>
       </section>
 
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Demo roles">
-        {DEMO_ROLES.map((role) => <RoleCard key={role.key} role={role} />)}
+        {DEMO_ROLES.map((role) => <RoleCard key={role.key} role={role} onLaunch={() => void signIn(role)}
+          disabled={pending !== null || status === "loading"} busy={pending === role.key} />)}
       </ul>
 
       <section aria-labelledby="sequence-heading" className="space-y-3 rounded-lg border bg-card p-5 sm:p-6">

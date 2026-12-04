@@ -25,12 +25,12 @@ CSRF_HEADER = "X-CivicStein-CSRF"
 NO_STORE_PREFIXES = ("/api/v1/auth", "/api/v1/users", "/api/v1/admin")
 
 
-def set_refresh_cookie(response: Response, token: str) -> None:
+def set_refresh_cookie(response: Response, token: str, *, ttl_limit: int | None = None) -> None:
     settings = get_settings()
     response.set_cookie(
         REFRESH_COOKIE_NAME,
         token,
-        max_age=settings.REFRESH_TOKEN_TTL_SECONDS,
+        max_age=min(ttl_limit, settings.REFRESH_TOKEN_TTL_SECONDS) if ttl_limit else settings.REFRESH_TOKEN_TTL_SECONDS,
         path=REFRESH_COOKIE_PATH,
         httponly=True,
         secure=settings.cookie_secure,

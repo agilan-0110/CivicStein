@@ -1,4 +1,4 @@
-import { apiRequest, CSRF_HEADERS, json, refreshSession } from "@/services/apiClient";
+import { apiRequest, CSRF_HEADERS, json, refreshSession, waitForSessionRefresh } from "@/services/apiClient";
 import { tokenStore } from "@/services/tokenStore";
 import type { AuthResponse, Language, Portal, User } from "@/types";
 
@@ -7,6 +7,16 @@ export const authService = {
     const body = await apiRequest<AuthResponse>("/auth/login", { method: "POST", ...json({ email, password, portal }) });
     tokenStore.set(body.access_token);
     return body.user;
+  },
+  async sandboxLogin(role: string): Promise<User> {
+    await waitForSessionRefresh();
+    const body = await apiRequest<AuthResponse>("/auth/sandbox-login", {
+      method: "POST",
+      headers: CSRF_HEADERS,
+      ...json({ role }),
+    });
+    tokenStore.set(body.access_token);
+    return { ...body.user, sandbox: body.sandbox === true };
   },
   register(payload: {
     email: string;
@@ -18,7 +28,8 @@ export const authService = {
     return apiRequest<User>("/auth/register", { method: "POST", ...json(payload) });
   },
   async restore(): Promise<User> {
-    return (await refreshSession()).user;
+    const body = await refreshSession();
+    return { ...body.user, sandbox: body.sandbox === true };
   },
   async logout(): Promise<void> {
     try {

@@ -83,12 +83,13 @@ Use the public URLs, a private browser window and synthetic data only.
 
 Record the actual results; do not report the deployment as working until these pass on the public URLs.
 
-## Judge access (synthetic accounts only)
+## Public sandbox access
 
-- **Citizen:** judges self-register at `/register` (public signup creates citizens only).
-- **Official and supervisor:** a project administrator signs in at `/admin/login`, opens Administration > Users, and creates, for example, `judge.roads.official`, `judge.roads.supervisor` and `judge.water.supervisor` in the Roads and Water Supply departments. Each gets a single-use activation link; send it privately to the judge, who sets their own password. Do not create administrator accounts for judges.
-- Never put passwords, activation links or guest tracking credentials in the repository, README, issues or chat logs. Deactivate judge accounts after judging (Administration > Users).
-- Label every demonstration report and incident with "SYNTHETIC" in the description. The public map and every page show that CivicStein is a simulated workflow and not an official service.
+1. Confirm that the backend database and private evidence storage contain only synthetic demonstration data. Keep the public sandbox disabled anywhere that holds real data.
+2. Run `python -m alembic upgrade head` from `backend/` against the intended database. Revision `0010` adds the session marker and leaves existing sessions as normal sessions.
+3. Deploy the API with `PUBLIC_SANDBOX_ENABLED=true` in the Render API environment, then deploy the frontend. No frontend variables or demo credentials are required.
+4. Open `/demo` and select **Launch Demo**. The five pre-existing synthetic accounts retain their role and department scopes. The session expires within one hour. **Switch demo role** returns to the cards and a successful launch revokes the previous browser session.
+5. The dashboard is read-only for every public sandbox role. Use the normal portals for authorized manual access. To disable public access and invalidate existing sandbox sessions, set `PUBLIC_SANDBOX_ENABLED=false` and restart the API.
 
 ## Free-tier behaviour
 

@@ -90,6 +90,10 @@ export function ConsoleLayout({ section, nav }: { section: string; nav: ConsoleN
         </div>
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
+        {user?.sandbox && <div className="flex flex-wrap items-center justify-between gap-2 border-b border-lime/40 bg-lime/10 px-4 py-2 text-sm">
+          <span>Public sandbox · Read-only</span>
+          <Link className="font-semibold underline" to="/demo">Switch demo role</Link>
+        </div>}
         <header className="flex h-16 items-center justify-between gap-3 border-b px-4 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setOpen(true)}><Menu /></Button>

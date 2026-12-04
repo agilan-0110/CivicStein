@@ -13,12 +13,14 @@ export interface User {
   is_active: boolean;
   activation_pending: boolean;
   created_at: string;
+  sandbox?: boolean;
 }
 
 export interface AuthResponse {
   access_token: string;
   token_type: "bearer";
   expires_in: number;
+  sandbox?: boolean;
   user: User;
 }
 

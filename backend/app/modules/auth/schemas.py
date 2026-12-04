@@ -29,6 +29,10 @@ class LoginRequest(StrictModel):
         return value.strip().lower()
 
 
+class SandboxLoginRequest(StrictModel):
+    role: Literal["citizen", "roads", "water", "supervisor", "admin"]
+
+
 class ActivateRequest(StrictModel):
     token: SecretStr = Field(min_length=1, max_length=200)
     password: SecretStr = Field(min_length=1, max_length=1024)
@@ -51,4 +55,5 @@ class AuthResponse(BaseModel):
     access_token: str
     token_type: Literal["bearer"] = "bearer"
     expires_in: int
+    sandbox: bool = False
     user: UserRead

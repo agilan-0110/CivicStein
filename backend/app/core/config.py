@@ -109,6 +109,7 @@ class Settings(BaseSettings):
     # Security — required at startup.
     # ------------------------------------------------------------------ #
     SECRET_KEY: SecretStr  # NEVER log or expose
+    PUBLIC_SANDBOX_ENABLED: bool = False
 
     # ------------------------------------------------------------------ #
     # CORS

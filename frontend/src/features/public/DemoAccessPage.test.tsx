@@ -7,8 +7,9 @@ import { AdminLoginPage, CitizenLoginPage, DepartmentLoginPage } from "@/feature
 
 import { DEMO_ROLES, DemoAccessPage } from "./DemoAccessPage";
 
+const { sandboxLogin } = vi.hoisted(() => ({ sandboxLogin: vi.fn() }));
 vi.mock("@/features/auth/AuthContext", () => ({
-  useAuth: () => ({ login: vi.fn(), status: "anonymous", user: null }),
+  useAuth: () => ({ login: vi.fn(), sandboxLogin, status: "anonymous", user: null }),
 }));
 
 const renderDemo = () =>
@@ -19,6 +20,9 @@ const renderDemo = () =>
         <Route path="/login" element={<CitizenLoginPage />} />
         <Route path="/official/login" element={<DepartmentLoginPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/citizen" element={<h1>Citizen dashboard</h1>} />
+        <Route path="/official" element={<h1>Department dashboard</h1>} />
+        <Route path="/admin" element={<h1>Admin dashboard</h1>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -36,12 +40,26 @@ describe("DemoAccessPage", () => {
       expect(screen.getByRole("button", { name: `Copy email ${email}` })).toBeInTheDocument();
     }
     expect(screen.getAllByRole("button", { name: /^Open .* portal as / })).toHaveLength(5);
-    expect(screen.getByText(/private hackathon judging instructions/)).toBeInTheDocument();
+    expect(screen.getByText(/Read-only sandbox/)).toBeInTheDocument();
     expect(screen.getByText(/Synthetic data only/)).toBeInTheDocument();
     expect(screen.getByText(/first sign-in after a pause can take about a minute/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Recommended evaluation sequence" })).toBeInTheDocument();
     expect(document.querySelector("input[type=password]")).toBeNull();
     for (const role of DEMO_ROLES) expect(Object.keys(role).some((k) => /pass|secret|token/i.test(k))).toBe(false);
+  });
+
+  it.each([
+    ["Citizen", "citizen", "citizen", "Citizen dashboard"],
+    ["Roads Official", "roads", "official", "Department dashboard"],
+    ["Water Supply Official", "water", "official", "Department dashboard"],
+    ["Roads Supervisor", "supervisor", "supervisor", "Department dashboard"],
+    ["Administrator", "admin", "admin", "Admin dashboard"],
+  ])("launches the %s dashboard without credentials", async (title, key, role, heading) => {
+    sandboxLogin.mockResolvedValueOnce({ role, sandbox: true });
+    renderDemo();
+    await userEvent.click(screen.getByRole("button", { name: `Launch Demo as ${title}` }));
+    expect(sandboxLogin).toHaveBeenLastCalledWith(key);
+    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
   });
 
   it("copies the email to the clipboard", async () => {

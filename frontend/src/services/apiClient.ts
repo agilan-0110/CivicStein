@@ -64,10 +64,28 @@ async function send(path: string, init: RequestInit = {}, withToken = true): Pro
 // twice, which the backend treats as token reuse and revokes the session.
 let refreshInFlight: Promise<AuthResponse> | null = null;
 
+function sessionId(token: string | null): string | undefined {
+  try {
+    const payload = token?.split(".")[1];
+    if (!payload) return undefined;
+    const claims = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    return typeof claims.sid === "string" ? claims.sid : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function waitForSessionRefresh(): Promise<void> {
+  await refreshInFlight?.catch(() => undefined);
+}
+
 export function refreshSession(): Promise<AuthResponse> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
-      const response = await send("/auth/refresh", { method: "POST", headers: CSRF_HEADERS }, false);
+      const sid = sessionId(tokenStore.get());
+      const headers = new Headers(CSRF_HEADERS);
+      if (sid) headers.set("X-CivicStein-Session", sid);
+      const response = await send("/auth/refresh", { method: "POST", headers }, false);
       if (!response.ok) {
         tokenStore.clear();
         throw await parseError(response);
@@ -84,14 +102,17 @@ export function refreshSession(): Promise<AuthResponse> {
 
 /** JSON request. On a 401 it refreshes once and retries once. */
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const originalSession = sessionId(tokenStore.get());
   let response = await send(path, init);
   if (response.status === 401 && tokenStore.get() && !path.startsWith("/auth/")) {
+    if (originalSession !== sessionId(tokenStore.get())) throw await parseError(response);
     try {
       await refreshSession();
     } catch {
       sessionEndedListeners.forEach((listener) => listener());
       throw await parseError(response);
     }
+    if (originalSession !== sessionId(tokenStore.get())) throw await parseError(response);
     response = await send(path, init);
   }
   if (!response.ok) throw await parseError(response);

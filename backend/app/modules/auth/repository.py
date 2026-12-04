@@ -56,6 +56,19 @@ class SessionRepository:
             .execution_options(synchronize_session=False)
         )
 
+    async def revoke_current(self, session_id: uuid.UUID, token_hash: str, reason: str) -> bool:
+        result = await self.db.execute(
+            update(AuthSession)
+            .where(
+                AuthSession.id == session_id,
+                AuthSession.current_token_hash == token_hash,
+                AuthSession.revoked_at.is_(None),
+            )
+            .values(revoked_at=utcnow(), revoked_reason=reason)
+            .execution_options(synchronize_session=False)
+        )
+        return result.rowcount == 1
+
     async def revoke_family(self, family_id: uuid.UUID, reason: str) -> None:
         await self.db.execute(
             update(AuthSession)
