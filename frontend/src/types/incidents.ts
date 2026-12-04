@@ -1,6 +1,6 @@
 /** Staff incident and correlation types. Mirrors backend/app/modules/incidents/schemas.py. */
 
-export type IncidentStatus = "open" | "merged";
+export type IncidentStatus = "open" | "merged" | "closed";
 export type IncidentStatusFilter = IncidentStatus | "all";
 export type CandidateStatus = "proposed" | "auto_approved" | "approved" | "rejected" | "not_eligible";
 export type ComponentName = "spatial" | "dependency" | "semantic" | "temporal" | "history";
@@ -47,6 +47,10 @@ export interface IncidentSummary {
   created_by_type: string;
   created_at: string;
   updated_at: string;
+  /** Spec 07 heuristic priority (optional for older responses). */
+  priority_score?: number | null;
+  priority_band?: "critical" | "high" | "moderate" | "low" | null;
+  priority_override?: boolean;
 }
 
 export interface IncidentDetail extends IncidentSummary {
@@ -133,6 +137,9 @@ export interface StaffOverview {
   approved: number;
   rejected: number;
   scope: string;
+  /** Spec 07: open in-scope incidents by heuristic priority band and intelligence state. */
+  priority_bands?: Record<"critical" | "high" | "moderate" | "low" | "unscored", number>;
+  intelligence?: Record<"none" | "pending" | "complete" | "stale" | "insufficient_evidence" | "failed", number>;
 }
 
 export interface ReprocessResult {

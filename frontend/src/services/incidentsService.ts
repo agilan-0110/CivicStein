@@ -19,6 +19,7 @@ import { MAX_REASON_LENGTH } from "@/types";
 export interface IncidentFilters {
   status?: IncidentStatusFilter;
   domain?: string;
+  sort?: "updated" | "priority";
   page?: number;
   page_size?: number;
 }

@@ -1,0 +1,852 @@
+{
+  "generated_at": "2026-12-03T14:53:44+00:00",
+  "auditor_version": "a1",
+  "parser_versions": {
+    "pdf": "pypdf==7.2.0",
+    "markdown_html_text": "python-stdlib 3.10.11"
+  },
+  "settings": {
+    "min_chars_per_page": 200,
+    "low_text_page_chars": 50,
+    "shingle_size": 5,
+    "near_duplicate_jaccard": 0.9
+  },
+  "sources_json": {
+    "path": "knowledge/sources.json",
+    "sha256": "a128867d72836af2ec2ae4f7018eef104a4b31f5995d1f37ce73996e8f4e5d80",
+    "metadata_total_sources": 12,
+    "actual_source_entries": 12,
+    "metadata_generated_at": "2026-12-03"
+  },
+  "failed_downloads": [
+    {
+      "requested_source": "CPHEEO / MoHUA Manual on Storm Water Drainage Systems (2019)",
+      "attempted_urls": [
+        "https://cpheeo.gov.in/cms/manual-on-storm-water-drainage-systems---2019.php",
+        "https://mohua.gov.in/publication/manual-on-storm-water-drainage-systems--2019.php"
+      ],
+      "reason": "cpheeo.gov.in timed out; mohua.gov.in returned a JS/WAF challenge page without direct PDF links. Replaced with NDMA Management of Urban Flooding Guidelines (2010) and UAOA/WASH Institute SWD Design Approach (2023)."
+    },
+    {
+      "requested_source": "NRIDA / PMGSY Quality Assurance Handbook for Rural Roads Vol. I",
+      "attempted_urls": [
+        "http://pmgsy.nic.in/downloads/QAHVolI.pdf",
+        "https://uprrda.org/wp-content/uploads/2025/03/QAHBVIdec16-compressed.pdf"
+      ],
+      "reason": "pmgsy.nic.in timed out; uprrda.org copy was 301.5 MB scanned image-only PDF. Replaced with NRIDA/NRRDA Managing Maintenance of Rural Roads in India (2014) and NRIDA SOP for Performance Based Maintenance Contract (PBMC)."
+    }
+  ],
+  "summary": {
+    "sources": 12,
+    "status_counts": {
+      "ok": 12
+    },
+    "blocking_source_ids": [],
+    "unlisted_files": 0,
+    "hash_duplicate_groups": 0,
+    "near_duplicate_pairs": 0,
+    "duplicate_source_ids": [],
+    "redistributable_source_ids": [
+      "fhwa-nhi-05-037-geotech-pavements",
+      "usgs-fs-165-00-land-subsidence",
+      "usgs-circ-1182-part3-sinkholes"
+    ]
+  },
+  "cross_checks": {
+    "unlisted_files": [],
+    "hash_duplicates": [],
+    "near_duplicates": [],
+    "duplicate_source_ids": []
+  },
+  "sources": [
+    {
+      "id": "cpheeo-2005-om-water-supply",
+      "title": "Manual on Operation and Maintenance of Water Supply Systems",
+      "publisher": "Central Public Health and Environmental Engineering Organisation (CPHEEO), Ministry of Urban Development, Government of India & World Health Organization (WHO)",
+      "domain": "water_supply",
+      "source_url": "https://kwa.kerala.gov.in/wp-content/uploads/2022/08/Manual-on-OandM-of-water-supply-systems-GOI-2005.pdf",
+      "local_path": "knowledge/documents/water_supply/cpheeo_2005_om_water_supply.pdf",
+      "recorded": {
+        "sha256": "4a760e0f857105e0f6df1e1eb4a7426d5fd5587483faeafb7343b5551dabf90e",
+        "file_size_bytes": 3368769,
+        "publication_year": 2005,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "All rights reserved (non-commercial reproduction prohibited without prior permission of Ministry of Urban Development, Govt. of India). Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Chapter 4: Transmission of Water (pp. 55-72); Chapter 8: Distribution System (pp. 171-186); Chapter 10: Repair of Pipe Line (pp. 212-226); Chapter 15: Water Audit and Leakage Control (pp. 343-368). Total 500 PDF pages.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "4a760e0f857105e0f6df1e1eb4a7426d5fd5587483faeafb7343b5551dabf90e",
+        "file_size_bytes": 3368769
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 500,
+        "total_chars": 1352265,
+        "avg_chars_per_page": 2704.5,
+        "pages_under_50_chars": 13,
+        "pages_under_50_chars_list": [
+          107,
+          126,
+          347,
+          384,
+          387,
+          388,
+          390,
+          391,
+          393,
+          394,
+          395,
+          396,
+          397
+        ],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Producer": "iLovePDF",
+          "ModDate": "D:20220802161002Z"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 500,
+        "claim_text": "Total 500 PDF pages",
+        "actual": 500,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2005,
+        "pdf_metadata_year": 2022,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [
+        "13 of 500 page(s) have fewer than 50 extracted characters (image-only, blank or figure pages)",
+        "recorded publication_year 2005 differs from PDF metadata year 2022 (informational)"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "pwb-about-water-main-breaks",
+      "title": "About Main Breaks (Water Main Failure Response and Restoration)",
+      "publisher": "Portland Water Bureau, City of Portland",
+      "domain": "water_supply",
+      "source_url": "https://www.portland.gov/water/about-portlands-water-system/about-main-breaks",
+      "local_path": "knowledge/documents/water_supply/pwb_about_water_main_breaks.md",
+      "recorded": {
+        "sha256": "ccb36d4bcce0e375f88a954a10830ce06f179f0ce01bbe703c0399a84a894bc3",
+        "file_size_bytes": 9373,
+        "publication_year": 2025,
+        "verification_status": "verified_markdown"
+      },
+      "licensing_and_redistribution": "Municipal government public information page (City of Portland); redistribution rights uncertain. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Full page (clean Markdown conversion, 9,373 bytes): causes of main breaks, emergency response, valve isolation, repair, and service restoration.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "ccb36d4bcce0e375f88a954a10830ce06f179f0ce01bbe703c0399a84a894bc3",
+        "file_size_bytes": 9373
+      },
+      "extraction": {
+        "kind": "markdown",
+        "parser": "stdlib",
+        "parse_ok": true,
+        "error": null,
+        "page_count": null,
+        "total_chars": 8101,
+        "avg_chars_per_page": null,
+        "pages_under_50_chars": null,
+        "pages_under_50_chars_list": null,
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": null
+      },
+      "page_count_claim": {
+        "claimed": null,
+        "claim_text": null,
+        "actual": null,
+        "matches": null
+      },
+      "year_check": {
+        "recorded_publication_year": 2025,
+        "pdf_metadata_year": null,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [],
+      "status": "ok"
+    },
+    {
+      "id": "oha-bmp-water-main-repairs",
+      "title": "Best Management Practices for Water Main Repairs",
+      "publisher": "Oregon Health Authority (OHA), Public Health Division, Drinking Water Services",
+      "domain": "water_supply",
+      "source_url": "https://www.oregon.gov/oha/ph/healthyenvironments/drinkingwater/operations/documents/bmp_repairwatermains.pdf",
+      "local_path": "knowledge/documents/water_supply/oha_bmp_water_main_repairs.pdf",
+      "recorded": {
+        "sha256": "0a635b1dd5f587a4a5d5c826ed2a7cd28fda2b2519fd3d5dad68bfd794e50bf0",
+        "file_size_bytes": 719754,
+        "publication_year": 2025,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "State government regulatory guidance (Oregon Health Authority); redistribution rights not explicitly open-licensed. Keep local; verify before public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Pages 1-3 (complete 3-page regulatory BMP): Repair Scenarios (positive pressure vs. depressurized), Preparation & Trench Dewatering, Repair Band & Cut-In Disinfection (1% chlorine), Post-Repair Flushing, Residual Monitoring, and Coliform Sampling.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "0a635b1dd5f587a4a5d5c826ed2a7cd28fda2b2519fd3d5dad68bfd794e50bf0",
+        "file_size_bytes": 719754
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 3,
+        "total_chars": 7912,
+        "avg_chars_per_page": 2637.3,
+        "pages_under_50_chars": 0,
+        "pages_under_50_chars_list": [],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "Best Management Practices for Water Main Repairs",
+          "Author": "DWS",
+          "Producer": "Adobe PDF Library 25.1.51",
+          "Creator": "Acrobat PDFMaker 25 for Word",
+          "CreationDate": "D:20250707182547-07'00'",
+          "ModDate": "D:20250821091734-07'00'"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 3,
+        "claim_text": "Pages 1-3 (",
+        "actual": 3,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2025,
+        "pdf_metadata_year": 2025,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [],
+      "status": "ok"
+    },
+    {
+      "id": "fhwa-nhi-05-037-geotech-pavements",
+      "title": "Geotechnical Aspects of Pavements (Reference Manual, Publication No. FHWA NHI-05-037)",
+      "publisher": "U.S. Department of Transportation, Federal Highway Administration (FHWA), National Highway Institute",
+      "domain": "roads",
+      "source_url": "https://www.fhwa.dot.gov/engineering/geotech/pubs/05037/05037.pdf",
+      "local_path": "knowledge/documents/roads/fhwa_geotech_pavements_nhi_05_037.pdf",
+      "recorded": {
+        "sha256": "5246c1143af08f08168c5935c035f9c967dbe72b391b0bf6853a01d3775379ec",
+        "file_size_bytes": 15993444,
+        "publication_year": 2006,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Public Domain (U.S. Federal Government work under 17 U.S.C. 105). Suitable for public redistribution.",
+      "github_redistributable": true,
+      "relevant_chapters_and_pages": {
+        "text": "Chapter 3: Geotechnical Issues in Pavement Design and Performance; Chapter 5: Geotechnical Inputs for Pavement Design (moisture & drainage); Chapter 7: Design Details and Subgrade Conditions Requiring Special Treatment (remediation of unsuitable subgrades); Chapter 8: Construction and Design Verification for Unbound Pavement Materials (subgrade prep, compaction QC/QA). Total 598 PDF pages.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "5246c1143af08f08168c5935c035f9c967dbe72b391b0bf6853a01d3775379ec",
+        "file_size_bytes": 15993444
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 598,
+        "total_chars": 1111532,
+        "avg_chars_per_page": 1858.7,
+        "pages_under_50_chars": 0,
+        "pages_under_50_chars_list": [],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "Geotechnical Aspects of Pavements",
+          "Author": "FHWA",
+          "Producer": "Acrobat Distiller 5.0.5 (Windows)",
+          "Creator": "PScript5.dll Version 5.2.2",
+          "CreationDate": "D:20060526183914Z",
+          "ModDate": "D:20071113122338-05'00'"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 598,
+        "claim_text": "Total 598 PDF pages",
+        "actual": 598,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2006,
+        "pdf_metadata_year": 2006,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [],
+      "status": "ok"
+    },
+    {
+      "id": "nrida-gmmr-2014-road-maintenance",
+      "title": "Managing Maintenance of Rural Roads in India",
+      "publisher": "National Rural Roads Development Agency (NRRDA / NRIDA), Ministry of Rural Development, Government of India",
+      "domain": "roads",
+      "source_url": "https://uprrda.org/wp-content/uploads/2024/05/GMMR_2014.pdf",
+      "local_path": "knowledge/documents/roads/nrida_gmmr_2014_road_maintenance.pdf",
+      "recorded": {
+        "sha256": "8f412dc212c8b1a580925866b3a3b5807ff7cb1ccceba6dce62255384e7689a9",
+        "file_size_bytes": 7372669,
+        "publication_year": 2014,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Government of India technical manual; explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Chapter 1: Rationale & Types of Maintenance (pp. 7-20); Chapter 4: Technical Considerations - 4.4 Drainage (pp. 73-84), 4.5 Pavements (pp. 85-91), 4.7 Classifying Road Condition (pp. 92-97); Chapter 6: Planning, Road Condition Surveys & Prioritising Works (pp. 119-158). Total 194 PDF pages.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "8f412dc212c8b1a580925866b3a3b5807ff7cb1ccceba6dce62255384e7689a9",
+        "file_size_bytes": 7372669
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 194,
+        "total_chars": 321937,
+        "avg_chars_per_page": 1659.5,
+        "pages_under_50_chars": 8,
+        "pages_under_50_chars_list": [
+          1,
+          2,
+          4,
+          8,
+          14,
+          126,
+          166,
+          192
+        ],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "Guide on Managing Maintenance of Rural Roads in India",
+          "Author": "Gursharan",
+          "Producer": "GPL Ghostscript 9.0",
+          "Creator": "PDFCreator Version 1.2.0",
+          "CreationDate": "D:20141008164940+05'30'",
+          "ModDate": "D:20141008164940+05'30'"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 194,
+        "claim_text": "Total 194 PDF pages",
+        "actual": 194,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2014,
+        "pdf_metadata_year": 2014,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [
+        "8 of 194 page(s) have fewer than 50 extracted characters (image-only, blank or figure pages)"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "nrida-sop-pbmc-maintenance",
+      "title": "Standard Operating Procedure for Rural Road Maintenance (Performance Based Maintenance Contract through e-Marg in Defect Liability Period)",
+      "publisher": "National Rural Infrastructure Development Agency (NRIDA), Ministry of Rural Development, Government of India",
+      "domain": "roads",
+      "source_url": "https://uprrda.org/wp-content/uploads/2024/05/SOP_PBMC.pdf",
+      "local_path": "knowledge/documents/roads/nrida_sop_pbmc_road_maintenance.pdf",
+      "recorded": {
+        "sha256": "a5044cb30d465a04b77d9067cc2597c086479ea86775af990a20227ac78b691b",
+        "file_size_bytes": 402310,
+        "publication_year": 2020,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Government of India SOP; explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Pages 1-40 (complete SOP): routine maintenance, pothole/edge/drainage defect rectification, service level inspection, and e-Marg defect liability workflows.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "a5044cb30d465a04b77d9067cc2597c086479ea86775af990a20227ac78b691b",
+        "file_size_bytes": 402310
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 40,
+        "total_chars": 61198,
+        "avg_chars_per_page": 1530.0,
+        "pages_under_50_chars": 1,
+        "pages_under_50_chars_list": [
+          37
+        ],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "Microsoft Word - SOP PBMC final copy16122019.docx",
+          "Producer": "PDF Complete 4.1.33.2002",
+          "CreationDate": "D:20191216084404Z",
+          "ModDate": "D:20200110170945+05'30'"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 40,
+        "claim_text": "Pages 1-40 (",
+        "actual": 40,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2020,
+        "pdf_metadata_year": 2019,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [
+        "1 of 40 page(s) have fewer than 50 extracted characters (image-only, blank or figure pages)",
+        "recorded publication_year 2020 differs from PDF metadata year 2019 (informational)"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "ndma-urban-flooding-2010",
+      "title": "National Disaster Management Guidelines: Management of Urban Flooding",
+      "publisher": "National Disaster Management Authority (NDMA), Government of India",
+      "domain": "drainage",
+      "source_url": "https://nidm.gov.in/pdf/guidelines/new/management_urban_flooding.pdf",
+      "local_path": "knowledge/documents/drainage/ndma_urban_flooding_guidelines_2010.pdf",
+      "recorded": {
+        "sha256": "13b2129848859b89300dfe5f70e9860326cc3a706fb0e8f3a329d26cd0d5b3cd",
+        "file_size_bytes": 15046313,
+        "publication_year": 2010,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Government of India guidelines; explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Chapter 4: Design and Management of Urban Drainage System (4.4 Drainage Systems, 4.12 O&M, 4.21 Integrated Planning, 4.23 Encroachments; doc pp. 40-53); Chapter 5: Urban Flood Disaster Risk Management (doc pp. 54-74); Chapter 7: Response (doc pp. 86-97). Total 190 PDF pages.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "13b2129848859b89300dfe5f70e9860326cc3a706fb0e8f3a329d26cd0d5b3cd",
+        "file_size_bytes": 15046313
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 190,
+        "total_chars": 460329,
+        "avg_chars_per_page": 2422.8,
+        "pages_under_50_chars": 8,
+        "pages_under_50_chars_list": [
+          1,
+          2,
+          6,
+          12,
+          24,
+          187,
+          189,
+          190
+        ],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "FINAL NDMA Management of Urban Flooding Cover",
+          "Producer": "Corel PDF Engine Version 1.0.0.458",
+          "Creator": "CorelDRAW Version 12.0",
+          "CreationDate": "D:20110207215134"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 190,
+        "claim_text": "Total 190 PDF pages",
+        "actual": 190,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2010,
+        "pdf_metadata_year": 2011,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [
+        "8 of 190 page(s) have fewer than 50 extracted characters (image-only, blank or figure pages)",
+        "recorded publication_year 2010 differs from PDF metadata year 2011 (informational)"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "uaoa-swd-design-approach-2023",
+      "title": "Storm Water Management & Urban Flooding and its Mitigation Strategies (SWD Design Approach)",
+      "publisher": "Urban Administration / WASH Institute (hosted by Uttarakhand Urban Administration)",
+      "domain": "drainage",
+      "source_url": "https://uaoa.gov.in/sites/default/files/2025-09/SWD%20Design%20Approach.pdf",
+      "local_path": "knowledge/documents/drainage/uaoa_swd_design_approach.pdf",
+      "recorded": {
+        "sha256": "a4c94ea33eccbb3e30cb301fb3e2e74b4153161172843e3b2d4e5a752f0b1e52",
+        "file_size_bytes": 1292278,
+        "publication_year": 2023,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Training/technical presentation hosted on state government portal; redistribution rights uncertain. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Pages 1-36 (complete technical deck): waterlogging causes, stormwater drainage design & O&M issues, wastewater interception in storm drains, and mitigation strategies.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "a4c94ea33eccbb3e30cb301fb3e2e74b4153161172843e3b2d4e5a752f0b1e52",
+        "file_size_bytes": 1292278
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 36,
+        "total_chars": 17232,
+        "avg_chars_per_page": 478.7,
+        "pages_under_50_chars": 1,
+        "pages_under_50_chars_list": [
+          22
+        ],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "PowerPoint Presentation",
+          "Author": "Shrinidhi@washinstitute.org",
+          "Producer": "Microsoft® PowerPoint® 2010",
+          "Creator": "Microsoft® PowerPoint® 2010",
+          "CreationDate": "D:20230901103904+05'30'",
+          "ModDate": "D:20230901103904+05'30'"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 36,
+        "claim_text": "Pages 1-36 (",
+        "actual": 36,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2023,
+        "pdf_metadata_year": 2023,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [
+        "1 of 36 page(s) have fewer than 50 extracted characters (image-only, blank or figure pages)"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "cea-safety-regulations-2023",
+      "title": "Central Electricity Authority (Measures relating to Safety and Electric Supply) Regulations, 2023",
+      "publisher": "Central Electricity Authority (CEA), Ministry of Power, Government of India (Official Gazette Notification)",
+      "domain": "electricity",
+      "source_url": "https://einspectorate.nagaland.gov.in/wp-content/uploads/2023/12/4.-Central-Electricity-Authority-Measures-relating-to-Safety-and-Electric-Supply-Regulations-2023.pdf",
+      "local_path": "knowledge/documents/electricity/cea_safety_regulations_2023.pdf",
+      "recorded": {
+        "sha256": "2b1ee07ef090f2a0b2c2673e117fdff1e9821c54d5f7812fd77958e1dcf70add",
+        "file_size_bytes": 1712687,
+        "publication_year": 2023,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Statutory Gazette of India regulation; redistribution terms of third-party/PDF compilation not explicitly open-licensed. Keep local; verify before public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Chapter III: General safety requirements (pp. 7-12); Chapter IV: General conditions relating to supply and use of electricity (pp. 12-15); Chapter V: Safety provisions <=650V (pp. 15-17); Chapter VI: Safety provisions >650V (pp. 17-24); Chapter VII: Safety requirements for overhead lines and underground cables (pp. 24-33). Total 84 PDF pages.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "2b1ee07ef090f2a0b2c2673e117fdff1e9821c54d5f7812fd77958e1dcf70add",
+        "file_size_bytes": 1712687
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 84,
+        "total_chars": 290895,
+        "avg_chars_per_page": 3463.0,
+        "pages_under_50_chars": 0,
+        "pages_under_50_chars_list": [],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Producer": "iLovePDF",
+          "ModDate": "D:20230616052243Z"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 84,
+        "claim_text": "Total 84 PDF pages",
+        "actual": 84,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2023,
+        "pdf_metadata_year": 2023,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [],
+      "status": "ok"
+    },
+    {
+      "id": "eesl-qc-handbook-street-lighting-2017",
+      "title": "Handbook on Quality Control for Street Lighting Projects of EESL",
+      "publisher": "Energy Efficiency Services Limited (EESL) & PwC",
+      "domain": "streetlights",
+      "source_url": "https://eeslindia.org/wp-content/uploads/2020/10/QualityControlHandbookStreetLighting.pdf",
+      "local_path": "knowledge/documents/streetlights/eesl_qc_handbook_street_lighting.pdf",
+      "recorded": {
+        "sha256": "468fcddfe069223a0f7f130f5a308b83b3a85c70be0eeb2368630c31e72e7165",
+        "file_size_bytes": 706214,
+        "publication_year": 2017,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Corporate/PSU technical handbook (EESL / PwC); explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "relevant_chapters_and_pages": {
+        "text": "Chapter 2: Establish Performance Goals & LED Street Lighting Components (pp. 8-13); Chapters 3-6: Quality Control, Testing, IP/IK Protection & Field Inspection; Section 7.1: Quality Control Flowchart (p. 34). Total 36 PDF pages.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "468fcddfe069223a0f7f130f5a308b83b3a85c70be0eeb2368630c31e72e7165",
+        "file_size_bytes": 706214
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 36,
+        "total_chars": 76852,
+        "avg_chars_per_page": 2134.8,
+        "pages_under_50_chars": 0,
+        "pages_under_50_chars_list": [],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "Handbook on Quality Control for Street Lighting Projects of EESL",
+          "Author": "Dhrubak Banerjee",
+          "Producer": "Microsoft® Word 2013",
+          "Creator": "Microsoft® Word 2013",
+          "CreationDate": "D:20170912140355+05'30'",
+          "ModDate": "D:20170912140355+05'30'"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 36,
+        "claim_text": "Total 36 PDF pages",
+        "actual": 36,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2017,
+        "pdf_metadata_year": 2017,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [],
+      "status": "ok"
+    },
+    {
+      "id": "usgs-fs-165-00-land-subsidence",
+      "title": "Land Subsidence in the United States (USGS Fact Sheet 165-00)",
+      "publisher": "U.S. Geological Survey (USGS), U.S. Department of the Interior",
+      "domain": "cross_infrastructure",
+      "source_url": "https://water.usgs.gov/ogw/pubs/fs00165/SubsidenceFS.v7.PDF",
+      "local_path": "knowledge/documents/cross_infrastructure/usgs_fs165_00_land_subsidence.pdf",
+      "recorded": {
+        "sha256": "9902870583d17bae0d40e2f0862f21e85e95dc541097b508dd5aa7414a531e2e",
+        "file_size_bytes": 4177421,
+        "publication_year": 2000,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Public Domain (U.S. Federal Government work under 17 U.S.C. 105). Suitable for public redistribution.",
+      "github_redistributable": true,
+      "relevant_chapters_and_pages": {
+        "text": "Pages 1-4 (complete fact sheet): subsurface water impacts, aquifer-system compaction, organic soil drainage, and karst/evaporite sinkhole subsidence.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "9902870583d17bae0d40e2f0862f21e85e95dc541097b508dd5aa7414a531e2e",
+        "file_size_bytes": 4177421
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 4,
+        "total_chars": 16778,
+        "avg_chars_per_page": 4194.5,
+        "pages_under_50_chars": 0,
+        "pages_under_50_chars_list": [],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "LandSubsidence.indd",
+          "Producer": "Adobe PDF Library 4.16",
+          "Creator": "Adobe InDesign 1.5.2",
+          "CreationDate": "D:20010406133302-04'00'",
+          "ModDate": "D:20021008112428-04'00'"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 4,
+        "claim_text": "Pages 1-4 (",
+        "actual": 4,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 2000,
+        "pdf_metadata_year": 2001,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [
+        "recorded publication_year 2000 differs from PDF metadata year 2001 (informational)"
+      ],
+      "status": "ok"
+    },
+    {
+      "id": "usgs-circ-1182-part3-sinkholes",
+      "title": "Land Subsidence in the United States (USGS Circular 1182) — Part III: Collapsing Cavities (Sinkholes)",
+      "publisher": "U.S. Geological Survey (USGS), U.S. Department of the Interior",
+      "domain": "cross_infrastructure",
+      "source_url": "https://pubs.usgs.gov/circ/circ1182/pdf/13Part3.pdf",
+      "local_path": "knowledge/documents/cross_infrastructure/usgs_circ1182_part3_sinkholes.pdf",
+      "recorded": {
+        "sha256": "5e5e2a4b19e5dcc41eadd177142a7008b1d2cd70b7a4c77c8b42c13b50c37da0",
+        "file_size_bytes": 1442487,
+        "publication_year": 1999,
+        "verification_status": "verified_pdf"
+      },
+      "licensing_and_redistribution": "Public Domain (U.S. Federal Government work under 17 U.S.C. 105). Suitable for public redistribution.",
+      "github_redistributable": true,
+      "relevant_chapters_and_pages": {
+        "text": "Pages 1-4 (Circular pp. 107-110): mechanics of subsurface cavity collapse, surface runoff diversion, groundwater fluctuations, and human-induced sinkhole triggers.",
+        "verified": false
+      },
+      "missing_metadata_fields": [],
+      "measured": {
+        "sha256": "5e5e2a4b19e5dcc41eadd177142a7008b1d2cd70b7a4c77c8b42c13b50c37da0",
+        "file_size_bytes": 1442487
+      },
+      "extraction": {
+        "kind": "pdf",
+        "parser": "pypdf==7.2.0",
+        "parse_ok": true,
+        "error": null,
+        "page_count": 4,
+        "total_chars": 8840,
+        "avg_chars_per_page": 2210.0,
+        "pages_under_50_chars": 0,
+        "pages_under_50_chars_list": [],
+        "pages_under_50_chars_list_truncated": false,
+        "page_errors": 0,
+        "encrypted": false,
+        "pdf_metadata": {
+          "Title": "Part3.Introduction",
+          "Author": "Genevieve Comfort",
+          "Producer": "Acrobat Distiller 4.0 for Macintosh",
+          "Creator": "PageMaker 6.5",
+          "CreationDate": "D:20000630101440",
+          "ModDate": "D:20000630101452Z"
+        }
+      },
+      "page_count_claim": {
+        "claimed": 4,
+        "claim_text": "Pages 1-4 (",
+        "actual": 4,
+        "matches": true
+      },
+      "year_check": {
+        "recorded_publication_year": 1999,
+        "pdf_metadata_year": 2000,
+        "note": "PDF CreationDate/ModDate is the file production date, not necessarily the publication year"
+      },
+      "statuses": [
+        "ok"
+      ],
+      "issues": [
+        "recorded publication_year 1999 differs from PDF metadata year 2000 (informational)"
+      ],
+      "status": "ok"
+    }
+  ]
+}

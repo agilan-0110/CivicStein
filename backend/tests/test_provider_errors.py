@@ -20,3 +20,23 @@ def test_status_mapping(status, code, retryable):
 
 def test_success_passes():
     _check(httpx.Response(200, json={}))
+
+
+@pytest.mark.parametrize("error_code,code,retryable", [
+    ("json_validate_failed", "provider_invalid_json", True),
+    ("context_length_exceeded", "provider_context_too_long", False),
+    ("model_decommissioned", "model_unavailable", False),
+    ("something_else", "provider_http_400", False),
+])
+def test_400_uses_only_the_machine_error_code(error_code, code, retryable):
+    body = {"error": {"code": error_code, "message": "secret prompt echo", "failed_generation": "secret text"}}
+    with pytest.raises(ProviderError) as err:
+        _check(httpx.Response(400, json=body))
+    assert (err.value.code, err.value.retryable) == (code, retryable)
+    assert "secret" not in err.value.code
+
+
+def test_400_with_oversized_or_non_ascii_code_is_not_trusted():
+    with pytest.raises(ProviderError) as err:
+        _check(httpx.Response(400, json={"error": {"code": "x" * 100}}))
+    assert err.value.code == "provider_http_400"

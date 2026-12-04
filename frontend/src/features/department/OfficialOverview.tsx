@@ -72,6 +72,29 @@ export function OfficialOverview() {
             </div>
           </section>
 
+          {data.priority_bands && data.intelligence ? (
+            <section aria-labelledby="priority-heading" className="space-y-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="priority-heading" className="text-lg font-semibold">Open incidents by heuristic priority</h2>
+                <Link className="text-sm underline" to={`${base}/incidents?sort=priority`}>View by priority</Link>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-5">
+                {(["critical", "high", "moderate", "low", "unscored"] as const).map((band) => (
+                  <Card key={band}>
+                    <CardHeader>
+                      <CardDescription className="capitalize">{band}</CardDescription>
+                      <CardTitle className="font-heading text-3xl" data-testid={`band-${band}`}>{data.priority_bands?.[band] ?? 0}</CardTitle>
+                    </CardHeader>
+                  </Card>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Heuristic priority, not an official commitment. Analysis states:{" "}
+                {([["complete", "complete"], ["stale", "stale"], ["pending", "pending"], ["insufficient_evidence", "insufficient evidence"], ["failed", "failed"], ["none", "not analysed"]] as const)
+                  .map(([key, label]) => <span key={key} data-testid={`intel-${key}`} className="mr-3">{label} {data.intelligence?.[key] ?? 0}</span>)}
+              </p>
+            </section>
+          ) : null}
           {data.pending_proposals > 0 ? (
             <Card>
               <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">

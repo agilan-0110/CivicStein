@@ -1,4 +1,4 @@
-import { Building2, ClipboardList, Gauge, GitCompare, LayoutDashboard, Network, Sparkles, Users } from "lucide-react";
+import { Building2, ClipboardList, Gauge, GitCompare, LayoutDashboard, Network, Users } from "lucide-react";
 import { Link, Route, Routes } from "react-router-dom";
 
 import { EmptyState } from "@/components/States";
@@ -20,7 +20,14 @@ import { OfficialOverview } from "@/features/department/OfficialOverview";
 import { CorrelationWorkspace } from "@/features/incidents/CorrelationWorkspace";
 import { IncidentDetail } from "@/features/incidents/IncidentDetail";
 import { IncidentList } from "@/features/incidents/IncidentList";
+import { IntelligenceWorkspace } from "@/features/incidents/intelligence/IntelligenceWorkspace";
 import { LandingPage } from "@/features/public/LandingPage";
+import { PublicIncidentDetail } from "@/features/public/PublicIncidentDetail";
+import { PublicMap } from "@/features/public/PublicMap";
+import { ClosurePage } from "@/features/tasks/ClosurePage";
+import { RepairPlanPage } from "@/features/tasks/RepairPlanPage";
+import { TaskDetail } from "@/features/tasks/TaskDetail";
+import { TaskQueue } from "@/features/tasks/TaskQueue";
 import { CitizenLayout } from "@/layouts/CitizenLayout";
 import { ConsoleLayout, type ConsoleNavItem } from "@/layouts/ConsoleLayout";
 import { PortalLayout } from "@/layouts/PortalLayout";
@@ -30,8 +37,7 @@ const OFFICIAL_NAV: ConsoleNavItem[] = [
   { label: "Overview", icon: LayoutDashboard, to: "/official", end: true },
   { label: "Incidents", icon: Network, to: "/official/incidents" },
   { label: "Correlations", icon: GitCompare, to: "/official/correlations" },
-  { label: "Tasks", icon: ClipboardList },
-  { label: "Intelligence", icon: Sparkles },
+  { label: "Tasks", icon: ClipboardList, to: "/official/tasks" },
 ];
 
 const ADMIN_NAV: ConsoleNavItem[] = [
@@ -41,7 +47,17 @@ const ADMIN_NAV: ConsoleNavItem[] = [
   { label: "Command Center", icon: Gauge, to: "/admin/command" },
   { label: "Incidents", icon: Network, to: "/admin/incidents" },
   { label: "Correlations", icon: GitCompare, to: "/admin/correlations" },
+  { label: "Tasks", icon: ClipboardList, to: "/admin/tasks" },
 ];
+
+const repairRoutes = (
+  <>
+    <Route path="incidents/:reference/repair" element={<RepairPlanPage />} />
+    <Route path="incidents/:reference/closure" element={<ClosurePage />} />
+    <Route path="tasks" element={<TaskQueue />} />
+    <Route path="tasks/:reference" element={<TaskDetail />} />
+  </>
+);
 
 function NotFound() {
   return (
@@ -58,6 +74,8 @@ export function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<LandingPage />} />
+        <Route path="map" element={<PublicMap />} />
+        <Route path="map/:reference" element={<PublicIncidentDetail />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route element={<PublicLayout area="citizen" />}>
@@ -89,8 +107,10 @@ export function App() {
         <Route index element={<OfficialOverview />} />
         <Route path="incidents" element={<IncidentList />} />
         <Route path="incidents/:reference" element={<IncidentDetail />} />
+        <Route path="incidents/:reference/intelligence/:tab" element={<IntelligenceWorkspace />} />
         <Route path="correlations" element={<CorrelationWorkspace />} />
         <Route path="correlations/:candidateId" element={<CorrelationWorkspace />} />
+        {repairRoutes}
       </Route>
       <Route path="admin" element={<RequireRole roles={["admin"]}><ConsoleLayout section="Administration" nav={ADMIN_NAV} /></RequireRole>}>
         <Route index element={<AdminOverview />} />
@@ -99,8 +119,10 @@ export function App() {
         <Route path="command" element={<OfficialOverview />} />
         <Route path="incidents" element={<IncidentList />} />
         <Route path="incidents/:reference" element={<IncidentDetail />} />
+        <Route path="incidents/:reference/intelligence/:tab" element={<IntelligenceWorkspace />} />
         <Route path="correlations" element={<CorrelationWorkspace />} />
         <Route path="correlations/:candidateId" element={<CorrelationWorkspace />} />
+        {repairRoutes}
       </Route>
     </Routes>
   );

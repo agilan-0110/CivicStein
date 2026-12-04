@@ -1,0 +1,208 @@
+{
+  "metadata": {
+    "project": "CivicStein",
+    "purpose": "Authoritative engineering knowledge base for CivicStein RAG and infrastructure knowledge graph",
+    "generated_at": "2026-12-03",
+    "total_sources": 12,
+    "failed_downloads": [
+      {
+        "requested_source": "CPHEEO / MoHUA Manual on Storm Water Drainage Systems (2019)",
+        "attempted_urls": [
+          "https://cpheeo.gov.in/cms/manual-on-storm-water-drainage-systems---2019.php",
+          "https://mohua.gov.in/publication/manual-on-storm-water-drainage-systems--2019.php"
+        ],
+        "reason": "cpheeo.gov.in timed out; mohua.gov.in returned a JS/WAF challenge page without direct PDF links. Replaced with NDMA Management of Urban Flooding Guidelines (2010) and UAOA/WASH Institute SWD Design Approach (2023)."
+      },
+      {
+        "requested_source": "NRIDA / PMGSY Quality Assurance Handbook for Rural Roads Vol. I",
+        "attempted_urls": [
+          "http://pmgsy.nic.in/downloads/QAHVolI.pdf",
+          "https://uprrda.org/wp-content/uploads/2025/03/QAHBVIdec16-compressed.pdf"
+        ],
+        "reason": "pmgsy.nic.in timed out; uprrda.org copy was 301.5 MB scanned image-only PDF. Replaced with NRIDA/NRRDA Managing Maintenance of Rural Roads in India (2014) and NRIDA SOP for Performance Based Maintenance Contract (PBMC)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "cpheeo-2005-om-water-supply",
+      "title": "Manual on Operation and Maintenance of Water Supply Systems",
+      "publisher": "Central Public Health and Environmental Engineering Organisation (CPHEEO), Ministry of Urban Development, Government of India & World Health Organization (WHO)",
+      "publication_year": 2005,
+      "source_url": "https://kwa.kerala.gov.in/wp-content/uploads/2022/08/Manual-on-OandM-of-water-supply-systems-GOI-2005.pdf",
+      "local_path": "knowledge/documents/water_supply/cpheeo_2005_om_water_supply.pdf",
+      "domain": "water_supply",
+      "relevant_chapters_and_pages": "Chapter 4: Transmission of Water (pp. 55-72); Chapter 8: Distribution System (pp. 171-186); Chapter 10: Repair of Pipe Line (pp. 212-226); Chapter 15: Water Audit and Leakage Control (pp. 343-368). Total 500 PDF pages.",
+      "licensing_and_redistribution": "All rights reserved (non-commercial reproduction prohibited without prior permission of Ministry of Urban Development, Govt. of India). Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 3368769,
+      "sha256": "4a760e0f857105e0f6df1e1eb4a7426d5fd5587483faeafb7343b5551dabf90e",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "pwb-about-water-main-breaks",
+      "title": "About Main Breaks (Water Main Failure Response and Restoration)",
+      "publisher": "Portland Water Bureau, City of Portland",
+      "publication_year": 2025,
+      "source_url": "https://www.portland.gov/water/about-portlands-water-system/about-main-breaks",
+      "local_path": "knowledge/documents/water_supply/pwb_about_water_main_breaks.md",
+      "domain": "water_supply",
+      "relevant_chapters_and_pages": "Full page (clean Markdown conversion, 9,373 bytes): causes of main breaks, emergency response, valve isolation, repair, and service restoration.",
+      "licensing_and_redistribution": "Municipal government public information page (City of Portland); redistribution rights uncertain. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 9373,
+      "sha256": "ccb36d4bcce0e375f88a954a10830ce06f179f0ce01bbe703c0399a84a894bc3",
+      "verification_status": "verified_markdown"
+    },
+    {
+      "id": "oha-bmp-water-main-repairs",
+      "title": "Best Management Practices for Water Main Repairs",
+      "publisher": "Oregon Health Authority (OHA), Public Health Division, Drinking Water Services",
+      "publication_year": 2025,
+      "source_url": "https://www.oregon.gov/oha/ph/healthyenvironments/drinkingwater/operations/documents/bmp_repairwatermains.pdf",
+      "local_path": "knowledge/documents/water_supply/oha_bmp_water_main_repairs.pdf",
+      "domain": "water_supply",
+      "relevant_chapters_and_pages": "Pages 1-3 (complete 3-page regulatory BMP): Repair Scenarios (positive pressure vs. depressurized), Preparation & Trench Dewatering, Repair Band & Cut-In Disinfection (1% chlorine), Post-Repair Flushing, Residual Monitoring, and Coliform Sampling.",
+      "licensing_and_redistribution": "State government regulatory guidance (Oregon Health Authority); redistribution rights not explicitly open-licensed. Keep local; verify before public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 719754,
+      "sha256": "0a635b1dd5f587a4a5d5c826ed2a7cd28fda2b2519fd3d5dad68bfd794e50bf0",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "fhwa-nhi-05-037-geotech-pavements",
+      "title": "Geotechnical Aspects of Pavements (Reference Manual, Publication No. FHWA NHI-05-037)",
+      "publisher": "U.S. Department of Transportation, Federal Highway Administration (FHWA), National Highway Institute",
+      "publication_year": 2006,
+      "source_url": "https://www.fhwa.dot.gov/engineering/geotech/pubs/05037/05037.pdf",
+      "local_path": "knowledge/documents/roads/fhwa_geotech_pavements_nhi_05_037.pdf",
+      "domain": "roads",
+      "relevant_chapters_and_pages": "Chapter 3: Geotechnical Issues in Pavement Design and Performance; Chapter 5: Geotechnical Inputs for Pavement Design (moisture & drainage); Chapter 7: Design Details and Subgrade Conditions Requiring Special Treatment (remediation of unsuitable subgrades); Chapter 8: Construction and Design Verification for Unbound Pavement Materials (subgrade prep, compaction QC/QA). Total 598 PDF pages.",
+      "licensing_and_redistribution": "Public Domain (U.S. Federal Government work under 17 U.S.C. 105). Suitable for public redistribution.",
+      "github_redistributable": true,
+      "file_size_bytes": 15993444,
+      "sha256": "5246c1143af08f08168c5935c035f9c967dbe72b391b0bf6853a01d3775379ec",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "nrida-gmmr-2014-road-maintenance",
+      "title": "Managing Maintenance of Rural Roads in India",
+      "publisher": "National Rural Roads Development Agency (NRRDA / NRIDA), Ministry of Rural Development, Government of India",
+      "publication_year": 2014,
+      "source_url": "https://uprrda.org/wp-content/uploads/2024/05/GMMR_2014.pdf",
+      "local_path": "knowledge/documents/roads/nrida_gmmr_2014_road_maintenance.pdf",
+      "domain": "roads",
+      "relevant_chapters_and_pages": "Chapter 1: Rationale & Types of Maintenance (pp. 7-20); Chapter 4: Technical Considerations - 4.4 Drainage (pp. 73-84), 4.5 Pavements (pp. 85-91), 4.7 Classifying Road Condition (pp. 92-97); Chapter 6: Planning, Road Condition Surveys & Prioritising Works (pp. 119-158). Total 194 PDF pages.",
+      "licensing_and_redistribution": "Government of India technical manual; explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 7372669,
+      "sha256": "8f412dc212c8b1a580925866b3a3b5807ff7cb1ccceba6dce62255384e7689a9",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "nrida-sop-pbmc-maintenance",
+      "title": "Standard Operating Procedure for Rural Road Maintenance (Performance Based Maintenance Contract through e-Marg in Defect Liability Period)",
+      "publisher": "National Rural Infrastructure Development Agency (NRIDA), Ministry of Rural Development, Government of India",
+      "publication_year": 2020,
+      "source_url": "https://uprrda.org/wp-content/uploads/2024/05/SOP_PBMC.pdf",
+      "local_path": "knowledge/documents/roads/nrida_sop_pbmc_road_maintenance.pdf",
+      "domain": "roads",
+      "relevant_chapters_and_pages": "Pages 1-40 (complete SOP): routine maintenance, pothole/edge/drainage defect rectification, service level inspection, and e-Marg defect liability workflows.",
+      "licensing_and_redistribution": "Government of India SOP; explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 402310,
+      "sha256": "a5044cb30d465a04b77d9067cc2597c086479ea86775af990a20227ac78b691b",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "ndma-urban-flooding-2010",
+      "title": "National Disaster Management Guidelines: Management of Urban Flooding",
+      "publisher": "National Disaster Management Authority (NDMA), Government of India",
+      "publication_year": 2010,
+      "source_url": "https://nidm.gov.in/pdf/guidelines/new/management_urban_flooding.pdf",
+      "local_path": "knowledge/documents/drainage/ndma_urban_flooding_guidelines_2010.pdf",
+      "domain": "drainage",
+      "relevant_chapters_and_pages": "Chapter 4: Design and Management of Urban Drainage System (4.4 Drainage Systems, 4.12 O&M, 4.21 Integrated Planning, 4.23 Encroachments; doc pp. 40-53); Chapter 5: Urban Flood Disaster Risk Management (doc pp. 54-74); Chapter 7: Response (doc pp. 86-97). Total 190 PDF pages.",
+      "licensing_and_redistribution": "Government of India guidelines; explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 15046313,
+      "sha256": "13b2129848859b89300dfe5f70e9860326cc3a706fb0e8f3a329d26cd0d5b3cd",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "uaoa-swd-design-approach-2023",
+      "title": "Storm Water Management & Urban Flooding and its Mitigation Strategies (SWD Design Approach)",
+      "publisher": "Urban Administration / WASH Institute (hosted by Uttarakhand Urban Administration)",
+      "publication_year": 2023,
+      "source_url": "https://uaoa.gov.in/sites/default/files/2025-09/SWD%20Design%20Approach.pdf",
+      "local_path": "knowledge/documents/drainage/uaoa_swd_design_approach.pdf",
+      "domain": "drainage",
+      "relevant_chapters_and_pages": "Pages 1-36 (complete technical deck): waterlogging causes, stormwater drainage design & O&M issues, wastewater interception in storm drains, and mitigation strategies.",
+      "licensing_and_redistribution": "Training/technical presentation hosted on state government portal; redistribution rights uncertain. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 1292278,
+      "sha256": "a4c94ea33eccbb3e30cb301fb3e2e74b4153161172843e3b2d4e5a752f0b1e52",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "cea-safety-regulations-2023",
+      "title": "Central Electricity Authority (Measures relating to Safety and Electric Supply) Regulations, 2023",
+      "publisher": "Central Electricity Authority (CEA), Ministry of Power, Government of India (Official Gazette Notification)",
+      "publication_year": 2023,
+      "source_url": "https://einspectorate.nagaland.gov.in/wp-content/uploads/2023/12/4.-Central-Electricity-Authority-Measures-relating-to-Safety-and-Electric-Supply-Regulations-2023.pdf",
+      "local_path": "knowledge/documents/electricity/cea_safety_regulations_2023.pdf",
+      "domain": "electricity",
+      "relevant_chapters_and_pages": "Chapter III: General safety requirements (pp. 7-12); Chapter IV: General conditions relating to supply and use of electricity (pp. 12-15); Chapter V: Safety provisions <=650V (pp. 15-17); Chapter VI: Safety provisions >650V (pp. 17-24); Chapter VII: Safety requirements for overhead lines and underground cables (pp. 24-33). Total 84 PDF pages.",
+      "licensing_and_redistribution": "Statutory Gazette of India regulation; redistribution terms of third-party/PDF compilation not explicitly open-licensed. Keep local; verify before public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 1712687,
+      "sha256": "2b1ee07ef090f2a0b2c2673e117fdff1e9821c54d5f7812fd77958e1dcf70add",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "eesl-qc-handbook-street-lighting-2017",
+      "title": "Handbook on Quality Control for Street Lighting Projects of EESL",
+      "publisher": "Energy Efficiency Services Limited (EESL) & PwC",
+      "publication_year": 2017,
+      "source_url": "https://eeslindia.org/wp-content/uploads/2020/10/QualityControlHandbookStreetLighting.pdf",
+      "local_path": "knowledge/documents/streetlights/eesl_qc_handbook_street_lighting.pdf",
+      "domain": "streetlights",
+      "relevant_chapters_and_pages": "Chapter 2: Establish Performance Goals & LED Street Lighting Components (pp. 8-13); Chapters 3-6: Quality Control, Testing, IP/IK Protection & Field Inspection; Section 7.1: Quality Control Flowchart (p. 34). Total 36 PDF pages.",
+      "licensing_and_redistribution": "Corporate/PSU technical handbook (EESL / PwC); explicit open redistribution license not stated. Keep local; unsuitable for public GitHub redistribution.",
+      "github_redistributable": false,
+      "file_size_bytes": 706214,
+      "sha256": "468fcddfe069223a0f7f130f5a308b83b3a85c70be0eeb2368630c31e72e7165",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "usgs-fs-165-00-land-subsidence",
+      "title": "Land Subsidence in the United States (USGS Fact Sheet 165-00)",
+      "publisher": "U.S. Geological Survey (USGS), U.S. Department of the Interior",
+      "publication_year": 2000,
+      "source_url": "https://water.usgs.gov/ogw/pubs/fs00165/SubsidenceFS.v7.PDF",
+      "local_path": "knowledge/documents/cross_infrastructure/usgs_fs165_00_land_subsidence.pdf",
+      "domain": "cross_infrastructure",
+      "relevant_chapters_and_pages": "Pages 1-4 (complete fact sheet): subsurface water impacts, aquifer-system compaction, organic soil drainage, and karst/evaporite sinkhole subsidence.",
+      "licensing_and_redistribution": "Public Domain (U.S. Federal Government work under 17 U.S.C. 105). Suitable for public redistribution.",
+      "github_redistributable": true,
+      "file_size_bytes": 4177421,
+      "sha256": "9902870583d17bae0d40e2f0862f21e85e95dc541097b508dd5aa7414a531e2e",
+      "verification_status": "verified_pdf"
+    },
+    {
+      "id": "usgs-circ-1182-part3-sinkholes",
+      "title": "Land Subsidence in the United States (USGS Circular 1182) — Part III: Collapsing Cavities (Sinkholes)",
+      "publisher": "U.S. Geological Survey (USGS), U.S. Department of the Interior",
+      "publication_year": 1999,
+      "source_url": "https://pubs.usgs.gov/circ/circ1182/pdf/13Part3.pdf",
+      "local_path": "knowledge/documents/cross_infrastructure/usgs_circ1182_part3_sinkholes.pdf",
+      "domain": "cross_infrastructure",
+      "relevant_chapters_and_pages": "Pages 1-4 (Circular pp. 107-110): mechanics of subsurface cavity collapse, surface runoff diversion, groundwater fluctuations, and human-induced sinkhole triggers.",
+      "licensing_and_redistribution": "Public Domain (U.S. Federal Government work under 17 U.S.C. 105). Suitable for public redistribution.",
+      "github_redistributable": true,
+      "file_size_bytes": 1442487,
+      "sha256": "5e5e2a4b19e5dcc41eadd177142a7008b1d2cd70b7a4c77c8b42c13b50c37da0",
+      "verification_status": "verified_pdf"
+    }
+  ]
+}

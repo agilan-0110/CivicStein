@@ -21,7 +21,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Iterable, Sequence
 
-from sqlalchemy import ColumnElement, func, or_, select
+from sqlalchemy import ColumnElement, case, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -53,6 +53,7 @@ from app.modules.incidents.schemas import (
     StaffOverview,
 )
 from app.modules.users.models import User
+from app.workers.queue import enqueue_incident_intelligence
 
 STAFF_ROLES = ("official", "supervisor", "admin")
 # Incidents list department codes; there are five departments. The bound only
@@ -226,6 +227,8 @@ async def _summaries(session: AsyncSession, incidents: Sequence[Incident]) -> li
             active_complaints=counts.get(i.id, 0),
             merged_into_reference=merged.get(i.merged_into_id) if i.merged_into_id else None,
             created_by_type=i.created_by_type, created_at=i.created_at, updated_at=i.updated_at,
+            priority_score=i.priority_score, priority_band=i.priority_band,
+            priority_override=bool(i.priority_override),
         )
         for i in incidents
     ]
@@ -251,7 +254,8 @@ async def get_incident(session: AsyncSession, scope: StaffScope, reference: str,
 
 
 async def list_incidents(
-    session: AsyncSession, scope: StaffScope, *, status: str, domain: str | None, page: int, page_size: int
+    session: AsyncSession, scope: StaffScope, *, status: str, domain: str | None, page: int, page_size: int,
+    sort: str = "updated",
 ) -> tuple[list[IncidentSummary], int]:
     conditions: list[Any] = []
     scope_filter = _incident_scope_filter(scope)
@@ -261,11 +265,19 @@ async def list_incidents(
         conditions.append(repo.incident_is_open())
     elif status == "merged":
         conditions.append(Incident.status == INCIDENT_MERGED)
+    elif status == "closed":
+        conditions.append(Incident.status == "closed")
     if domain:
         conditions.append(or_(*[Incident.domains[i].as_string() == domain for i in range(MAX_DOMAINS)]))
     total = int(await session.scalar(select(func.count()).select_from(Incident).where(*conditions)) or 0)
+    if sort == "priority":  # band rank, then score; unscored last
+        band_rank = case({"critical": 0, "high": 1, "moderate": 2, "low": 3}, value=Incident.priority_band, else_=4)
+        order = (band_rank, case((Incident.priority_score.is_(None), 1), else_=0), Incident.priority_score.desc(),
+                 Incident.updated_at.desc(), Incident.id)
+    else:
+        order = (Incident.updated_at.desc(), Incident.id)
     rows = list(await session.scalars(
-        select(Incident).where(*conditions).order_by(Incident.updated_at.desc(), Incident.id)
+        select(Incident).where(*conditions).order_by(*order)
         .offset((page - 1) * page_size).limit(page_size)
     ))
     return await _summaries(session, rows), total
@@ -408,11 +420,18 @@ async def overview(session: AsyncSession, scope: StaffScope) -> StaffOverview:
         by_status[status] = by_status.get(status, 0) + n
         if status == "proposed" and cross:
             pending_cross += n
+    from app.modules.incidents.intelligence_service import overview_counts  # avoids an import cycle
+
+    open_rows = (await session.execute(
+        select(Incident.id, Incident.priority_band)
+        .join(IncidentComplaint, IncidentComplaint.incident_id == Incident.id).where(*inc_conditions).distinct()
+    )).all()
+    bands, states = await overview_counts(session, [r[0] for r in open_rows], [r[1] for r in open_rows])
     return StaffOverview(
         active_incidents=int(active_incidents or 0), complaints_in_active_incidents=int(members or 0),
         pending_proposals=by_status.get("proposed", 0), pending_cross_category=pending_cross,
         auto_grouped=by_status.get("auto_approved", 0), approved=by_status.get("approved", 0),
-        rejected=by_status.get("rejected", 0), scope=scope.label,
+        rejected=by_status.get("rejected", 0), scope=scope.label, priority_bands=bands, intelligence=states,
     )
 
 
@@ -496,6 +515,8 @@ async def approve_candidate(
         await audit.record(session, action_code="incident.candidate_approved", actor_user_id=actor,
                            detail={"incident": incident.reference, "reason": reason, **detail})
         await repo.refresh_incident_summary(session, incident, member_domains=member_domains, extra_domains=domains)
+        if added:  # Spec 07: membership changed; same transaction
+            await enqueue_incident_intelligence(session, incident)
     except IntegrityError:
         await session.rollback()
         raise ConflictError("A concurrent change conflicted with this approval. Reload and try again.") from None
@@ -582,6 +603,9 @@ async def merge_incidents(
                            detail={"incident": source.reference, "reason": reason, **detail})
         await repo.refresh_incident_summary(session, target, member_domains=member_domains,
                                             extra_domains=source.domains or [])
+        # Spec 07: the target's membership changed. The merged source keeps its
+        # results read-only; enqueue is a no-op for merged incidents.
+        await enqueue_incident_intelligence(session, target)
     except IntegrityError:
         await session.rollback()
         raise ConflictError("A concurrent change conflicted with this merge. Reload and try again.") from None
@@ -640,6 +664,10 @@ async def split_incident(
         await audit.record(session, action_code="incident.split", actor_user_id=actor,
                            detail={"incident": incident.reference, "reason": reason, **detail})
         await repo.refresh_incident_summary(session, incident)
+        # Spec 07: both the original and any new incident changed membership.
+        await enqueue_incident_intelligence(session, incident)
+        if new_incident is not None:
+            await enqueue_incident_intelligence(session, new_incident)
     except IntegrityError:
         await session.rollback()
         raise ConflictError("A concurrent change conflicted with this split. Reload and try again.") from None

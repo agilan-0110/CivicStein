@@ -1,3 +1,4 @@
+import { MapPinned } from "lucide-react";
 import { Link, Outlet } from "react-router-dom";
 
 import { BrandMark } from "@/components/BrandMark";
@@ -21,6 +22,9 @@ export function PublicLayout({ area = "public" }: { area?: Area }) {
           <Link to="/" aria-label="CivicStein home"><BrandMark /></Link>
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
             <ThemeToggle />
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/map" aria-label="Public map"><MapPinned aria-hidden="true" /><span className="hidden sm:inline">Public map</span></Link>
+            </Button>
             {status === "authenticated" && user ? (
               <Button asChild size="sm"><Link to={homeFor(user.role)}>My workspace</Link></Button>
             ) : (

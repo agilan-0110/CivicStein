@@ -1,4 +1,4 @@
-import { GitMerge, History, RefreshCw, Scissors, Users } from "lucide-react";
+import { GitMerge, History, RefreshCw, Scissors, Users, Wrench } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -13,6 +13,7 @@ import { AI_LABELS, formatTime, STATUS_LABELS } from "@/features/complaints/labe
 import { incidentsService } from "@/services/incidentsService";
 import type { Candidate, HistoryEntry, IncidentDetail as Detail, IncidentMember } from "@/types";
 
+import { IntelligenceSummaryPanel } from "./intelligence/IntelligenceSummary";
 import {
   CANDIDATE_STATUS, canManageIncidents, domainLabel, formatDistance, formatPercent, GroupingNote, ReasonDialog, useConsoleBase, workflowErrorMessage,
 } from "./shared";
@@ -188,7 +189,8 @@ export function IncidentDetail() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            {open ? <Badge tone="info">Open</Badge> : <Badge>Merged{detail.merged_into_reference ? ` into ${detail.merged_into_reference}` : ""}</Badge>}
+            {open ? <Badge tone="info">Open</Badge> : detail.status === "closed" ? <Badge tone="success">Closed</Badge>
+              : <Badge>Merged{detail.merged_into_reference ? ` into ${detail.merged_into_reference}` : ""}</Badge>}
             {detail.pending_candidates > 0 ? <Badge tone="warning">{detail.pending_candidates} pending proposal{detail.pending_candidates === 1 ? "" : "s"}</Badge> : null}
           </div>
           <h1 className="mt-2 font-mono text-3xl font-bold">{detail.reference}</h1>
@@ -197,6 +199,12 @@ export function IncidentDetail() {
         </div>
         <div className="flex flex-wrap gap-2">
           {detail.pending_candidates > 0 ? <Button asChild><Link to={`${base}/correlations`}>Review proposals</Link></Button> : null}
+          {detail.status !== "merged" ? (
+            <>
+              <Button asChild variant="outline"><Link to={`${base}/incidents/${detail.reference}/repair`}><Wrench />Repair plan</Link></Button>
+              <Button asChild variant="outline"><Link to={`${base}/incidents/${detail.reference}/closure`}>Closure</Link></Button>
+            </>
+          ) : null}
           {canManage && open ? (
             <>
               <Button variant="outline" onClick={() => setDialog("merge")}><GitMerge />Merge into…</Button>
@@ -237,12 +245,15 @@ export function IncidentDetail() {
             <CardContent><CandidatesList candidates={candidates} base={base} /></CardContent>
           </Card>
         </div>
-        <Card className="h-fit">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><History className="size-4" aria-hidden="true" />History and audit</CardTitle>
-          </CardHeader>
-          <CardContent><Timeline items={history} /></CardContent>
-        </Card>
+        <div className="min-w-0 space-y-6">
+          <IntelligenceSummaryPanel reference={detail.reference} base={base} />
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><History className="size-4" aria-hidden="true" />History and audit</CardTitle>
+            </CardHeader>
+            <CardContent><Timeline items={history} /></CardContent>
+          </Card>
+        </div>
       </div>
 
       <ReasonDialog

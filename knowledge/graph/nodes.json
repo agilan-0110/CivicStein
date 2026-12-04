@@ -1,0 +1,566 @@
+{
+  "schema_version": "1",
+  "nodes": [
+    {
+      "id": "asset:water_main",
+      "type": "asset",
+      "label": "Water main / distribution pipe",
+      "aliases": [
+        "water main",
+        "water pipe",
+        "pipeline",
+        "distribution main",
+        "குடிநீர் குழாய்",
+        "தண்ணீர் குழாய்"
+      ],
+      "domains": [
+        "water_supply"
+      ],
+      "description": "Pressurised water supply pipe under or beside the road."
+    },
+    {
+      "id": "asset:road_pavement",
+      "type": "asset",
+      "label": "Road pavement",
+      "aliases": [
+        "road",
+        "pavement",
+        "carriageway",
+        "street surface",
+        "சாலை",
+        "தார் சாலை"
+      ],
+      "domains": [
+        "roads"
+      ],
+      "description": "Road surface, base, subbase and subgrade layers."
+    },
+    {
+      "id": "asset:storm_water_drain",
+      "type": "asset",
+      "label": "Storm water / roadside drain",
+      "aliases": [
+        "drain",
+        "storm drain",
+        "side drain",
+        "culvert",
+        "gutter",
+        "வடிகால்",
+        "கால்வாய்"
+      ],
+      "domains": [
+        "drainage"
+      ],
+      "description": "Roadside or storm water drain, culvert or inlet."
+    },
+    {
+      "id": "symptom:water_surfacing_on_road",
+      "type": "symptom",
+      "label": "Water surfacing or running on the road",
+      "aliases": [
+        "water leak",
+        "leaking pipe",
+        "pipe leak",
+        "pipe burst",
+        "water bubbling",
+        "water running on road",
+        "water main break",
+        "குழாய் கசிவு",
+        "தண்ணீர் கசிவு",
+        "குழாய் உடைப்பு"
+      ],
+      "domains": [
+        "water_supply",
+        "roads"
+      ],
+      "description": "Water seen bubbling up or running from the street or footpath."
+    },
+    {
+      "id": "symptom:low_water_pressure",
+      "type": "symptom",
+      "label": "Low water pressure or no supply",
+      "aliases": [
+        "low water pressure",
+        "low pressure",
+        "no water supply",
+        "no water",
+        "குறைந்த நீர் அழுத்தம்",
+        "தண்ணீர் வரவில்லை"
+      ],
+      "domains": [
+        "water_supply"
+      ],
+      "description": "Reduced pressure or interrupted supply reported by consumers."
+    },
+    {
+      "id": "symptom:pothole",
+      "type": "symptom",
+      "label": "Pothole",
+      "aliases": [
+        "pothole",
+        "pot hole",
+        "road hole",
+        "குழி",
+        "சாலை குழி"
+      ],
+      "domains": [
+        "roads"
+      ],
+      "description": "Localized bowl-shaped hole in the road surface."
+    },
+    {
+      "id": "symptom:road_depression",
+      "type": "symptom",
+      "label": "Road depression or settlement",
+      "aliases": [
+        "depression",
+        "road sinking",
+        "sunken road",
+        "settlement",
+        "dip in road",
+        "சாலை உள்வாங்கல்",
+        "சாலை தாழ்வு"
+      ],
+      "domains": [
+        "roads",
+        "cross_infrastructure"
+      ],
+      "description": "Local sagging or settlement of the road surface."
+    },
+    {
+      "id": "symptom:pavement_cracking",
+      "type": "symptom",
+      "label": "Pavement cracking",
+      "aliases": [
+        "crack",
+        "road crack",
+        "alligator cracking",
+        "சாலை விரிசல்",
+        "விரிசல்"
+      ],
+      "domains": [
+        "roads"
+      ],
+      "description": "Longitudinal, transverse or alligator cracks in the road surface."
+    },
+    {
+      "id": "symptom:waterlogging",
+      "type": "symptom",
+      "label": "Waterlogging / standing water",
+      "aliases": [
+        "waterlogging",
+        "water logging",
+        "standing water",
+        "stagnant water",
+        "flooded road",
+        "தண்ணீர் தேக்கம்",
+        "நீர் தேங்கி",
+        "மழைநீர் தேக்கம்"
+      ],
+      "domains": [
+        "drainage",
+        "roads"
+      ],
+      "description": "Water standing on the road or in low-lying areas."
+    },
+    {
+      "id": "symptom:blocked_drain",
+      "type": "symptom",
+      "label": "Blocked or silted drain",
+      "aliases": [
+        "blocked drain",
+        "clogged drain",
+        "choked drain",
+        "silted drain",
+        "garbage in drain",
+        "overflowing drain",
+        "வடிகால் அடைப்பு",
+        "கால்வாய் அடைப்பு"
+      ],
+      "domains": [
+        "drainage"
+      ],
+      "description": "Drain visibly obstructed by silt, solid waste or debris."
+    },
+    {
+      "id": "symptom:sinkhole",
+      "type": "symptom",
+      "label": "Sinkhole or ground collapse",
+      "aliases": [
+        "sinkhole",
+        "sink hole",
+        "cave in",
+        "road collapse",
+        "ground collapse",
+        "நிலம் உள்வாங்குதல்",
+        "பள்ளம்"
+      ],
+      "domains": [
+        "roads",
+        "cross_infrastructure"
+      ],
+      "description": "Sudden collapse of the ground or road surface into a void."
+    },
+    {
+      "id": "failure_mechanism:water_main_leak",
+      "type": "failure_mechanism",
+      "label": "Water main leak or break",
+      "aliases": [],
+      "domains": [
+        "water_supply"
+      ],
+      "description": "Crack, hole or joint failure in a water pipe releasing water."
+    },
+    {
+      "id": "failure_mechanism:ground_movement",
+      "type": "failure_mechanism",
+      "label": "Ground movement or soil settlement",
+      "aliases": [],
+      "domains": [
+        "cross_infrastructure"
+      ],
+      "description": "Differential vertical soil movement around buried pipes and pavement layers."
+    },
+    {
+      "id": "failure_mechanism:subgrade_moisture",
+      "type": "failure_mechanism",
+      "label": "Excess moisture in pavement layers / subgrade",
+      "aliases": [],
+      "domains": [
+        "roads",
+        "cross_infrastructure"
+      ],
+      "description": "Water entering and remaining in base, subbase or subgrade soils."
+    },
+    {
+      "id": "failure_mechanism:loss_of_subgrade_support",
+      "type": "failure_mechanism",
+      "label": "Loss of pavement / subgrade support",
+      "aliases": [],
+      "domains": [
+        "roads"
+      ],
+      "description": "Reduced strength, stiffness or bearing capacity under the road surface."
+    },
+    {
+      "id": "failure_mechanism:drain_obstruction",
+      "type": "failure_mechanism",
+      "label": "Drain obstruction by silt or solid waste",
+      "aliases": [],
+      "domains": [
+        "drainage"
+      ],
+      "description": "Sediment, solid waste or debris reducing drain flow capacity."
+    },
+    {
+      "id": "failure_mechanism:subsurface_erosion",
+      "type": "failure_mechanism",
+      "label": "Subsurface erosion",
+      "aliases": [],
+      "domains": [
+        "cross_infrastructure"
+      ],
+      "description": "Erosion of soil or soluble rock beneath the surface."
+    },
+    {
+      "id": "consequence:drinking_water_contamination",
+      "type": "consequence",
+      "label": "Drinking water contamination risk",
+      "aliases": [],
+      "domains": [
+        "water_supply"
+      ],
+      "description": "External pollution entering the supply through leak points."
+    },
+    {
+      "id": "consequence:urban_flooding",
+      "type": "consequence",
+      "label": "Urban flooding",
+      "aliases": [],
+      "domains": [
+        "drainage"
+      ],
+      "description": "Area-wide flooding when drains cannot carry monsoon flows."
+    },
+    {
+      "id": "department:roads",
+      "type": "department",
+      "label": "Roads department",
+      "aliases": [],
+      "domains": [
+        "roads"
+      ],
+      "description": "Seed department code roads."
+    },
+    {
+      "id": "department:water_supply",
+      "type": "department",
+      "label": "Water Supply department",
+      "aliases": [],
+      "domains": [
+        "water_supply"
+      ],
+      "description": "Seed department code water_supply."
+    },
+    {
+      "id": "department:drainage",
+      "type": "department",
+      "label": "Drainage department",
+      "aliases": [],
+      "domains": [
+        "drainage"
+      ],
+      "description": "Seed department code drainage."
+    },
+    {
+      "id": "inspection_action:leak_detection_survey",
+      "type": "inspection_action",
+      "label": "Leak detection and location survey",
+      "aliases": [],
+      "domains": [
+        "water_supply"
+      ],
+      "description": "Isolate pipeline sections and locate leaks."
+    },
+    {
+      "id": "inspection_action:drainage_system_survey",
+      "type": "inspection_action",
+      "label": "Drainage system survey",
+      "aliases": [],
+      "domains": [
+        "drainage"
+      ],
+      "description": "Survey the drainage system to establish cause and effect of failures."
+    },
+    {
+      "id": "repair_action:isolate_and_repair_water_main",
+      "type": "repair_action",
+      "label": "Isolate and repair water main",
+      "aliases": [],
+      "domains": [
+        "water_supply"
+      ],
+      "description": "Close valves to isolate the broken section and repair the pipe."
+    },
+    {
+      "id": "repair_action:desilt_and_clear_drains",
+      "type": "repair_action",
+      "label": "Desilt and clear drains",
+      "aliases": [],
+      "domains": [
+        "drainage"
+      ],
+      "description": "Remove silt, solid waste and debris from drains."
+    },
+    {
+      "id": "repair_action:improve_pavement_drainage",
+      "type": "repair_action",
+      "label": "Improve pavement drainage",
+      "aliases": [],
+      "domains": [
+        "roads",
+        "drainage"
+      ],
+      "description": "Drainage features that remove moisture from the pavement system."
+    },
+    {
+      "id": "repair_action:patch_potholes_and_seal_cracks",
+      "type": "repair_action",
+      "label": "Patch potholes and seal cracks",
+      "aliases": [],
+      "domains": [
+        "roads"
+      ],
+      "description": "Routine pavement repair of potholes, cracks and edges."
+    },
+    {
+      "id": "asset:overhead_line_or_cable",
+      "type": "asset",
+      "label": "Overhead line / underground electric cable",
+      "aliases": [
+        "power line",
+        "electric line",
+        "overhead wire",
+        "electric cable",
+        "underground cable",
+        "electric pole",
+        "மின் கம்பி",
+        "மின் கேபிள்",
+        "மின் கம்பம்"
+      ],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Electric supply line on poles or cable laid underground."
+    },
+    {
+      "id": "asset:streetlight",
+      "type": "asset",
+      "label": "Streetlight pole and luminaire",
+      "aliases": [
+        "streetlight",
+        "street light",
+        "lamp post",
+        "light pole",
+        "luminaire",
+        "தெருவிளக்கு",
+        "தெரு விளக்கு",
+        "விளக்கு கம்பம்"
+      ],
+      "domains": [
+        "streetlights"
+      ],
+      "description": "Pole, pole base, luminaire and lamp of a street lighting point."
+    },
+    {
+      "id": "symptom:exposed_or_damaged_cable",
+      "type": "symptom",
+      "label": "Exposed, hanging or damaged electric wire/cable",
+      "aliases": [
+        "exposed wire",
+        "hanging wire",
+        "fallen wire",
+        "damaged cable",
+        "broken wire",
+        "live wire",
+        "அறுந்த மின் கம்பி",
+        "மின் கம்பி அறுந்து",
+        "மின் கசிவு"
+      ],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Electric wire or cable seen exposed, hanging low, fallen or with damaged insulation."
+    },
+    {
+      "id": "symptom:streetlight_outage",
+      "type": "symptom",
+      "label": "Streetlight not working",
+      "aliases": [
+        "streetlight not working",
+        "street light not working",
+        "light not working",
+        "dark street",
+        "lamp off",
+        "தெருவிளக்கு எரியவில்லை",
+        "விளக்கு எரியவில்லை"
+      ],
+      "domains": [
+        "streetlights"
+      ],
+      "description": "Street lighting point not lit at night."
+    },
+    {
+      "id": "failure_mechanism:water_contact_with_electrical_equipment",
+      "type": "failure_mechanism",
+      "label": "Water seepage or logging at electrical equipment",
+      "aliases": [],
+      "domains": [
+        "electricity",
+        "cross_infrastructure"
+      ],
+      "description": "Standing or flood water reaching electrical equipment, street boxes or pillar boxes."
+    },
+    {
+      "id": "failure_mechanism:insulation_damage",
+      "type": "failure_mechanism",
+      "label": "Damage to cable or conductor insulation",
+      "aliases": [],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Electrical, mechanical, chemical or other injury to the insulation of supply lines."
+    },
+    {
+      "id": "consequence:electrical_shock_hazard",
+      "type": "consequence",
+      "label": "Electric shock or electrical danger",
+      "aliases": [],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Risk to people or property from electric shock, burn, fire or explosion. Keep away and contact the utility or emergency services."
+    },
+    {
+      "id": "consequence:power_supply_disruption",
+      "type": "consequence",
+      "label": "Power supply disruption",
+      "aliases": [],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Interruption of electricity supply in an area."
+    },
+    {
+      "id": "consequence:reduced_road_safety",
+      "type": "consequence",
+      "label": "Reduced road and pedestrian safety at night",
+      "aliases": [],
+      "domains": [
+        "streetlights",
+        "roads"
+      ],
+      "description": "Less safe movement of vehicles and pedestrians where street lighting is missing."
+    },
+    {
+      "id": "department:electricity",
+      "type": "department",
+      "label": "Electricity department",
+      "aliases": [],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Seed department code electricity."
+    },
+    {
+      "id": "department:streetlights",
+      "type": "department",
+      "label": "Streetlights department",
+      "aliases": [],
+      "domains": [
+        "streetlights"
+      ],
+      "description": "Seed department code streetlights."
+    },
+    {
+      "id": "inspection_action:electrical_safety_inspection",
+      "type": "inspection_action",
+      "label": "Electrical safety inspection and testing",
+      "aliases": [],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Inspection and testing of supply lines and installations by authorised persons, with records."
+    },
+    {
+      "id": "inspection_action:luminaire_field_testing",
+      "type": "inspection_action",
+      "label": "Luminaire field sampling and testing",
+      "aliases": [],
+      "domains": [
+        "streetlights"
+      ],
+      "description": "Collect luminaires from the field for testing to the applicable standard in an accredited lab."
+    },
+    {
+      "id": "repair_action:raise_or_seal_electrical_equipment",
+      "type": "repair_action",
+      "label": "Raise electrical equipment above flood level or prevent water logging",
+      "aliases": [],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Install equipment and live parts above flood level, or prevent seepage, leakage and logging of water."
+    },
+    {
+      "id": "repair_action:insulate_and_protect_cables",
+      "type": "repair_action",
+      "label": "Insulate and protect supply lines",
+      "aliases": [],
+      "domains": [
+        "electricity"
+      ],
+      "description": "Restore insulation and mechanical protection of underground or accessible supply lines."
+    }
+  ]
+}

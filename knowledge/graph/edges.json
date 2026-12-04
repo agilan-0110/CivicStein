@@ -1,0 +1,958 @@
+{
+  "schema_version": "1",
+  "edges": [
+    {
+      "id": "e-001",
+      "type": "MAY_INDICATE",
+      "source": "symptom:water_surfacing_on_road",
+      "target": "failure_mechanism:water_main_leak",
+      "conditions": [
+        "water seen running from street or footpath",
+        "no other obvious source such as rain or drain overflow"
+      ],
+      "explanation": "Water running from a street may indicate a water main break; field inspection must confirm the source.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "pwb-about-water-main-breaks",
+        "chunk_id": "kc_90407f0a3f1aba7fda6da27a064422a4",
+        "page_start": null,
+        "page_end": null,
+        "section": "About water main breaks > Reporting water main breaks and water quality issues",
+        "excerpt": "If you see water running from streets or sidewalks, it could be a main break!"
+      }
+    },
+    {
+      "id": "e-002",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:water_main_leak",
+      "target": "symptom:low_water_pressure",
+      "conditions": [
+        "leak on the supplying main or its joints, valves or fittings"
+      ],
+      "explanation": "Leakage from pipes, joints, valves and fittings can reduce supply and pressure for consumers downstream.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "cpheeo-2005-om-water-supply",
+        "chunk_id": "kc_71883c5db09ca377ae4d9d37966c3993",
+        "page_start": 93,
+        "page_end": 93,
+        "section": "CHAPTER 4 > 4.3 TRANSMISSION THROUGH PIPES > 4.3.1 PROBLEMS IN TRANSMISSION MAINS > 4.3.1.1 Leakage",
+        "excerpt": "This leads to reduced supply and loss of pressure."
+      }
+    },
+    {
+      "id": "e-003",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:water_main_leak",
+      "target": "symptom:sinkhole",
+      "conditions": [
+        "extreme or prolonged main break",
+        "escaping water reaches soils under the road"
+      ],
+      "explanation": "In extreme cases water escaping from a main break can cause a sinkhole; most main breaks do not.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "pwb-about-water-main-breaks",
+        "chunk_id": "kc_52c12516ce2172bb2cba943466a28977",
+        "page_start": null,
+        "page_end": null,
+        "section": "About water main breaks",
+        "excerpt": "In extreme cases, the water can cause sinkholes and flooding."
+      }
+    },
+    {
+      "id": "e-004",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:water_main_leak",
+      "target": "symptom:waterlogging",
+      "conditions": [
+        "main break with sustained flow to the surface"
+      ],
+      "explanation": "A main break can put water on the street surface and, in extreme cases, cause local flooding.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "pwb-about-water-main-breaks",
+        "chunk_id": "kc_52c12516ce2172bb2cba943466a28977",
+        "page_start": null,
+        "page_end": null,
+        "section": "About water main breaks",
+        "excerpt": "On the surface, main breaks can look like water bubbling up out of the street. In extreme cases, the water can cause sinkholes and flooding."
+      }
+    },
+    {
+      "id": "e-005",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:water_main_leak",
+      "target": "consequence:drinking_water_contamination",
+      "conditions": [
+        "intermittent supply",
+        "pipe not under pressure during non-supply hours",
+        "polluted water or soil around the leak point"
+      ],
+      "explanation": "Under intermittent supply, pollution near a leak can enter the pipe when it is unpressurised; this is a risk, not a confirmed contamination.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "cpheeo-2005-om-water-supply",
+        "chunk_id": "kc_4257471924aaa71622e363999fe0a25e",
+        "page_start": 34,
+        "page_end": 34,
+        "section": "CHAPTER 1 > 1.2 OPERATION & MAINTENANCE SCENARIO > 1.2.1 UNACCOUNTED FOR WATER (UFW)",
+        "excerpt": "the external pollution may get sucked into the system through points of leak, during nonsupply hours when the system is not under pressure, causing health hazards."
+      }
+    },
+    {
+      "id": "e-006",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:ground_movement",
+      "target": "failure_mechanism:water_main_leak",
+      "conditions": [
+        "buried pipe in moving or settling ground",
+        "often combined with pipe age, material or corrosion"
+      ],
+      "explanation": "Ground movement and soil conditions are listed among factors that can contribute to a main break.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "pwb-about-water-main-breaks",
+        "chunk_id": "kc_07c2d56fe517a3bc8eb2276de962f00b",
+        "page_start": null,
+        "page_end": null,
+        "section": "About water main breaks > How water main breaks happen",
+        "excerpt": "Other factors that can contribute to a main break include pipe age, pipe material, soil conditions, pipe corrosion, and ground movement."
+      }
+    },
+    {
+      "id": "e-007",
+      "type": "REQUIRES",
+      "source": "failure_mechanism:water_main_leak",
+      "target": "inspection_action:leak_detection_survey",
+      "conditions": [
+        "suspected leak not visible at the surface"
+      ],
+      "explanation": "A suspected leak needs location by isolating pipeline sections and searching before repair.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "cpheeo-2005-om-water-supply",
+        "chunk_id": "kc_71883c5db09ca377ae4d9d37966c3993",
+        "page_start": 93,
+        "page_end": 93,
+        "section": "CHAPTER 4 > 4.3 TRANSMISSION THROUGH PIPES > 4.3.1 PROBLEMS IN TRANSMISSION MAINS > 4.3.1.1 Leakage",
+        "excerpt": "The leakages can be either visible or invisible. In the case of invisible leaks sections of pipeline can be isolated and search carried out for location of leaks."
+      }
+    },
+    {
+      "id": "e-008",
+      "type": "REQUIRES",
+      "source": "failure_mechanism:water_main_leak",
+      "target": "repair_action:isolate_and_repair_water_main",
+      "conditions": [
+        "pipe break located"
+      ],
+      "explanation": "A located break is isolated by closing the appropriate valve before repair; affected consumers are informed.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "cpheeo-2005-om-water-supply",
+        "chunk_id": "kc_32c3f8480abcb179d389aee5d56bca9a",
+        "page_start": 98,
+        "page_end": 98,
+        "section": "CHAPTER 4 > 4.3 TRANSMISSION THROUGH PIPES > 4.3.4 MAINTENANCE OF PIPELINES > 4.3.4.1 Main Breaks",
+        "excerpt": "After a pipe break is located, determine which valve is to be closed to isolate the section where the break has occurred."
+      }
+    },
+    {
+      "id": "e-009",
+      "type": "MITIGATES",
+      "source": "repair_action:isolate_and_repair_water_main",
+      "target": "failure_mechanism:water_main_leak",
+      "conditions": [
+        "repair suited to clamping",
+        "positive pressure maintained where possible"
+      ],
+      "explanation": "Repairing leaks with clamps under positive pressure fixes the leak with a low potential for contamination.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "oha-bmp-water-main-repairs",
+        "chunk_id": "kc_73c2454763a295eff902eb31b158065e",
+        "page_start": 1,
+        "page_end": 1,
+        "section": null,
+        "excerpt": "Leaks or breaks are repaired with clamping devices while the water main(s) remain under positive pressure. This practice presents a low potential for contamination."
+      }
+    },
+    {
+      "id": "e-010",
+      "type": "AFFECTS",
+      "source": "failure_mechanism:water_main_leak",
+      "target": "asset:water_main",
+      "conditions": [
+        "buried water main"
+      ],
+      "explanation": "A main break is a crack or hole in the water main itself.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "pwb-about-water-main-breaks",
+        "chunk_id": "kc_0ab90725aad6441a40d4333c282a6f78",
+        "page_start": null,
+        "page_end": null,
+        "section": "About water main breaks",
+        "excerpt": "A water main break is a crack or hole in one of these pipes."
+      }
+    },
+    {
+      "id": "e-011",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:subgrade_moisture",
+      "target": "failure_mechanism:loss_of_subgrade_support",
+      "conditions": [
+        "water present in unbound base, subbase or subgrade layers"
+      ],
+      "explanation": "Moisture in unbound pavement layers reduces their strength and stiffness, weakening support for the surface.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_9bd372e22cb10058e6f770ce14ee2ae4",
+        "page_start": 57,
+        "page_end": 57,
+        "section": "CHAPTER 3.0 GEOTECHNICAL ISSUES IN > 3.2 BASIC CONCEPTS",
+        "excerpt": "Moisture within the pavement system nearly always has detrimental effects on pavement performance. It reduces the strength and stiffness of the unbound pavement materials"
+      }
+    },
+    {
+      "id": "e-012",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:subgrade_moisture",
+      "target": "failure_mechanism:loss_of_subgrade_support",
+      "conditions": [
+        "surface water penetrates into the road body"
+      ],
+      "explanation": "Water penetrating the road body reduces load bearing capacity and may lead to further damage.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "nrida-gmmr-2014-road-maintenance",
+        "chunk_id": "kc_c5099edcccfe3d2582128255db10de81",
+        "page_start": 83,
+        "page_end": 84,
+        "section": "4 Technical considerations > 4.4 Drainage",
+        "excerpt": "if surface water penetrates into the road body, it reduces the load bearing capacity of the pavement, which may cause further damage to the road."
+      }
+    },
+    {
+      "id": "e-013",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:subgrade_moisture",
+      "target": "symptom:pothole",
+      "conditions": [
+        "moisture varies along the pavement",
+        "traffic loading"
+      ],
+      "explanation": "Moisture-related variability in pavement properties can show up as local distresses such as potholes.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_8dc72ee2ab328c6d53824e85da4e24ea",
+        "page_start": 57,
+        "page_end": 58,
+        "section": "CHAPTER 3.0 GEOTECHNICAL ISSUES IN > 3.2 BASIC CONCEPTS",
+        "excerpt": "Moisture can also introduce substantial spatial variability in the pavement properties and performance, which can be manifested either as local distresses, like potholes, or more globally as excessive roughness."
+      }
+    },
+    {
+      "id": "e-014",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:loss_of_subgrade_support",
+      "target": "symptom:pothole",
+      "conditions": [
+        "localized failure in subgrade or base/subbase layers"
+      ],
+      "explanation": "A localized loss of support under the surface course can form a pothole.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_fa1eb71f3a07f5ad2124069e47b8c310",
+        "page_start": 43,
+        "page_end": 43,
+        "section": "CHAPTER 1.0 INTRODUCTION > 1.4 PAVEMENT PERFORMANCE WITH TIES TO GEOTECHNICAL ISSUES",
+        "excerpt": "Potholes are formed due to a localized loss of support for the surface course though either a failure in the subgrade or base/subbase layers."
+      }
+    },
+    {
+      "id": "e-015",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:loss_of_subgrade_support",
+      "target": "symptom:road_depression",
+      "conditions": [
+        "nonuniform support along the pavement"
+      ],
+      "explanation": "Nonuniform support conditions can contribute to local depressions in the road surface.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_9dac37dbee3015cdfa7e1195f19e572d",
+        "page_start": 42,
+        "page_end": 42,
+        "section": "CHAPTER 1.0 INTRODUCTION > 1.4 PAVEMENT PERFORMANCE WITH TIES TO GEOTECHNICAL ISSUES",
+        "excerpt": "Nonuniform geotechnical conditions along the pavement can contribute to local permanent deformations in the form of bumps, corrugations, and depressions."
+      }
+    },
+    {
+      "id": "e-016",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:loss_of_subgrade_support",
+      "target": "symptom:pavement_cracking",
+      "conditions": [
+        "flexible pavement",
+        "repeated traffic loading",
+        "alternative cause: insufficient pavement thickness"
+      ],
+      "explanation": "A weak subgrade is a listed probable cause of fatigue cracking in the wheel path; thin pavement is an alternative.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_153bd2a5d99ae04f9d8a218531902e1a",
+        "page_start": 505,
+        "page_end": 505,
+        "section": "CHAPTER 8.0 CONSTRUCTION AND DESIGN VERIFICATION > 8.6 POST-CONSTRUCTION ISSUES AND SPECIAL CASES",
+        "excerpt": "Longitudinal crack in wheel path (fatigue) 1. weak subgrade 2. insufficient pavement thickness"
+      }
+    },
+    {
+      "id": "e-017",
+      "type": "MAY_CAUSE",
+      "source": "symptom:pavement_cracking",
+      "target": "failure_mechanism:subgrade_moisture",
+      "conditions": [
+        "rain or surface water on a cracked surface"
+      ],
+      "explanation": "Cracks let surface water infiltrate into pavement layers, which can raise moisture in the base and subgrade.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_11533795eafa3929416629f040ffa4b1",
+        "page_start": 63,
+        "page_end": 64,
+        "section": "section—because of the potential for nonuniform pavement support and subsurface water > 3.3.2 Specific Issues",
+        "excerpt": "the most significant source of excess water in pavements is typically infiltration through the surface. Joints, cracks, shoulder edges, and various other defects in the surface provide easy access paths for water."
+      }
+    },
+    {
+      "id": "e-018",
+      "type": "MAY_CAUSE",
+      "source": "symptom:waterlogging",
+      "target": "failure_mechanism:subgrade_moisture",
+      "conditions": [
+        "water stands at the road edge or on the surface",
+        "shoulders not draining"
+      ],
+      "explanation": "Standing water at the road edge can penetrate the pavement and reduce bearing capacity.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "nrida-gmmr-2014-road-maintenance",
+        "chunk_id": "kc_01166a71cc8c0c543a83c961cffcba9b",
+        "page_start": 84,
+        "page_end": 85,
+        "section": "4 Technical considerations > 4.4 Drainage",
+        "excerpt": "Standing water at the edge of the road softens the shoulders and also causes water to penetrate the road pavement, resulting in loss of bearing capacity of the shoulders and the road carriageway."
+      }
+    },
+    {
+      "id": "e-019",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:drain_obstruction",
+      "target": "failure_mechanism:subgrade_moisture",
+      "conditions": [
+        "obstructed side drain beside the pavement",
+        "water held against the pavement edge"
+      ],
+      "explanation": "Water from inadequately drained side ditches can enter the pavement from the edges; an obstructed roadside drain is one way a ditch becomes inadequately drained.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_9bd372e22cb10058e6f770ce14ee2ae4",
+        "page_start": 57,
+        "page_end": 57,
+        "section": "CHAPTER 3.0 GEOTECHNICAL ISSUES IN > 3.2 BASIC CONCEPTS",
+        "excerpt": "edge inflows (e.g., from inadequately drained side ditches or inadequate shoulders)"
+      }
+    },
+    {
+      "id": "e-020",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:drain_obstruction",
+      "target": "symptom:waterlogging",
+      "conditions": [
+        "rainfall or inflow to the drain",
+        "drain cross-section partly filled with sediment or waste"
+      ],
+      "explanation": "Sediment and solid waste reduce drain flow, and local flooding lasts longer the more the channel is filled.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "ndma-urban-flooding-2010",
+        "chunk_id": "kc_8016127a4d1608a26eb52cc7731fd482",
+        "page_start": 73,
+        "page_end": 74,
+        "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.4 Removal of Sediment > 4.12.4.1 Sediment is present on all urban",
+        "excerpt": "As with solid waste, sediments also greatly reduce flows. The duration of local flooding increases proportionately, with the extent to which the cross-section of the channel was filled with sediment."
+      }
+    },
+    {
+      "id": "e-021",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:drain_obstruction",
+      "target": "consequence:urban_flooding",
+      "conditions": [
+        "high intensity monsoon rainfall",
+        "repeated sediment deposits in minor drains"
+      ],
+      "explanation": "Repeated sediment deposits reduce drain capacity, which matters during high intensity monsoon rainfall.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "ndma-urban-flooding-2010",
+        "chunk_id": "kc_e4bc74b662365c1e7dbcc4a82de67d21",
+        "page_start": 74,
+        "page_end": 74,
+        "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.4 Removal of Sediment > 4.12.4.2 Due to non-availability of adequate",
+        "excerpt": "frequent deposit of sediments will result and ultimately result in a loss of capacity to accommodate the flows during high intensity monsoon rainfall"
+      }
+    },
+    {
+      "id": "e-022",
+      "type": "MAY_INDICATE",
+      "source": "symptom:blocked_drain",
+      "target": "failure_mechanism:drain_obstruction",
+      "conditions": [
+        "solid waste or debris visible in the drain"
+      ],
+      "explanation": "Visible solid waste in a drain suggests blockage and reduced flow capacity; the extent needs inspection.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "ndma-urban-flooding-2010",
+        "chunk_id": "kc_d96ca06d8d2b6b5fb186e92a06be7b60",
+        "page_start": 73,
+        "page_end": 73,
+        "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.3 Removal of Solid Waste > 4.12.3.1 Solid waste disposal and its proper",
+        "excerpt": "Solid waste increases hydraulic roughness, causes blockage and generally reduces flow capacity."
+      }
+    },
+    {
+      "id": "e-023",
+      "type": "REQUIRES",
+      "source": "failure_mechanism:drain_obstruction",
+      "target": "inspection_action:drainage_system_survey",
+      "conditions": [
+        "drainage failure suspected"
+      ],
+      "explanation": "Drainage failures need a survey to establish cause and effect before or during maintenance.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "nrida-gmmr-2014-road-maintenance",
+        "chunk_id": "kc_fadb86bdf51f7081a060b6d67a8cfd8b",
+        "page_start": 82,
+        "page_end": 83,
+        "section": "4 Technical considerations > 4.4 Drainage",
+        "excerpt": "When carrying out drainage maintenance, it is important that the reasons for the damages are fully understood. When surveying, it is essential to establish the exact cause and effect of any drainage failures."
+      }
+    },
+    {
+      "id": "e-024",
+      "type": "MITIGATES",
+      "source": "repair_action:desilt_and_clear_drains",
+      "target": "failure_mechanism:drain_obstruction",
+      "conditions": [
+        "before the monsoon",
+        "periodic cleaning based on local conditions"
+      ],
+      "explanation": "Pre-monsoon desilting and periodic cleaning of drains address sediment and waste obstruction.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "ndma-urban-flooding-2010",
+        "chunk_id": "kc_f5c9333d2800d6de753de41399e1bfdb",
+        "page_start": 74,
+        "page_end": 74,
+        "section": "5 Severe Large scale > 4.12 Operation and Maintenance > 4.12.4 Removal of Sediment > 4.12.4.3 Lack of preventive maintenance of",
+        "excerpt": "Pre-monsoon desilting of all major drains will be completed by March 31 each year, ii) Besides the pre-monsoon de-silting of drains, the periodicity of cleaning drains should be worked out, based on the local conditions."
+      }
+    },
+    {
+      "id": "e-025",
+      "type": "MITIGATES",
+      "source": "repair_action:improve_pavement_drainage",
+      "target": "failure_mechanism:subgrade_moisture",
+      "conditions": [
+        "drainage feature suited to the moisture source"
+      ],
+      "explanation": "Drainage features such as underdrains, ditches and edge drains remove excess moisture from the pavement.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_d676c5b9364fcbdfc742462b85027698",
+        "page_start": 64,
+        "page_end": 64,
+        "section": "section—because of the potential for nonuniform pavement support and subsurface water > 3.3.2 Specific Issues",
+        "excerpt": "Quickly remove moisture that enters the pavement system. A variety of different drainage features are available for removing excess moisture."
+      }
+    },
+    {
+      "id": "e-026",
+      "type": "REQUIRES",
+      "source": "symptom:pothole",
+      "target": "repair_action:patch_potholes_and_seal_cracks",
+      "conditions": [
+        "pothole reported or found on inspection"
+      ],
+      "explanation": "Maintenance standards require potholes to be repaired soon after they appear or are reported.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "nrida-sop-pbmc-maintenance",
+        "chunk_id": "kc_1074998b708836017b7b45129675fdaf",
+        "page_start": 22,
+        "page_end": 23,
+        "section": "CHAPTER – 5 > 32.4 The routine maintenance standards shall meet the following minimum",
+        "excerpt": "Potholes on the road surface to be repaired soon after these appear or brought to his notice"
+      }
+    },
+    {
+      "id": "e-027",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:ground_movement",
+      "target": "failure_mechanism:loss_of_subgrade_support",
+      "conditions": [
+        "differential vertical soil movement under the pavement"
+      ],
+      "explanation": "Differential vertical soil movement is recognized as a source of loss of pavement support.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_d5459140c6072d1edd94f87ef8fed335",
+        "page_start": 83,
+        "page_end": 83,
+        "section": "Section 5.4.5. Nomographs that relate layer coefficients for unstabilized and > WZS SNR",
+        "excerpt": "the potential loss of support arising from subbase erosion and/or differential vertical soil movements."
+      }
+    },
+    {
+      "id": "e-028",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:subsurface_erosion",
+      "target": "failure_mechanism:loss_of_subgrade_support",
+      "conditions": [
+        "erosion of subbase material under the pavement"
+      ],
+      "explanation": "Erosion of subbase material is recognized as a source of loss of pavement support.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_d5459140c6072d1edd94f87ef8fed335",
+        "page_start": 83,
+        "page_end": 83,
+        "section": "Section 5.4.5. Nomographs that relate layer coefficients for unstabilized and > WZS SNR",
+        "excerpt": "the potential loss of support arising from subbase erosion and/or differential vertical soil movements."
+      }
+    },
+    {
+      "id": "e-029",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:subsurface_erosion",
+      "target": "symptom:sinkhole",
+      "conditions": [
+        "karst terrain with soluble rock (carbonates or evaporites)",
+        "concentrated runoff"
+      ],
+      "explanation": "In karst terrain, increased erosion of soluble rock can accelerate sinkhole formation; this source does not cover non-karst urban soils.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "usgs-circ-1182-part3-sinkholes",
+        "chunk_id": "kc_a74f58809dee032aa3795a0f36d2de8c",
+        "page_start": 4,
+        "page_end": 4,
+        "section": "PART III > HUMAN ACTIVITY EXACERBATES FORMATION AND OCCURRENCE OF SINKHOLES",
+        "excerpt": "In karst terrane this increases both mechanical and chemical erosion of susceptible carbonates and evaporites and often accelerates the formation of new sinkholes"
+      }
+    },
+    {
+      "id": "e-030",
+      "type": "AFFECTS",
+      "source": "failure_mechanism:drain_obstruction",
+      "target": "asset:storm_water_drain",
+      "conditions": [
+        "silt-laden surface water",
+        "drain not properly built or maintained"
+      ],
+      "explanation": "Silt carried by surface water can quickly fill a drain, reducing its function.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "nrida-gmmr-2014-road-maintenance",
+        "chunk_id": "kc_66b691312fab012eee23efb28ccce111",
+        "page_start": 88,
+        "page_end": 89,
+        "section": "4 Technical considerations > 4.4 Drainage",
+        "excerpt": "surface water often carries a lot of silt and if not properly built, the drain can silt up quickly"
+      }
+    },
+    {
+      "id": "e-031",
+      "type": "AFFECTS",
+      "source": "failure_mechanism:loss_of_subgrade_support",
+      "target": "asset:road_pavement",
+      "conditions": [
+        "loss of support beneath the surface course"
+      ],
+      "explanation": "Loss of support under the surface course damages the road pavement.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "fhwa-nhi-05-037-geotech-pavements",
+        "chunk_id": "kc_fa1eb71f3a07f5ad2124069e47b8c310",
+        "page_start": 43,
+        "page_end": 43,
+        "section": "CHAPTER 1.0 INTRODUCTION > 1.4 PAVEMENT PERFORMANCE WITH TIES TO GEOTECHNICAL ISSUES",
+        "excerpt": "Potholes are formed due to a localized loss of support for the surface course though either a failure in the subgrade or base/subbase layers."
+      }
+    },
+    {
+      "id": "e-032",
+      "type": "MANAGED_BY",
+      "source": "asset:water_main",
+      "target": "department:water_supply",
+      "conditions": [
+        "department seed assignment"
+      ],
+      "explanation": "Asset is handled by the seeded 'water_supply' department in this simulated workflow.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "kind": "department_seed",
+        "department_code": "water_supply"
+      }
+    },
+    {
+      "id": "e-033",
+      "type": "MANAGED_BY",
+      "source": "asset:road_pavement",
+      "target": "department:roads",
+      "conditions": [
+        "department seed assignment"
+      ],
+      "explanation": "Asset is handled by the seeded 'roads' department in this simulated workflow.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "kind": "department_seed",
+        "department_code": "roads"
+      }
+    },
+    {
+      "id": "e-034",
+      "type": "MANAGED_BY",
+      "source": "asset:storm_water_drain",
+      "target": "department:drainage",
+      "conditions": [
+        "department seed assignment"
+      ],
+      "explanation": "Asset is handled by the seeded 'drainage' department in this simulated workflow.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "kind": "department_seed",
+        "department_code": "drainage"
+      }
+    },
+    {
+      "id": "e-035",
+      "type": "MAY_CAUSE",
+      "source": "symptom:waterlogging",
+      "target": "failure_mechanism:water_contact_with_electrical_equipment",
+      "conditions": [
+        "electrical equipment installed at or below the local flood level",
+        "standing water reaches the equipment"
+      ],
+      "explanation": "The regulation requires equipment above the highest flood level or no water logging around it; standing water at low-set equipment may therefore reach it.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_8bda2d554b5defc37ddaa52d7c2f978b",
+        "page_start": 7,
+        "page_end": 8,
+        "section": "Chapter III",
+        "excerpt": "All electrical equipment shall be installed above the Highest Flood Level and where such equipment is not possible to be installed above Highest Flood Level, it shall be ensured that there is no seepage or leakage or logging of water."
+      }
+    },
+    {
+      "id": "e-036",
+      "type": "MAY_CAUSE",
+      "source": "consequence:urban_flooding",
+      "target": "failure_mechanism:water_contact_with_electrical_equipment",
+      "conditions": [
+        "street or pillar box live parts below the local flood level"
+      ],
+      "explanation": "Live parts of street or pillar boxes are required above the local flood level; area flooding may reach boxes that do not meet this.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_5623759cbaa6133509e703afd01de521",
+        "page_start": 10,
+        "page_end": 10,
+        "section": "Chapter III",
+        "excerpt": "The street or pillar boxes shall be erected with the live parts at least 0.6 metre above the ground level or above the flood level of the local site condition, whichever is higher."
+      }
+    },
+    {
+      "id": "e-037",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:water_contact_with_electrical_equipment",
+      "target": "consequence:electrical_shock_hazard",
+      "conditions": [
+        "energised equipment in contact with water",
+        "people or animals near the water"
+      ],
+      "explanation": "Water at energised equipment may create the regulation's 'danger' of electric shock, burn, fire or explosion; keep away and contact the utility.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_5d8701efd216d6de510f8b262fa5d13c",
+        "page_start": 2,
+        "page_end": 2,
+        "section": "Chapter I",
+        "excerpt": "“danger” means risk to health or life or any part of body from electric shock, burn or other injuries to person, or property, or from fire or explosion"
+      }
+    },
+    {
+      "id": "e-038",
+      "type": "MAY_INDICATE",
+      "source": "symptom:exposed_or_damaged_cable",
+      "target": "failure_mechanism:insulation_damage",
+      "conditions": [
+        "wire or cable visibly exposed, cut or with damaged covering"
+      ],
+      "explanation": "Supply lines must be protected against injury to their insulation; a visibly exposed or damaged cable suggests that protection has failed.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_5dc257b41f04075178afe1da1c0f1653",
+        "page_start": 8,
+        "page_end": 8,
+        "section": "Chapter III",
+        "excerpt": "shall be so insulated and protected by the supplier as to be secured under all ordinary conditions against electrical, mechanical, chemical or other injury to the insulation."
+      }
+    },
+    {
+      "id": "e-039",
+      "type": "MAY_CAUSE",
+      "source": "failure_mechanism:insulation_damage",
+      "target": "consequence:electrical_shock_hazard",
+      "conditions": [
+        "conductor still energised",
+        "insulation damaged or missing"
+      ],
+      "explanation": "Insulation is defined by its role in preventing danger; damaged insulation on an energised conductor may expose people to shock.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_af86fb450d2daccca2a216e6b98ef5e6",
+        "page_start": 2,
+        "page_end": 2,
+        "section": "Chapter I",
+        "excerpt": "“covered with insulating material” means adequately covered with insulating material of such quality and thickness as to prevent danger"
+      }
+    },
+    {
+      "id": "e-040",
+      "type": "AFFECTS",
+      "source": "failure_mechanism:insulation_damage",
+      "target": "asset:overhead_line_or_cable",
+      "conditions": [
+        "underground or accessible supply line"
+      ],
+      "explanation": "Insulation damage affects underground or accessible supply lines, which must be insulated and protected.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_5dc257b41f04075178afe1da1c0f1653",
+        "page_start": 8,
+        "page_end": 8,
+        "section": "Chapter III",
+        "excerpt": "The service lines placed by the supplier on the premises of a consumer which are underground or which are accessible shall be so insulated and protected by the supplier"
+      }
+    },
+    {
+      "id": "e-041",
+      "type": "REQUIRES",
+      "source": "failure_mechanism:insulation_damage",
+      "target": "inspection_action:electrical_safety_inspection",
+      "conditions": [
+        "supply line accessible for inspection",
+        "inspection by authorised utility staff only"
+      ],
+      "explanation": "Supply lines are to be inspected and tested with recorded results; suspected insulation damage calls for such an inspection by the utility.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_68479acb84c7e3a06de58ce1715d6169",
+        "page_start": 10,
+        "page_end": 10,
+        "section": "Chapter III",
+        "excerpt": "such electric supply line shall be periodically inspected and tested where accessible, and the result of each such inspection and test shall be duly recorded by the supplier or the owner."
+      }
+    },
+    {
+      "id": "e-042",
+      "type": "REQUIRES",
+      "source": "failure_mechanism:water_contact_with_electrical_equipment",
+      "target": "inspection_action:electrical_safety_inspection",
+      "conditions": [
+        "installation exposed to water",
+        "inspection by authorised persons after the water recedes or supply is isolated"
+      ],
+      "explanation": "Installations are subject to periodic tests and inspection by an Electrical Safety Officer; water exposure is a reason to inspect before relying on the equipment.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_eba7958f308ef49a1043adf5f3309795",
+        "page_start": 5,
+        "page_end": 5,
+        "section": "Chapter II",
+        "excerpt": "the Electrical Safety Officer shall carryout recommended periodic tests as per the relevant standards, and inspect such installations at intervals not exceeding one year"
+      }
+    },
+    {
+      "id": "e-043",
+      "type": "MITIGATES",
+      "source": "repair_action:raise_or_seal_electrical_equipment",
+      "target": "failure_mechanism:water_contact_with_electrical_equipment",
+      "conditions": [
+        "equipment can be relocated above flood level, or water logging can be prevented"
+      ],
+      "explanation": "Installing equipment above the highest flood level, or preventing seepage and logging of water, addresses water contact.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_8bda2d554b5defc37ddaa52d7c2f978b",
+        "page_start": 7,
+        "page_end": 8,
+        "section": "Chapter III",
+        "excerpt": "All electrical equipment shall be installed above the Highest Flood Level and where such equipment is not possible to be installed above Highest Flood Level, it shall be ensured that there is no seepage or leakage or logging of water."
+      }
+    },
+    {
+      "id": "e-044",
+      "type": "MITIGATES",
+      "source": "repair_action:insulate_and_protect_cables",
+      "target": "failure_mechanism:insulation_damage",
+      "conditions": [
+        "work done by the supplier with the line isolated"
+      ],
+      "explanation": "Insulating and protecting supply lines secures them against injury to the insulation.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "cea-safety-regulations-2023",
+        "chunk_id": "kc_5dc257b41f04075178afe1da1c0f1653",
+        "page_start": 8,
+        "page_end": 8,
+        "section": "Chapter III",
+        "excerpt": "shall be so insulated and protected by the supplier as to be secured under all ordinary conditions against electrical, mechanical, chemical or other injury to the insulation."
+      }
+    },
+    {
+      "id": "e-045",
+      "type": "MAY_CAUSE",
+      "source": "consequence:urban_flooding",
+      "target": "consequence:power_supply_disruption",
+      "conditions": [
+        "area-wide urban flooding"
+      ],
+      "explanation": "Urban flooding in Indian cities has been accompanied by disruption of power, among other impacts.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "source_id": "ndma-urban-flooding-2010",
+        "chunk_id": "kc_ff7ba1049390660f3cf41a7426dd1721",
+        "page_start": 29,
+        "page_end": 29,
+        "section": "Chapter 10 provides the chapter-wise > 1.2 Urban Flooding is Different > 1.2.3 Urban areas are also centres of",
+        "excerpt": "Major cities in India have witnessed loss of life and property, disruption in transport and power and incidence of epidemics."
+      }
+    },
+    {
+      "id": "e-046",
+      "type": "DEPENDS_ON",
+      "source": "asset:streetlight",
+      "target": "asset:overhead_line_or_cable",
+      "conditions": [
+        "streetlight fed by an electric supply cable"
+      ],
+      "explanation": "Street lighting installations involve poles, luminaires and supply cables; a fault in the feeding cable may leave the light without supply.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "eesl-qc-handbook-street-lighting-2017",
+        "chunk_id": "kc_1ee936e9ff6e3759a93c8c74def26eea",
+        "page_start": 9,
+        "page_end": 9,
+        "section": "2 EESL Managing Director told ET",
+        "excerpt": "it must be determined whether existing poles can be used with replacement of only luminaires, or if the ground needs to be dug up for laying cables."
+      }
+    },
+    {
+      "id": "e-047",
+      "type": "MAY_CAUSE",
+      "source": "symptom:streetlight_outage",
+      "target": "consequence:reduced_road_safety",
+      "conditions": [
+        "at night",
+        "road used by vehicles or pedestrians"
+      ],
+      "explanation": "Street lighting is cited as helping vehicles proceed safely with fewer accidents; an unlit street may reduce that safety.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "eesl-qc-handbook-street-lighting-2017",
+        "chunk_id": "kc_53b122a696bd512f19bc6ba88793ad36",
+        "page_start": 12,
+        "page_end": 12,
+        "section": "3 Source: New York State Energy Research and Development Authority",
+        "excerpt": "highlights the importance and purpose of street and outdoor lighting in: Allowing users of vehicles to proceed safely, leading to fewer accidents and fatalities"
+      }
+    },
+    {
+      "id": "e-048",
+      "type": "REQUIRES",
+      "source": "symptom:streetlight_outage",
+      "target": "inspection_action:luminaire_field_testing",
+      "conditions": [
+        "luminaire defect suspected after supply is confirmed",
+        "repeated outages in the same luminaire batch"
+      ],
+      "explanation": "Where an outage points to a luminaire defect, luminaires can be sampled from the field and tested to IS 16107 in an accredited lab.",
+      "verification_status": "curated_conditional",
+      "evidence": {
+        "source_id": "eesl-qc-handbook-street-lighting-2017",
+        "chunk_id": "kc_02142e23fcb1403775741a9da95e326d",
+        "page_start": 21,
+        "page_end": 22,
+        "section": "8 Warranty certificate for performance",
+        "excerpt": "EESL can collect samples from Field or from the lot offered for inspection at manufacturer’s works for testing as per IS: 16107 in a NABL Accredited Lab."
+      }
+    },
+    {
+      "id": "e-049",
+      "type": "MANAGED_BY",
+      "source": "asset:overhead_line_or_cable",
+      "target": "department:electricity",
+      "conditions": [
+        "department seed assignment"
+      ],
+      "explanation": "Asset is handled by the seeded 'electricity' department in this simulated workflow.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "kind": "department_seed",
+        "department_code": "electricity"
+      }
+    },
+    {
+      "id": "e-050",
+      "type": "MANAGED_BY",
+      "source": "asset:streetlight",
+      "target": "department:streetlights",
+      "conditions": [
+        "department seed assignment"
+      ],
+      "explanation": "Asset is handled by the seeded 'streetlights' department in this simulated workflow.",
+      "verification_status": "source_supported",
+      "evidence": {
+        "kind": "department_seed",
+        "department_code": "streetlights"
+      }
+    }
+  ]
+}

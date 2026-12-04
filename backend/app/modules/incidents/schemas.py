@@ -64,7 +64,7 @@ class MemberRead(ComplaintBrief):
 
 class IncidentSummary(BaseModel):
     reference: str
-    status: Literal["open", "merged"]
+    status: Literal["open", "merged", "closed"]
     title: str
     domains: list[str]
     primary_domain: str | None
@@ -75,6 +75,10 @@ class IncidentSummary(BaseModel):
     created_by_type: str
     created_at: datetime
     updated_at: datetime
+    # Spec 07: heuristic priority from the newest intelligence result (null until one finishes).
+    priority_score: float | None = None
+    priority_band: Literal["critical", "high", "moderate", "low"] | None = None
+    priority_override: bool = False
 
 
 class IncidentList(BaseModel):
@@ -176,6 +180,9 @@ class StaffOverview(BaseModel):
     approved: int
     rejected: int
     scope: str
+    # Spec 07 (open in-scope incidents): heuristic priority bands and intelligence result states.
+    priority_bands: dict[str, int] = Field(default_factory=dict)
+    intelligence: dict[str, int] = Field(default_factory=dict)
 
 
 class ReprocessResponse(BaseModel):

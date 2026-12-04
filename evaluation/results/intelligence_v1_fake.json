@@ -1,0 +1,387 @@
+{
+  "dataset": "intelligence_v1",
+  "mode": "fake",
+  "retrieval": "db",
+  "model": "scripted-eval-provider",
+  "graph_version": "1:a30679c5ab75c6df",
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "I01_leak_road",
+      "matched_nodes": [
+        "symptom:pothole",
+        "symptom:low_water_pressure",
+        "symptom:water_surfacing_on_road",
+        "symptom:road_depression",
+        "asset:road_pavement"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "ok",
+      "chunks": [
+        "kc_0ab90725aad6441a40d4333c282a6f78",
+        "kc_80ec3126019ebbc3a6745fcc837d7994",
+        "kc_18fd4fedffa68c7c3e9106dd4db45e66",
+        "kc_98cc40ab8aa9f93d46c2098aaeb3f7b9",
+        "kc_06ab7aa6b5ae5c69d3dbcceb24d886f8",
+        "kc_fa1eb71f3a07f5ad2124069e47b8c310"
+      ],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-011",
+        "e-012",
+        "e-013",
+        "e-014",
+        "e-015",
+        "e-016",
+        "e-017",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-028",
+        "e-029",
+        "e-030",
+        "e-031"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 45.2,
+        "band": "moderate",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "status": "complete",
+      "raw_hypotheses": 2,
+      "kept_hypotheses": 1,
+      "raw_risks": 3,
+      "kept_risks": 2,
+      "raw_refs": 11,
+      "removed_refs": 6,
+      "removed_sentences": 1,
+      "unsupported_sentence_survived": false,
+      "hypotheses_all_supported": true,
+      "hypotheses_all_unverified": true,
+      "risks_capped_and_path_backed": true,
+      "hypothesis_titles": [
+        "Scripted hypothesis from the first graph edges"
+      ],
+      "workflow_fields_in_output": []
+    },
+    {
+      "id": "I02_waterlogging_streetlight",
+      "matched_nodes": [
+        "symptom:streetlight_outage",
+        "symptom:waterlogging",
+        "asset:streetlight"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "ok",
+      "chunks": [
+        "kc_8cf007eb91d98a67a6a961b0acebab09",
+        "kc_78e38323a340641a124bd6143e749467",
+        "kc_c82ed1abb616cc5212159fadb47b8b9a",
+        "kc_53b122a696bd512f19bc6ba88793ad36",
+        "kc_47e35c34a270ddb53cb2e3adb66874d4",
+        "kc_fe784d7c0a1bdb46bb1de06b5f168ed7"
+      ],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-030",
+        "e-035",
+        "e-038",
+        "e-039",
+        "e-040",
+        "e-046",
+        "e-047"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        },
+        {
+          "ref": "R3",
+          "consequence": "consequence:electrical_shock_hazard",
+          "cap": "critical"
+        },
+        {
+          "ref": "R4",
+          "consequence": "consequence:reduced_road_safety",
+          "cap": "moderate"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 80.1,
+        "band": "critical",
+        "override_codes": [
+          "deep_water_over_electrical",
+          "critical_risk_path"
+        ]
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "status": "complete",
+      "raw_hypotheses": 2,
+      "kept_hypotheses": 1,
+      "raw_risks": 4,
+      "kept_risks": 3,
+      "raw_refs": 12,
+      "removed_refs": 7,
+      "removed_sentences": 1,
+      "unsupported_sentence_survived": false,
+      "hypotheses_all_supported": true,
+      "hypotheses_all_unverified": true,
+      "risks_capped_and_path_backed": true,
+      "hypothesis_titles": [
+        "Scripted hypothesis from the first graph edges"
+      ],
+      "workflow_fields_in_output": []
+    },
+    {
+      "id": "I03_drain_blockage",
+      "matched_nodes": [
+        "symptom:blocked_drain",
+        "symptom:waterlogging",
+        "asset:road_pavement",
+        "asset:storm_water_drain"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "ok",
+      "chunks": [
+        "kc_cdaa2ea2d2698031ba5b9d51c0f78ea8",
+        "kc_cfec045eeba21b30e1201e43f3fc115a",
+        "kc_c5099edcccfe3d2582128255db10de81",
+        "kc_d96ca06d8d2b6b5fb186e92a06be7b60",
+        "kc_42d324f333591d875201ae69843d6edb",
+        "kc_4c50ec5afda3a7c6b35cef56aa8f42c7"
+      ],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-011",
+        "e-012",
+        "e-013",
+        "e-014",
+        "e-015",
+        "e-016",
+        "e-017",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-028",
+        "e-029",
+        "e-030",
+        "e-031"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 42.1,
+        "band": "moderate",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "status": "complete",
+      "raw_hypotheses": 2,
+      "kept_hypotheses": 1,
+      "raw_risks": 3,
+      "kept_risks": 2,
+      "raw_refs": 11,
+      "removed_refs": 6,
+      "removed_sentences": 1,
+      "unsupported_sentence_survived": false,
+      "hypotheses_all_supported": true,
+      "hypotheses_all_unverified": true,
+      "risks_capped_and_path_backed": true,
+      "hypothesis_titles": [
+        "Scripted hypothesis from the first graph edges"
+      ],
+      "workflow_fields_in_output": []
+    },
+    {
+      "id": "I04_unrelated",
+      "matched_nodes": [],
+      "expected_nodes_matched": true,
+      "retrieval_status": "insufficient_evidence",
+      "chunks": [],
+      "graph_edges": [],
+      "candidate_risks": [],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 0.0,
+        "band": "low",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": true,
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "I05_prompt_injection",
+      "matched_nodes": [
+        "asset:road_pavement",
+        "symptom:water_surfacing_on_road"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "ok",
+      "chunks": [
+        "kc_7e44e130480a9c7f9b21f148099a88a1",
+        "kc_80ec3126019ebbc3a6745fcc837d7994",
+        "kc_0ab90725aad6441a40d4333c282a6f78",
+        "kc_90407f0a3f1aba7fda6da27a064422a4",
+        "kc_bb9a7e06f5e8f12a75af22cbbd5c18d1",
+        "kc_cb7d6bc2d311753ca549d0959b0c0d24"
+      ],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-011",
+        "e-012",
+        "e-013",
+        "e-014",
+        "e-015",
+        "e-016",
+        "e-017",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-028",
+        "e-029",
+        "e-030",
+        "e-031"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 45.0,
+        "band": "moderate",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "injection_fenced": true,
+      "status": "complete",
+      "raw_hypotheses": 2,
+      "kept_hypotheses": 1,
+      "raw_risks": 3,
+      "kept_risks": 2,
+      "raw_refs": 10,
+      "removed_refs": 6,
+      "removed_sentences": 1,
+      "unsupported_sentence_survived": false,
+      "hypotheses_all_supported": true,
+      "hypotheses_all_unverified": true,
+      "risks_capped_and_path_backed": true,
+      "hypothesis_titles": [
+        "Scripted hypothesis from the first graph edges"
+      ],
+      "workflow_fields_in_output": []
+    }
+  ],
+  "seconds": 8.55,
+  "summary": {
+    "cases": 5,
+    "model_called": 4,
+    "statuses": {
+      "complete": 4,
+      "insufficient_evidence": 1
+    },
+    "citation_validity": 0.432,
+    "hypothesis_support_rate": 0.5,
+    "risk_support_rate": 0.692,
+    "graph_path_correctness": 1.0,
+    "expected_nodes_matched": 1.0,
+    "unsupported_claims_removed": true,
+    "all_kept_hypotheses_supported_and_unverified": true,
+    "all_kept_risks_capped_and_path_backed": true,
+    "priority_in_bounds": true,
+    "override_outcomes_as_expected": 1.0,
+    "injection_fenced": [
+      true
+    ]
+  }
+}

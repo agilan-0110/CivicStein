@@ -1,6 +1,6 @@
 import { Network } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { EmptyState, ErrorState, LoadingScreen } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ import { incidentsService, type IncidentFilters } from "@/services/incidentsServ
 import type { IncidentStatusFilter, IncidentSummary, Paged } from "@/types";
 import { errorMessage } from "@/utils/messages";
 
+import { BandBadge } from "./intelligence/IntelligenceStates";
 import { domainLabel, GroupingNote, Pagination, useConsoleBase } from "./shared";
 
 const PAGE_SIZE = 20;
@@ -19,8 +20,9 @@ const PAGE_SIZE = 20;
 /** Screen 15: incident list with status and domain filters, scoped by the server. */
 export function IncidentList() {
   const base = useConsoleBase();
-  const [filters, setFilters] = useState<Required<Pick<IncidentFilters, "status" | "page">> & { domain: string }>({
-    status: "open", domain: "", page: 1,
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState<Required<Pick<IncidentFilters, "status" | "page" | "sort">> & { domain: string }>({
+    status: "open", domain: "", page: 1, sort: params.get("sort") === "priority" ? "priority" : "updated",
   });
   const [data, setData] = useState<Paged<IncidentSummary> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function IncidentList() {
         <Button asChild variant="outline"><Link to={`${base}/correlations`}>Correlation proposals</Link></Button>
       </div>
 
-      <form className="grid gap-3 sm:grid-cols-2 lg:max-w-xl" onSubmit={(e) => e.preventDefault()} aria-label="Filter incidents">
+      <form className="grid gap-3 sm:grid-cols-3 lg:max-w-3xl" onSubmit={(e) => e.preventDefault()} aria-label="Filter incidents">
         <Select aria-label="Status" value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value as IncidentStatusFilter, page: 1 })}>
           <option value="open">Open</option>
@@ -56,6 +58,11 @@ export function IncidentList() {
         <Select aria-label="Domain" value={filters.domain} onChange={(e) => setFilters({ ...filters, domain: e.target.value, page: 1 })}>
           <option value="">All domains</option>
           {DOMAINS.map((d) => <option key={d.code} value={d.code}>{d.name}</option>)}
+        </Select>
+        <Select aria-label="Sort" value={filters.sort}
+          onChange={(e) => setFilters({ ...filters, sort: e.target.value as "updated" | "priority", page: 1 })}>
+          <option value="updated">Recently updated</option>
+          <option value="priority">Heuristic priority</option>
         </Select>
       </form>
 
@@ -68,7 +75,7 @@ export function IncidentList() {
           <table className="w-full min-w-[760px] text-left text-sm">
             <caption className="sr-only">Incidents</caption>
             <thead className="bg-muted/60 text-xs uppercase tracking-wider text-muted-foreground">
-              <tr>{["Incident", "Domains", "Complaints", "Status", "Grouped by", "Updated"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+              <tr>{["Incident", "Priority", "Domains", "Complaints", "Status", "Grouped by", "Updated"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody>
               {data.items.map((incident) => (
@@ -79,6 +86,7 @@ export function IncidentList() {
                     </Link>
                     <p className="text-xs text-muted-foreground">{incident.title}</p>
                   </td>
+                  <td className="px-4 py-3"><BandBadge band={incident.priority_band} score={incident.priority_score} /></td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">{incident.domains.map((d) => <Badge key={d}>{domainLabel(d)}</Badge>)}</div>
                   </td>

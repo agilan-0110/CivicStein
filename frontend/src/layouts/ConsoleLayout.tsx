@@ -102,7 +102,8 @@ export function ConsoleLayout({ section, nav }: { section: string; nav: ConsoleN
                   {trail.map((crumb, index) => (
                     <span key={crumb}>
                       <span className="px-2 text-muted-foreground">/</span>
-                      <span className={index === trail.length - 1 ? "font-mono font-semibold" : "text-muted-foreground"}
+                      <span className={cn(index === trail.length - 1 ? "font-semibold" : "text-muted-foreground",
+                        /^[A-Z]{3}-\d{4}-/.test(crumb) && "font-mono")}
                         aria-current={index === trail.length - 1 ? "page" : undefined}>{crumb}</span>
                     </span>
                   ))}
@@ -132,6 +133,13 @@ export function breadcrumbTrail(pathname: string, base: string): string[] {
     } catch {
       // keep the raw segment
     }
-    return UUID.test(decoded) ? `Proposal ${decoded.slice(0, 8)}` : decoded;
+    if (UUID.test(decoded)) return `Proposal ${decoded.slice(0, 8)}`;
+    return SEGMENT_LABELS[decoded] ?? decoded;
   });
 }
+
+/** Readable labels for fixed route words; references such as INC-/TSK- pass through unchanged. */
+const SEGMENT_LABELS: Record<string, string> = {
+  repair: "Repair plan", closure: "Closure", intelligence: "Intelligence", graph: "Graph",
+  evidence: "Evidence", hypotheses: "Hypotheses", risks: "Risks",
+};

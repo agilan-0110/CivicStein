@@ -41,8 +41,31 @@ def _check(response: httpx.Response) -> None:
     if response.status_code in (408, 409):
         raise ProviderError(f"provider_http_{response.status_code}", True)
     if response.status_code >= 400:
-        # Status code only (never the body) so failures stay diagnosable without leaking data.
+        # Only the provider's short machine error code is read (never messages or echoed content), so
+        # failures stay diagnosable without leaking data.
+        code = _provider_error_code(response)
+        if code in _RETRYABLE_400_CODES:
+            raise ProviderError(_RETRYABLE_400_CODES[code], True)
+        if code in _KNOWN_400_CODES:
+            raise ProviderError(_KNOWN_400_CODES[code], False)
         raise ProviderError(f"provider_http_{response.status_code}", False)
+
+
+# Groq/OpenAI-compatible `error.code` values. JSON-mode validation failures are transient model output
+# problems, so a bounded retry may succeed; an oversized request will not.
+_RETRYABLE_400_CODES = {"json_validate_failed": "provider_invalid_json"}
+_KNOWN_400_CODES = {"context_length_exceeded": "provider_context_too_long", "model_not_found": "model_unavailable",
+                    "model_decommissioned": "model_unavailable"}
+
+
+def _provider_error_code(response: httpx.Response) -> str | None:
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    error = body.get("error") if isinstance(body, dict) else None
+    code = error.get("code") if isinstance(error, dict) else None
+    return code if isinstance(code, str) and code.isascii() and len(code) <= 64 else None
 
 
 def _json_object(text: str) -> dict[str, Any]:
@@ -70,9 +93,9 @@ class AIProviders:
             raise ProviderError("not_configured", False)
         return key
 
-    async def _post(self, url: str, **kwargs: Any) -> httpx.Response:
+    async def _post(self, url: str, *, timeout: float | None = None, **kwargs: Any) -> httpx.Response:
         try:
-            async with httpx.AsyncClient(timeout=self.settings.AI_PROVIDER_TIMEOUT_SECONDS) as client:
+            async with httpx.AsyncClient(timeout=timeout or self.settings.AI_PROVIDER_TIMEOUT_SECONDS) as client:
                 response = await client.post(url, **kwargs)
         except httpx.TimeoutException:
             raise ProviderError("provider_timeout", True) from None
@@ -170,6 +193,32 @@ class AIProviders:
             return TranslationResult.model_validate(_json_object(text))
         except ValidationError:
             raise ProviderError("malformed_output", False) from None
+
+
+    async def reason_incident(self, system: str, user: str) -> dict[str, Any]:
+        """Incident reasoning (Spec 07): text only, JSON mode. The caller validates the schema.
+
+        The user message contains only fenced, sanitized, consent-gated text; no media is sent.
+        """
+        payload = {
+            "model": self.settings.GROQ_REASONING_MODEL,
+            "temperature": 0.2,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        }
+        response = await self._post(
+            f"{GROQ_BASE}/chat/completions", headers={"Authorization": f"Bearer {self._groq_key()}"}, json=payload,
+            timeout=self.settings.INTELLIGENCE_LLM_TIMEOUT_SECONDS,
+        )
+        try:
+            text = response.json()["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError, ValueError):
+            raise ProviderError("malformed_output", False) from None
+        return _json_object(text)
+
+    @property
+    def reasoning_model(self) -> str:
+        return self.settings.GROQ_REASONING_MODEL
 
 
 _providers: Any = None

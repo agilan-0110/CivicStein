@@ -24,7 +24,7 @@ from app.modules.incidents.models import CorrelationCandidate, Incident, Inciden
 from app.modules.users.models import User
 from app.workers.jobs import run_once
 from app.workers.models import ProcessingJob
-from app.workers.queue import CORRELATION_KIND
+from app.workers.queue import COMPLAINT_KINDS, CORRELATION_KIND
 from tests.auth_helpers import WATER_ID, create_user
 from tests.report_helpers import MALFORMED, FakeProviders, store, submit  # noqa: F401
 
@@ -49,8 +49,10 @@ async def _jobs(factory, kind: str | None = None) -> list[ProcessingJob]:
 
 
 async def _drain(factory, store, providers, embedder) -> int:
+    # Complaint jobs only. Spec 07 auto-grouping also enqueues an incident
+    # intelligence job; those are covered in test_intelligence_jobs.py.
     runs = 0
-    while await run_once(factory, store, providers, embedder=embedder):
+    while await run_once(factory, store, providers, embedder=embedder, kinds=COMPLAINT_KINDS):
         runs += 1
         assert runs < 50
     return runs
@@ -99,7 +101,7 @@ async def test_worker_groups_same_category_complaints_end_to_end_and_rerun_is_id
     assert await _drain(auth_db, store, providers, embedder) == 4  # 2 pipeline + 2 correlation jobs
 
     first, second = await _complaints(auth_db)
-    assert {j.status for j in await _jobs(auth_db)} == {"succeeded"}
+    assert {j.status for j in await _jobs(auth_db) if j.kind in COMPLAINT_KINDS} == {"succeeded"}
     async with auth_db() as s:
         members = {m.complaint_id: m.incident_id for m in await s.scalars(
             select(IncidentComplaint).where(IncidentComplaint.removed_at.is_(None)))}

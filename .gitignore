@@ -34,6 +34,9 @@ uploads/
 private_data/
 *.log
 
+# Knowledge document binaries (most Sources are not cleared for redistribution;
+# see knowledge/ACQUISITION.md for URLs and checksums)
+knowledge/documents/
 # Model caches
 .cache/
 model_cache/

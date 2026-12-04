@@ -61,6 +61,7 @@ from app.modules.audit import service as audit
 from app.modules.complaints.models import Complaint
 from app.modules.incidents import repository as repo
 from app.modules.incidents.models import CorrelationCandidate, Incident, IncidentComplaint
+from app.workers.queue import enqueue_incident_intelligence
 
 logger = logging.getLogger(__name__)
 
@@ -317,6 +318,8 @@ async def _group(
         member_domains={new_id: new.leading_domain, other_id: other.leading_domain},
         extra_domains=domains,
     )
+    # Spec 07: membership changed, so queue incident intelligence in this transaction.
+    await enqueue_incident_intelligence(session, incident)
     result.auto_grouped += 1
     result.incident_id = incident.id
     result.incident_reference = incident.reference

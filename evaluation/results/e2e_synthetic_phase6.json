@@ -1,0 +1,320 @@
+{
+  "label": "SYNTHETIC E2E 202612040810",
+  "synthetic": true,
+  "note": "Generated images and simulated repairs; not real municipal work.",
+  "steps": [
+    {
+      "step": 1,
+      "name": "complaint submission",
+      "ok": true,
+      "detail": {
+        "A": "CS-2026-Z4FFLVC3",
+        "B": "CS-2026-LADQEPJS",
+        "C": "CS-2026-F54JB9UN"
+      }
+    },
+    {
+      "step": 2,
+      "name": "evidence verification",
+      "ok": true,
+      "detail": {
+        "A": [
+          "category_uncertain",
+          "image_text_consistency",
+          "possible_duplicate_photo",
+          "visible_hazards"
+        ],
+        "B": [
+          "category_uncertain",
+          "image_text_consistency",
+          "possible_duplicate_photo",
+          "visible_hazards"
+        ],
+        "C": [
+          "category_uncertain",
+          "image_text_consistency",
+          "possible_duplicate_photo",
+          "visible_hazards"
+        ]
+      }
+    },
+    {
+      "step": 3,
+      "name": "AI classification",
+      "ok": true,
+      "detail": {
+        "A": [
+          "complete",
+          [
+            "roads",
+            "drainage"
+          ],
+          {
+            "transcription": "ok",
+            "vision": "ok",
+            "classification": "ok"
+          }
+        ],
+        "B": [
+          "complete",
+          [
+            "roads"
+          ],
+          {
+            "vision": "ok",
+            "classification": "ok"
+          }
+        ],
+        "C": [
+          "complete",
+          [
+            "drainage"
+          ],
+          {
+            "vision": "ok",
+            "classification": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "step": 4,
+      "name": "correlation candidates",
+      "ok": true,
+      "detail": [
+        [
+          "proposed",
+          0.782,
+          [
+            "roads",
+            "roads"
+          ]
+        ],
+        [
+          "proposed",
+          0.998,
+          [
+            "roads",
+            "roads"
+          ]
+        ]
+      ]
+    },
+    {
+      "step": 5,
+      "name": "authorized grouping approval",
+      "ok": true,
+      "detail": [
+        "INC-2026-DH6PZECV"
+      ]
+    },
+    {
+      "step": 6,
+      "name": "master incident",
+      "ok": true,
+      "detail": {
+        "reference": "INC-2026-DH6PZECV",
+        "domains": [
+          "drainage",
+          "roads"
+        ],
+        "members": 3
+      }
+    },
+    {
+      "step": 7,
+      "name": "hybrid RAG retrieval",
+      "ok": true,
+      "detail": {
+        "state": "complete",
+        "citations": [
+          [
+            "fhwa-nhi-05-037-geotech-pavements",
+            503
+          ],
+          [
+            "fhwa-nhi-05-037-geotech-pavements",
+            43
+          ],
+          [
+            "nrida-gmmr-2014-road-maintenance",
+            94
+          ],
+          [
+            "nrida-gmmr-2014-road-maintenance",
+            98
+          ]
+        ]
+      }
+    },
+    {
+      "step": 8,
+      "name": "knowledge graph reasoning",
+      "ok": true,
+      "detail": {
+        "nodes": 30,
+        "edges": 42
+      }
+    },
+    {
+      "step": 9,
+      "name": "root cause hypotheses",
+      "ok": true,
+      "detail": [
+        [
+          "Water main leak causing waterlogging and erosion leading to pothole",
+          "strong",
+          "unverified_hypothesis"
+        ],
+        [
+          "Drain obstruction by silt or solid waste causing waterlogging and pothole formation",
+          "strong",
+          "unverified_hypothesis"
+        ],
+        [
+          "Ground movement or soil settlement causing loss of pavement support and pothole",
+          "moderate",
+          "unverified_hypothesis"
+        ]
+      ]
+    },
+    {
+      "step": 10,
+      "name": "conditional cascading risks",
+      "ok": true,
+      "detail": [
+        [
+          "Drinking water contamination risk",
+          "moderate",
+          true
+        ],
+        [
+          "Urban flooding",
+          "moderate",
+          true
+        ]
+      ]
+    },
+    {
+      "step": 11,
+      "name": "priority calculation",
+      "ok": true,
+      "detail": {
+        "score": 48.3,
+        "band": "moderate",
+        "override": false
+      }
+    },
+    {
+      "step": 12,
+      "name": "repair plan proposal",
+      "ok": true,
+      "detail": {
+        "version": 1,
+        "steps": [
+          "inspect_drainage",
+          "repair_drainage",
+          "inspect_roads",
+          "repair_roads",
+          "verify_completion"
+        ]
+      }
+    },
+    {
+      "step": 13,
+      "name": "supervisor approval",
+      "ok": true,
+      "detail": {
+        "official_denied": true
+      }
+    },
+    {
+      "step": 14,
+      "name": "department task creation",
+      "ok": true,
+      "detail": {
+        "inspect_roads": [
+          "roads",
+          "pending"
+        ],
+        "inspect_drainage": [
+          "drainage",
+          "pending"
+        ],
+        "repair_roads": [
+          "roads",
+          "blocked"
+        ],
+        "verify_completion": [
+          "roads",
+          "blocked"
+        ],
+        "repair_drainage": [
+          "drainage",
+          "blocked"
+        ]
+      }
+    },
+    {
+      "step": 15,
+      "name": "dependency enforcement",
+      "ok": true,
+      "detail": {
+        "repair_roads_blocked_by": [
+          "TSK-2026-2GKCBSL2",
+          "TSK-2026-TFUWG6V2"
+        ]
+      }
+    },
+    {
+      "step": 16,
+      "name": "repair evidence submission",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "step": 17,
+      "name": "independent verification",
+      "ok": true,
+      "detail": {
+        "official_self_verify_denied": true
+      }
+    },
+    {
+      "step": 18,
+      "name": "authorized incident closure",
+      "ok": true,
+      "detail": {
+        "gates": {
+          "incident_open": true,
+          "approved_plan": true,
+          "all_tasks_finished": true,
+          "mandatory_tasks_satisfied": true,
+          "required_evidence": true,
+          "verification": true
+        },
+        "http": 200
+      }
+    },
+    {
+      "step": 19,
+      "name": "citizen tracking updates",
+      "ok": true,
+      "detail": {
+        "A": "resolved",
+        "B": "resolved",
+        "C": "resolved"
+      }
+    },
+    {
+      "step": 20,
+      "name": "sanitized public map",
+      "ok": true,
+      "detail": {
+        "public_status": "resolved",
+        "lat": 13.076,
+        "leaks": []
+      }
+    }
+  ]
+}

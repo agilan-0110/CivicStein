@@ -75,13 +75,14 @@ async def reprocess_complaint(reference: str, body: ReasonBody, scope: service.S
 
 @incidents_router.get("", response_model=IncidentList)
 async def list_incidents(
-    status_filter: Literal["open", "merged", "all"] = Query("open", alias="status"),
+    status_filter: Literal["open", "merged", "closed", "all"] = Query("open", alias="status"),
     domain: Domain | None = Query(None),
     page: int = Query(1, ge=1), page_size: int = Query(20, ge=1, le=100),
+    sort: Literal["updated", "priority"] = Query("updated"),
     scope: service.StaffScope = Depends(get_scope), db: AsyncSession = Depends(get_db),
 ):
     items, total = await service.list_incidents(db, scope, status=status_filter, domain=domain,
-                                                page=page, page_size=page_size)
+                                                page=page, page_size=page_size, sort=sort)
     return IncidentList(items=items, total=total, page=page, page_size=page_size)
 
 

@@ -78,7 +78,9 @@ async def open_incident_reference_for_complaint(session: AsyncSession, complaint
         .where(
             IncidentComplaint.complaint_id == complaint_id,
             IncidentComplaint.removed_at.is_(None),
-            incident_is_open(),
+            # Closed incidents keep memberships, so citizens still see the
+            # reference after closure (Spec 09); merged ones hold none.
+            Incident.status != INCIDENT_MERGED,
         )
     )
 

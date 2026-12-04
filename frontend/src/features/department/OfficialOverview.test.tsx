@@ -47,6 +47,20 @@ describe("OfficialOverview", () => {
     expect(screen.queryByRole("link", { name: /Review proposals/ })).not.toBeInTheDocument();
   });
 
+  it("renders priority band and intelligence state counts from the API", async () => {
+    vi.spyOn(incidentsService, "overview").mockResolvedValue(counts({
+      active_incidents: 4,
+      priority_bands: { critical: 1, high: 2, moderate: 0, low: 0, unscored: 1 },
+      intelligence: { none: 1, pending: 0, complete: 2, stale: 1, insufficient_evidence: 0, failed: 0 },
+    }));
+    renderOverview();
+    expect(await screen.findByTestId("band-critical")).toHaveTextContent("1");
+    expect(screen.getByTestId("band-high")).toHaveTextContent("2");
+    expect(screen.getByTestId("band-unscored")).toHaveTextContent("1");
+    expect(screen.getByTestId("intel-complete")).toHaveTextContent("complete 2");
+    expect(screen.getByTestId("intel-stale")).toHaveTextContent("stale 1");
+    expect(screen.getByRole("link", { name: "View by priority" })).toHaveAttribute("href", "/official/incidents?sort=priority");
+  });
   it("shows an error with retry when the API fails", async () => {
     vi.spyOn(incidentsService, "overview").mockRejectedValue(new Error("boom"));
     renderOverview();

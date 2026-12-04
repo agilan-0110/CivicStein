@@ -119,6 +119,17 @@ async def guest_report_retry_after(db: AsyncSession, ip: str) -> int | None:
     return window.retry_after if count > settings.GUEST_REPORTS_MAX_PER_IP else None
 
 
+PUBLIC_READ_WINDOW_SECONDS = 60
+PUBLIC_READ_MAX_PER_IP = 120
+
+
+async def public_read_retry_after(db: AsyncSession, ip: str) -> int | None:
+    """Count this public map read (Spec 10); return seconds to wait once over the limit."""
+    window = _window(PUBLIC_READ_WINDOW_SECONDS)
+    count = await _increment(db, "public_ip", _key("public_ip", ip), window)
+    return window.retry_after if count > PUBLIC_READ_MAX_PER_IP else None
+
+
 async def registration_retry_after(db: AsyncSession, ip: str) -> int | None:
     """Count this registration attempt; return seconds to wait once over the limit."""
     settings = get_settings()

@@ -1,0 +1,123 @@
+{
+  "pbtResults": {
+    "1.2 Implement reasoning schemas, risk rules and the Citation_Validator": {
+      "status": "passed",
+      "lastRunTimestamp": 1796309605861
+    },
+    "1.1 Add settings and implement `app/intelligence/priority.py`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796309642744
+    },
+    "2.1 Write migration `0008`, ORM models and job enqueueing": {
+      "status": "passed",
+      "lastRunTimestamp": 1796310688213
+    }
+  },
+  "executionHistory": {
+    "1.1 Add settings and implement `app/intelligence/priority.py`": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309036792
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309048248
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309839101
+      }
+    ],
+    "1.2 Implement reasoning schemas, risk rules and the Citation_Validator": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309037136
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309048746
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309839945
+      }
+    ],
+    "2.1 Write migration `0008`, ORM models and job enqueueing": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309037345
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309848406
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796310831649
+      }
+    ],
+    "2.2 Implement context, evidence assembly, provider call and `run_incident_intelligence`": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309037787
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796310844582
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309038050
+      }
+    ],
+    "4.1 Implement the staff intelligence API, overview counts and priority sorting": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309038472
+      }
+    ],
+    "4.2 Implement Screens 14 and 16 to 20": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309038585
+      }
+    ],
+    "5.1 Build the evaluation dataset and script, add the live LLM test and record results": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309038700
+      }
+    ],
+    "6. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309038829
+      }
+    ],
+    "1. Deterministic core (no Spec 06 dependency)": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309839992
+      }
+    ]
+  }
+}

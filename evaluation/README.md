@@ -60,3 +60,22 @@ The semantic-only baseline's false positives are every text-only, out-of-window 
 - Keyword categories can turn a weak cross-domain rule into a same-domain match. For example, "electric pole" adds an electricity category. This is why the two "low dependency rule" related pairs were predicted correctly.
 - Image digests are carried for duplicate-evidence cases, but the scorer does not use them.
 - The history signal, the incident quorum (chaining guard) and the database search are not exercised here. Those are covered by the engine tests.
+
+# Retrieval and intelligence evaluation (Specs 06 and 07)
+**Synthetic queries and incidents; not real-world accuracy.** Measured results and limitations are recorded in `docs/KIRO_USAGE.md` (Phase 4).
+- `datasets/retrieval_v1.json`: 26 queries (22 English, 2 Tamil, 2 romanized) and 5 negative or injection queries. The relevance labels are the chunk ids cited by excerpt-verified graph edges. Run from `backend/`: `.venv\Scripts\python.exe scripts\evaluate_retrieval.py` (read-only against the configured database). Output: `results/retrieval_v1.json`, with chunk ids and ranks only and no chunk text.
+- `datasets/intelligence_v1.json`: 5 synthetic incidents (leak with road damage, waterlogging around a streetlight, drain blockage, an unrelated report, a prompt injection). Run from `backend/`: `.venv\Scripts\python.exe scripts\evaluate_intelligence.py --mode fake|live [--retrieval db|none]`. Output: `results/intelligence_v1_<mode>.json`. Nothing is persisted. Fake mode uses a scripted provider that invents references and measurements on purpose so the validator's removals can be counted. Live mode calls the configured Groq model on synthetic text only.
+
+## Phase 6 retrieval comparison (live Supabase, 6,323 chunks, same dataset)
+
+The usable-evidence gate (Spec 12) was added and the evaluation rerun with unchanged queries and labels. `results/retrieval_v1_before_phase6.json` and `results/retrieval_v1_after_phase6.json` hold both runs.
+
+| Hybrid | Before | After |
+|---|---|---|
+| Recall@5 | 0.538 | 0.577 |
+| Recall@6 | 0.615 | 0.577 |
+| MRR | 0.373 | 0.428 |
+| Source hit@6 | 0.885 | 0.846 |
+| Negative queries abstaining | 0/5 | 5/5 |
+
+Vector-only and keyword-only also abstain on 5/5 negatives after the change (2/5 each before). The four Tamil and romanized queries now return `insufficient_evidence` instead of irrelevant chunks; one romanized query lost its only correct source hit. The gate thresholds are round values chosen after inspecting the similarities and matched-term counts of the existing positive and negative queries, so this comparison is optimistic and not an independent test.

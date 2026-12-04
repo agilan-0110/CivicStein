@@ -7,6 +7,8 @@ addopts = "--tb=short"
 [tool.coverage.run]
 source = ["app"]
 omit = ["tests/*", "migrations/*"]
+# SQLAlchemy's async layer runs ORM code in greenlets; without this, coverage under-reports async services.
+concurrency = ["greenlet", "thread"]
 
 [tool.coverage.report]
 show_missing = true

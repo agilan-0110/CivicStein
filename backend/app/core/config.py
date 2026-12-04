@@ -19,12 +19,32 @@ Fields treated as secrets:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from functools import lru_cache
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict, SettingsError
+
+PRIORITY_WEIGHT_TOLERANCE = 0.001  # Spec 07
+
+
+def validate_priority_weights(
+    weights: Iterable[float], tolerance: float = PRIORITY_WEIGHT_TOLERANCE
+) -> None:
+    """Spec 07: raise ValueError unless weights are non-negative and sum to 1 ± tolerance."""
+    values = [float(w) for w in weights]
+    if any(w < 0 for w in values):
+        raise ValueError("Priority weights must be non-negative.")
+    if abs(sum(values) - 1.0) > tolerance:
+        raise ValueError("Priority weights must sum to 1 (within 0.001).")
+
+
+def validate_band_thresholds(critical: float, high: float, moderate: float) -> None:
+    """Spec 07: band thresholds must be strictly descending."""
+    if not critical > high > moderate:
+        raise ValueError("Priority band thresholds must be strictly descending.")
 
 
 class Settings(BaseSettings):
@@ -165,8 +185,87 @@ class Settings(BaseSettings):
     REPROCESS_MAX_PER_HOUR: int = Field(default=20, ge=1)
 
     # ------------------------------------------------------------------ #
+    # Knowledge base, hybrid retrieval and graph (Spec 06).
+    # Retrieval thresholds are fixed by design before evaluation, not tuned.
+    # ------------------------------------------------------------------ #
+    KNOWLEDGE_DIR: str = ""  # empty = repository `knowledge/` folder
+    KNOWLEDGE_VECTOR_K: int = Field(default=12, ge=1, le=100)
+    KNOWLEDGE_KEYWORD_K: int = Field(default=12, ge=1, le=100)
+    KNOWLEDGE_RRF_K: int = Field(default=60, ge=1)
+    KNOWLEDGE_RESULT_LIMIT: int = Field(default=6, ge=1, le=8)
+    KNOWLEDGE_MIN_VECTOR_SIMILARITY: float = Field(default=0.35, ge=-1, le=1)
+    KNOWLEDGE_MIN_KEYWORD_TERMS: int = Field(default=2, ge=1)
+    # Spec 12: stricter usable-evidence gate applied after the candidate gates.
+    KNOWLEDGE_EVIDENCE_MIN_SIMILARITY: float = Field(default=0.5, ge=0, le=1)
+    KNOWLEDGE_EVIDENCE_MIN_KEYWORD_TERMS: int = Field(default=3, ge=1)
+    KNOWLEDGE_EVIDENCE_MIN_KEYWORD_COVERAGE: float = Field(default=0.5, ge=0, le=1)
+    KNOWLEDGE_DOMAIN_BOOST: float = Field(default=1.2, ge=1, le=5)
+    KNOWLEDGE_CHUNK_TARGET_TOKENS: int = Field(default=200, ge=16, le=254)
+    KNOWLEDGE_CHUNK_OVERLAP_TOKENS: int = Field(default=35, ge=0, le=128)
+    # 254 = MiniLM limit 256 minus [CLS] and [SEP]; fastembed truncates silently above it.
+    KNOWLEDGE_CHUNK_MAX_TOKENS: int = Field(default=254, ge=16, le=254)
+    KNOWLEDGE_MIN_CHARS_PER_PAGE: int = Field(default=200, ge=0)
+    KNOWLEDGE_EMBED_BATCH: int = Field(default=32, ge=1, le=256)
+    # Comma-separated `source_id:max_pages`; empty = no limits.
+    KNOWLEDGE_PAGE_LIMITS: str = ""
+    KNOWLEDGE_GRAPH_MAX_DEPTH: int = Field(default=5, ge=1, le=5)
+
+    # ------------------------------------------------------------------ #
+    # Incident intelligence and priority (Spec 07). Priority is a heuristic,
+    # not an official commitment. Weights must sum to 1 (±0.001) and band
+    # thresholds must be strictly descending (validate_priority_settings).
+    # ------------------------------------------------------------------ #
+    GROQ_REASONING_MODEL: str = "openai/gpt-oss-20b"
+    INTELLIGENCE_LLM_TIMEOUT_SECONDS: float = Field(default=45.0, ge=5, le=120)
+    INTELLIGENCE_RETRIEVAL_LIMIT: int = Field(default=6, ge=1, le=8)
+    INTELLIGENCE_GRAPH_DEPTH: int = Field(default=3, ge=1, le=5)
+    INTELLIGENCE_MAX_PATHS: int = Field(default=20, ge=1, le=100)
+    INTELLIGENCE_GENERATE_MAX_PER_HOUR: int = Field(default=10, ge=1)
+    PRIORITY_W_SEVERITY: float = Field(default=0.25, ge=0, le=1)
+    PRIORITY_W_CASCADING: float = Field(default=0.25, ge=0, le=1)
+    PRIORITY_W_SAFETY: float = Field(default=0.20, ge=0, le=1)
+    PRIORITY_W_POPULATION: float = Field(default=0.10, ge=0, le=1)
+    PRIORITY_W_CRITICAL_INFRA: float = Field(default=0.10, ge=0, le=1)
+    PRIORITY_W_RECURRENCE: float = Field(default=0.05, ge=0, le=1)
+    PRIORITY_W_WAITING: float = Field(default=0.05, ge=0, le=1)
+    PRIORITY_BAND_CRITICAL: float = Field(default=80.0, ge=0, le=100)
+    PRIORITY_BAND_HIGH: float = Field(default=60.0, ge=0, le=100)
+    PRIORITY_BAND_MODERATE: float = Field(default=35.0, ge=0, le=100)
+    PRIORITY_WAITING_FULL_HOURS: float = Field(default=168.0, gt=0)
+
+    # ------------------------------------------------------------------ #
+    # Spec 08: demonstration SLA targets per priority band (not official
+    # municipal commitments). Computed on read; no background scheduler.
+    # ------------------------------------------------------------------ #
+    SLA_RESPONSE_MINUTES_CRITICAL: int = Field(default=15, ge=1)
+    SLA_RESPONSE_MINUTES_HIGH: int = Field(default=120, ge=1)
+    SLA_RESPONSE_MINUTES_MODERATE: int = Field(default=1440, ge=1)
+    SLA_RESPONSE_MINUTES_LOW: int = Field(default=2880, ge=1)
+    SLA_RESOLUTION_HOURS_CRITICAL: int = Field(default=24, ge=1)
+    SLA_RESOLUTION_HOURS_HIGH: int = Field(default=24, ge=1)
+    SLA_RESOLUTION_HOURS_MODERATE: int = Field(default=72, ge=1)
+    SLA_RESOLUTION_HOURS_LOW: int = Field(default=168, ge=1)
+
+    # ------------------------------------------------------------------ #
     # Validators
     # ------------------------------------------------------------------ #
+
+    @model_validator(mode="after")
+    def validate_priority_settings(self) -> "Settings":
+        # Spec 07: reject invalid priority configuration at startup.
+        validate_priority_weights((
+            self.PRIORITY_W_SEVERITY,
+            self.PRIORITY_W_CASCADING,
+            self.PRIORITY_W_SAFETY,
+            self.PRIORITY_W_POPULATION,
+            self.PRIORITY_W_CRITICAL_INFRA,
+            self.PRIORITY_W_RECURRENCE,
+            self.PRIORITY_W_WAITING,
+        ))
+        validate_band_thresholds(
+            self.PRIORITY_BAND_CRITICAL, self.PRIORITY_BAND_HIGH, self.PRIORITY_BAND_MODERATE
+        )
+        return self
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod

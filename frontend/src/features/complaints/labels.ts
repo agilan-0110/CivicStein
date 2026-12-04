@@ -2,6 +2,8 @@ export const STATUS_LABELS: Record<string, string> = {
   submitted: "Received",
   processing: "Advisory AI review in progress",
   awaiting_review: "Awaiting staff review",
+  in_repair: "Repair work planned or in progress",
+  resolved: "Resolved: repair verified",
 };
 
 export const AI_LABELS: Record<string, string> = {

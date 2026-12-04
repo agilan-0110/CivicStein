@@ -25,6 +25,10 @@ Pillow==11.0.0
 # Local semantic embeddings: ONNX export of sentence-transformers/all-MiniLM-L6-v2
 # (384-d). Measured about 245 MB peak with the API, so it fits a 512 MB free instance.
 fastembed==0.6.0
+# Knowledge base (Spec 06): per-page PDF text extraction (BSD-3, pure Python)
+# and curated knowledge graph traversal (BSD-3).
+pypdf==7.2.0
+networkx==3.4.2
 
 # Supabase client (Storage only — not required for health endpoint)
 # supabase 2.11.0 requires httpx<0.29; httpx 0.28.1 satisfies both supabase and our needs

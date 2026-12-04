@@ -19,9 +19,11 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Index,
+    Integer,
     String,
     UniqueConstraint,
     Uuid,
+    false,
     text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -34,11 +36,17 @@ from app.modules.complaints.models import JSONType
 # excluded from every active-incident query (Requirements 4.6, 4.7).
 INCIDENT_OPEN = "open"
 INCIDENT_MERGED = "merged"
-INCIDENT_STATUSES = (INCIDENT_OPEN, INCIDENT_MERGED)
+# Spec 09 (migration 0009): `closed` after the closure gate passes. Closed
+# incidents keep their memberships as history and, like merged incidents, are
+# excluded from active-incident queries because those filter on `open`.
+INCIDENT_CLOSED = "closed"
+INCIDENT_STATUSES = (INCIDENT_OPEN, INCIDENT_MERGED, INCIDENT_CLOSED)
 MEMBERSHIP_SOURCES = ("seed", "auto", "approved", "merge", "split")
 CANDIDATE_STATUSES = ("proposed", "auto_approved", "approved", "rejected", "not_eligible")
 ACTOR_TYPES = ("system", "user")
-EVENT_TYPES = ("created", "auto_grouped", "approved", "rejected", "merged", "split")
+EVENT_TYPES = ("created", "auto_grouped", "approved", "rejected", "merged", "split",
+               "plan_approved", "closed", "public_notice")
+PRIORITY_BANDS = ("critical", "high", "moderate", "low")
 
 _ACTIVE = "removed_at IS NULL"
 
@@ -59,6 +67,11 @@ class Incident(Base):
         ),
         Index("ix_incidents_status_updated", "status", "updated_at"),
         Index("ix_incidents_merged_into", "merged_into_id"),
+        # Spec 07 (migration 0008): heuristic priority for list sorting and overview counts.
+        CheckConstraint(
+            "priority_band IS NULL OR " + _in("priority_band", PRIORITY_BANDS), name="ck_incidents_priority_band"
+        ),
+        Index("ix_incidents_status_priority_band", "status", "priority_band"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -74,6 +87,19 @@ class Incident(Base):
         Uuid, ForeignKey("incidents.id", ondelete="SET NULL"), nullable=True
     )
     created_by_type: Mapped[str] = mapped_column(String(16), nullable=False, default="system")
+    # Spec 07: incremented by each intelligence enqueue; written with the result.
+    intelligence_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    priority_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    priority_band: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    priority_override: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    # Spec 09/10 (migration 0009): closure record and staff-published public safety notice.
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    closed_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    closure_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    public_notice: Mapped[str | None] = mapped_column(String(280), nullable=True)
+    public_notice_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 

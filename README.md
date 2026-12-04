@@ -57,7 +57,15 @@ single-use activation link. See `docs/ENVIRONMENT.md` for every setting.
 
 ## Project Status
 
-Under active development.
+Under active development. Implemented so far (Specs 01 to 10 in `.kiro/specs/`):
+
+- Phases 1 to 3: hybrid authentication, citizen and guest reporting with private evidence, advisory multimodal AI checks, spatial-semantic correlation into master incidents with human approval.
+- Phase 4: audited engineering knowledge base, hybrid retrieval (pgvector, full-text, RRF), a curated source-grounded graph, unverified root cause hypotheses, conditional cascading risks and a heuristic priority score.
+- Phase 5: deterministic repair plan proposals that a supervisor must approve, department tasks with a dependency DAG and controlled transitions, field repair evidence, server-side closure gates, demonstration SLA indicators and a public map at `/map` with coarse, sanitized incident data.
+
+- Phase 6: stabilization. A synthetic leak, road damage and waterlogging scenario passed all 20 steps on the live stack (real API, Supabase, Groq and Gemini). Browser acceptance checks passed 28/28. Retrieval now abstains on unrelated queries.
+
+Not yet done: community "I'm also affected" participation, notifications, SLA escalation records and deployment. See `docs/KIRO_USAGE.md` for actual test results and limitations.
 
 ## Disclaimer
 

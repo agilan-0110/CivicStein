@@ -1,0 +1,171 @@
+{
+  "pbtResults": {
+    "4.1 Graph loader, validation, traversal and matching": {
+      "status": "passed",
+      "lastRunTimestamp": 1796310255138
+    },
+    "2.1 Parsers, token counter and chunker with property tests": {
+      "status": "passed",
+      "lastRunTimestamp": 1796310686730
+    },
+    "2.2 Ingestion CLI, persistence and live ingestion": {
+      "status": "passed",
+      "lastRunTimestamp": 1796311685267
+    },
+    "3.1 Implement `hybrid_search` with PostgreSQL and SQLite paths": {
+      "status": "passed",
+      "lastRunTimestamp": 1796319047656
+    }
+  },
+  "executionHistory": {
+    "1.1 Knowledge audit and git policy": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309035796
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309046573
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309837008
+      }
+    ],
+    "1.2 Migration 0007, ORM models, settings and dependencies": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309035941
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309047949
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309837974
+      }
+    ],
+    "2.1 Parsers, token counter and chunker with property tests": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309036108
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309847081
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796310832656
+      }
+    ],
+    "2.2 Ingestion CLI, persistence and live ingestion": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309036574
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796310834631
+      }
+    ],
+    "3.1 Implement `hybrid_search` with PostgreSQL and SQLite paths": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309036790
+      },
+      {
+        "executionId": "dc1d8be5-0e51-4740-8ec9-292f4d8e5caa",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796318717451
+      },
+      {
+        "executionId": "dc1d8be5-0e51-4740-8ec9-292f4d8e5caa",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796319306831
+      }
+    ],
+    "4.1 Graph loader, validation, traversal and matching": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309037136
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309847857
+      },
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796310833725
+      }
+    ],
+    "4.2 Grounded curation and excerpt verification": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309037345
+      },
+      {
+        "executionId": "dc1d8be5-0e51-4740-8ec9-292f4d8e5caa",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796319307219
+      },
+      {
+        "executionId": "dc1d8be5-0e51-4740-8ec9-292f4d8e5caa",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796322208292
+      }
+    ],
+    "5.1 Retrieval dataset, evaluation script and recorded results": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309037787
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309038050
+      }
+    ],
+    "1. Foundations": [
+      {
+        "executionId": "b92fc781-a081-42bf-9623-06a325368004",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796309838078
+      }
+    ],
+    "3. Hybrid retrieval": [
+      {
+        "executionId": "dc1d8be5-0e51-4740-8ec9-292f4d8e5caa",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796319306915
+      }
+    ],
+    "4. Knowledge graph": [
+      {
+        "executionId": "dc1d8be5-0e51-4740-8ec9-292f4d8e5caa",
+        "chatSessionId": "sess_34d9764f-cb6d-45f0-a095-28ed5a6930a2",
+        "timestamp": 1796322208357
+      }
+    ]
+  }
+}

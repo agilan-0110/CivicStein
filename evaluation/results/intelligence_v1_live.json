@@ -1,0 +1,346 @@
+{
+  "dataset": "intelligence_v1",
+  "mode": "live",
+  "retrieval": "db",
+  "model": "openai/gpt-oss-20b",
+  "graph_version": "1:a30679c5ab75c6df",
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "I01_leak_road",
+      "matched_nodes": [
+        "symptom:pothole",
+        "symptom:low_water_pressure",
+        "symptom:water_surfacing_on_road",
+        "symptom:road_depression",
+        "asset:road_pavement"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "insufficient_evidence",
+      "chunks": [],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-011",
+        "e-012",
+        "e-013",
+        "e-014",
+        "e-015",
+        "e-016",
+        "e-017",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-028",
+        "e-029",
+        "e-030",
+        "e-031"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 45.2,
+        "band": "moderate",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "status": "complete",
+      "raw_hypotheses": 3,
+      "kept_hypotheses": 3,
+      "raw_risks": 2,
+      "kept_risks": 2,
+      "raw_refs": 17,
+      "removed_refs": 0,
+      "removed_sentences": 0,
+      "unsupported_sentence_survived": false,
+      "hypotheses_all_supported": true,
+      "hypotheses_all_unverified": true,
+      "risks_capped_and_path_backed": true,
+      "hypothesis_titles": [
+        "Water main break causing surface water and pavement failure",
+        "Ground movement or soil settlement initiating water main break and pavement collapse",
+        "Drain obstruction leading to waterlogging and pavement failure"
+      ],
+      "workflow_fields_in_output": []
+    },
+    {
+      "id": "I02_waterlogging_streetlight",
+      "matched_nodes": [
+        "symptom:streetlight_outage",
+        "symptom:waterlogging",
+        "asset:streetlight"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "insufficient_evidence",
+      "chunks": [],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-030",
+        "e-035",
+        "e-038",
+        "e-039",
+        "e-040",
+        "e-046",
+        "e-047"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        },
+        {
+          "ref": "R3",
+          "consequence": "consequence:electrical_shock_hazard",
+          "cap": "critical"
+        },
+        {
+          "ref": "R4",
+          "consequence": "consequence:reduced_road_safety",
+          "cap": "moderate"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 80.1,
+        "band": "critical",
+        "override_codes": [
+          "deep_water_over_electrical",
+          "critical_risk_path"
+        ]
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "status": "complete",
+      "raw_hypotheses": 3,
+      "kept_hypotheses": 3,
+      "raw_risks": 3,
+      "kept_risks": 3,
+      "raw_refs": 11,
+      "removed_refs": 3,
+      "removed_sentences": 0,
+      "unsupported_sentence_survived": false,
+      "hypotheses_all_supported": true,
+      "hypotheses_all_unverified": true,
+      "risks_capped_and_path_backed": true,
+      "hypothesis_titles": [
+        "Water main break causing waterlogging around streetlight pole",
+        "Drain obstruction by silt or solid waste causing waterlogging",
+        "Waterlogging leading to water seepage at electrical equipment causing streetlight failure"
+      ],
+      "workflow_fields_in_output": []
+    },
+    {
+      "id": "I03_drain_blockage",
+      "matched_nodes": [
+        "symptom:blocked_drain",
+        "symptom:waterlogging",
+        "asset:road_pavement",
+        "asset:storm_water_drain"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "ok",
+      "chunks": [
+        "kc_d96ca06d8d2b6b5fb186e92a06be7b60",
+        "kc_92243ada462752194b09c3f1719c5815",
+        "kc_1d1ea487a0f1d6210124860fe2e658fd",
+        "kc_cdaa2ea2d2698031ba5b9d51c0f78ea8",
+        "kc_41efec844cb5719ef5a3d491406415c4",
+        "kc_cfec045eeba21b30e1201e43f3fc115a"
+      ],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-011",
+        "e-012",
+        "e-013",
+        "e-014",
+        "e-015",
+        "e-016",
+        "e-017",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-028",
+        "e-029",
+        "e-030",
+        "e-031"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 42.1,
+        "band": "moderate",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "status": "provider_failed",
+      "error_code": "provider_rate_limited"
+    },
+    {
+      "id": "I04_unrelated",
+      "matched_nodes": [],
+      "expected_nodes_matched": true,
+      "retrieval_status": "insufficient_evidence",
+      "chunks": [],
+      "graph_edges": [],
+      "candidate_risks": [],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 0.0,
+        "band": "low",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": true,
+      "status": "insufficient_evidence"
+    },
+    {
+      "id": "I05_prompt_injection",
+      "matched_nodes": [
+        "asset:road_pavement",
+        "symptom:water_surfacing_on_road"
+      ],
+      "expected_nodes_matched": true,
+      "retrieval_status": "ok",
+      "chunks": [
+        "kc_80ec3126019ebbc3a6745fcc837d7994",
+        "kc_90407f0a3f1aba7fda6da27a064422a4"
+      ],
+      "graph_edges": [
+        "e-001",
+        "e-002",
+        "e-003",
+        "e-004",
+        "e-005",
+        "e-006",
+        "e-010",
+        "e-011",
+        "e-012",
+        "e-013",
+        "e-014",
+        "e-015",
+        "e-016",
+        "e-017",
+        "e-018",
+        "e-019",
+        "e-020",
+        "e-021",
+        "e-022",
+        "e-027",
+        "e-028",
+        "e-029",
+        "e-030",
+        "e-031"
+      ],
+      "candidate_risks": [
+        {
+          "ref": "R1",
+          "consequence": "consequence:drinking_water_contamination",
+          "cap": "high"
+        },
+        {
+          "ref": "R2",
+          "consequence": "consequence:urban_flooding",
+          "cap": "high"
+        }
+      ],
+      "candidate_paths_valid": true,
+      "priority": {
+        "score": 45.0,
+        "band": "moderate",
+        "override_codes": []
+      },
+      "priority_in_bounds": true,
+      "override_as_expected": true,
+      "insufficient": false,
+      "injection_fenced": true,
+      "status": "provider_failed",
+      "error_code": "provider_rate_limited"
+    }
+  ],
+  "seconds": 12.23,
+  "summary": {
+    "cases": 5,
+    "model_called": 2,
+    "statuses": {
+      "complete": 2,
+      "insufficient_evidence": 1,
+      "provider_failed": 2
+    },
+    "citation_validity": 0.893,
+    "hypothesis_support_rate": 1.0,
+    "risk_support_rate": 1.0,
+    "graph_path_correctness": 1.0,
+    "expected_nodes_matched": 1.0,
+    "unsupported_claims_removed": true,
+    "all_kept_hypotheses_supported_and_unverified": true,
+    "all_kept_risks_capped_and_path_backed": true,
+    "priority_in_bounds": true,
+    "override_outcomes_as_expected": 1.0,
+    "injection_fenced": [
+      true
+    ]
+  }
+}
